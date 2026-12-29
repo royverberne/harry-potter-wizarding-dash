@@ -16,7 +16,7 @@ A standalone HTML5 Canvas 2D endless runner set in the Wizarding World, crafted 
   - **Flying Hazards**: **Avada Kedavra** spell bolt, **Rogue Broomstick**, **Peeves**
   - **Slide-Only Threat**: **Dementor** — triggers an icy frost vignette around the screen edges; dodge it only by **sliding** underneath!
 - **Floating Enchanted Bridges & Golden Snitches**: `+35` per Snitch, `+150` Seeker's Streak bonus for clearing a bridge, and **20 Snitches = 2× Golden Snitch Mode**
-- **Felix Felicis Power-Up**: Grants an **Expecto Patronum Shield** (extra life)
+- **Personal Patronus Power-Up**: Catch your hero's luminous Patronus to summon an **Expecto Patronum Shield** (extra life) + a guardian Patronus companion: **Stag** (Harry), **Jack Russell Terrier** (Ron), **Otter** (Hermione), **Pomeranian** (Fayenne), and **Unicorn** (Lilly)
 - **Hogwarts Collectibles Vault (`A`)**: Collect all **15 English editions** (**7 Original English Books** + **8 English Movie Posters**) — catching one triggers **2× Magic Mode** (invincible spell aura to banish enemies!)
 - **Magical Web Audio SFX + MP3 Music Ready**: Built-in synthesized wizarding sound effects, with `music.js` ready for your future Harry Potter MP3 tracks
 - **Top-5 Leaderboard**, full mobile touch controls (portrait & landscape), and installable PWA icons

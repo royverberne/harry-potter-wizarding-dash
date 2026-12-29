@@ -1207,8 +1207,8 @@
                   <div class="stat-val gold" id="goSnitches">0</div>
                 </div>
                 <div class="stat-box">
-                  <div class="stat-label">Felix</div>
-                  <div class="stat-val crimson" id="goFelix">0</div>
+                  <div class="stat-label">Patronus</div>
+                  <div class="stat-val patronus" id="goFelix">0</div>
                 </div>
               </div>
 
@@ -1376,12 +1376,13 @@
       const GOLDEN_MODE_DURATION = 10.0;
       const ENCORE_MODE_DURATION = 10.0;
 
-      // 5 Playable Heroes (equal stats, each with signature wand color & magic trail!)
+      // 5 Playable Heroes (equal stats, each with signature wand color, magic trail & Patronus!)
       const HEROES = [
         {
           id: 'harry',
           name: 'Harry',
           role: 'Scarlet Sparks',
+          patronusName: 'STAG',
           accent: '#ff4254',
           glow: 'rgba(255, 66, 84, 0.72)',
           glowKey: 'red',
@@ -1391,6 +1392,7 @@
           id: 'ron',
           name: 'Ron',
           role: 'Ember Gold',
+          patronusName: 'JACK RUSSELL',
           accent: '#ff9d2e',
           glow: 'rgba(255, 157, 46, 0.74)',
           glowKey: 'orange',
@@ -1400,6 +1402,7 @@
           id: 'hermione',
           name: 'Hermione',
           role: 'Violet Charm',
+          patronusName: 'OTTER',
           accent: '#b45cff',
           glow: 'rgba(180, 92, 255, 0.75)',
           glowKey: 'violet',
@@ -1409,6 +1412,7 @@
           id: 'fayenne',
           name: 'Fayenne',
           role: 'Starlight Cyan',
+          patronusName: 'POMERANIAN',
           accent: '#2ff3e0',
           glow: 'rgba(47, 243, 224, 0.75)',
           glowKey: 'cyan',
@@ -1418,6 +1422,7 @@
           id: 'lilly',
           name: 'Lilly',
           role: 'Rose Sparkle',
+          patronusName: 'UNICORN',
           accent: '#ff5cc8',
           glow: 'rgba(255, 92, 200, 0.74)',
           glowKey: 'pink',
@@ -1538,6 +1543,7 @@
         logo: null,
         splashGroup: null,
         stagPatronus: null,
+        patronuses: {},
         heroes: {},
         enemies: {},
         collectibles: {},
@@ -1580,6 +1586,14 @@
           tasks.push(loadImage(raw.stagPatronus).then((im) => {
             IMAGES.stagPatronus = im;
           }));
+        }
+
+        if (raw.patronuses) {
+          for (const pid of Object.keys(raw.patronuses)) {
+            tasks.push(loadImage(raw.patronuses[pid]).then((im) => {
+              IMAGES.patronuses[pid] = im;
+            }));
+          }
         }
 
         for (const h of HEROES) {
@@ -2174,7 +2188,9 @@
       };
 
       const savedHero = safeGet(STORAGE_AVATAR_KEY, 'harry');
-      const urlWorldParam = new URLSearchParams(window.location.search).get('world');
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlWorldParam = urlParams.get('world');
+      const urlQuickPatronus = urlParams.get('patronus') === '1';
       const initialWorldIdx = Math.max(0, WORLDS.findIndex((w) => w.id === urlWorldParam));
       const game = {
         status: STATE.IDLE,
@@ -2658,7 +2674,7 @@
         game.encoreTimer = 0;
         game.felixCollected = 0;
         game.felixPowerups = [];
-        game.nextFelixTimer = rand(10.5, 16);
+        game.nextFelixTimer = urlQuickPatronus ? 0.6 : rand(10.5, 16);
 
         game.collectibles = [];
         game.nextCollectibleTimer = rand(8.5, 13.5);
@@ -3565,7 +3581,7 @@
           if (br.x + br.w < -70) game.bridges.splice(i, 1);
         }
 
-        // Spawn & update Felix Felicis Power-ups (Expecto Patronum Shield)
+        // Spawn & update Hero-Specific Patronus Power-ups (Expecto Patronum Shield!)
         game.nextFelixTimer -= dt;
         if (game.nextFelixTimer <= 0) {
           if (!game.hasShield && game.felixPowerups.length === 0) {
@@ -3581,21 +3597,22 @@
           const bobY = fp.y + Math.sin(fp.phase) * 5.5;
           const ddx = player.x - fp.x;
           const ddy = (player.y - (player.ducking ? 21 : 38)) - bobY;
-          if (ddx * ddx + ddy * ddy < (fp.r + 24) * (fp.r + 24)) {
+          if (ddx * ddx + ddy * ddy < (fp.r + 30) * (fp.r + 30)) {
             game.felixPowerups.splice(i, 1);
             game.felixCollected++;
+            const pName = getHero().patronusName || 'PATRONUS';
             if (!game.hasShield) {
               game.hasShield = true;
-              spawnFloatingText(player.x + 14, player.y - 84, 'EXPECTO PATRONUM! +1 SHIELD', '#9ef2ff', 14);
+              spawnFloatingText(player.x + 14, player.y - 84, `${pName} PATRONUS! +1 SHIELD`, '#9ef2ff', 14);
             } else {
               game.score += 100 * scoreMult;
-              spawnFloatingText(player.x + 14, player.y - 84, `LIQUID LUCK! +${100 * scoreMult}`, '#ffe699', 14);
+              spawnFloatingText(player.x + 14, player.y - 84, `EXPECTO PATRONUM! +${100 * scoreMult}`, '#9ef2ff', 14);
             }
             audio.playFelixFelicis();
-            spawnParticles(fp.x, bobY, 26, { colors: ['#ffe699', '#7ee8ff', '#ffffff', '#f5b841'] });
+            spawnParticles(fp.x, bobY, 26, { colors: ['#bff6ff', '#7ee8ff', '#ffffff', '#d8f8ff'] });
             continue;
           }
-          if (fp.x < -60) game.felixPowerups.splice(i, 1);
+          if (fp.x < -80) game.felixPowerups.splice(i, 1);
         }
 
         // Spawn & update 15 English Collectibles (Books & Movie Posters -> 2x Wizarding Encore Mode!)
@@ -5058,54 +5075,57 @@
       }
 
       // =========================================================================
-      // FELIX FELICIS POTION POWER-UP (LIQUID LUCK -> PATRONUS SHIELD)
+      // HERO-SPECIFIC PATRONUS POWER-UP (STAG, JACK RUSSELL, OTTER, POMERANIAN, UNICORN!)
       // =========================================================================
       function drawFelixPowerups() {
+        const hero = getHero();
+        const img = IMAGES.patronuses[hero.id] || IMAGES.stagPatronus;
         for (const fp of game.felixPowerups) {
           const cy = fp.y + Math.sin(fp.phase) * 5.5;
           ctx.save();
           ctx.translate(fp.x, cy);
-          ctx.rotate(Math.sin(fp.phase * 0.8) * 0.14);
 
-          // Shimmering liquid-luck aura (cached stamp)
-          drawGlow('gold', 0, 2, 28, 0.80);
+          // Radiant silver-blue Patronus mist aura
+          drawGlow('ice', 0, 0, 44, 0.85);
 
-          // Glass teardrop vial
-          ctx.fillStyle = 'rgba(220, 245, 255, 0.28)';
-          ctx.strokeStyle = '#fff3c4';
-          ctx.lineWidth = 2;
+          // Rotating ethereal silver summoning ring (clearly marks it as a friendly pickup!)
+          ctx.save();
+          ctx.rotate(game.time * 1.4);
+          ctx.strokeStyle = 'rgba(175, 244, 255, 0.62)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([7, 6]);
           ctx.beginPath();
-          ctx.arc(0, 6, 12, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.arc(0, 0, 29, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
 
-          // Liquid gold swirling inside
-          const liq = ctx.createRadialGradient(-3, 4, 1, 0, 6, 10);
-          liq.addColorStop(0, '#fffce0');
-          liq.addColorStop(0.55, '#ffd447');
-          liq.addColorStop(1, '#d4860a');
-          ctx.fillStyle = liq;
-          ctx.beginPath();
-          ctx.arc(0, 7, 9.5, 0, Math.PI * 2);
-          ctx.fill();
+          // Hero's personal Patronus spirit illustration!
+          if (img) {
+            const maxDim = 58;
+            const scale = Math.min(maxDim / img.width, maxDim / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.save();
+            ctx.rotate(Math.sin(fp.phase * 0.8) * 0.06);
+            ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = 0.32;
+            ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+            ctx.restore();
+          }
 
-          // Bottle neck & cork
-          ctx.fillStyle = 'rgba(240, 248, 255, 0.55)';
-          ctx.fillRect(-3.8, -11, 7.6, 8);
-          ctx.strokeRect(-3.8, -11, 7.6, 8);
-          ctx.fillStyle = '#9c6234';
-          ctx.fillRect(-4.5, -16, 9, 5.5);
+          // Orbiting silver sparkles
+          const spA = game.time * 3.8 + fp.phase;
+          ctx.fillStyle = '#e8fbff';
+          drawStarShape(Math.cos(spA) * 28, Math.sin(spA) * 24, 3.4);
+          drawStarShape(Math.cos(spA + Math.PI) * 28, Math.sin(spA + Math.PI) * 24, 2.8);
 
-          // Tiny sparkles
-          ctx.fillStyle = '#ffffff';
-          drawStarShape(-13, -7, 3.2);
-          drawStarShape(14, 1, 2.8);
-
-          // Label tag underneath
-          ctx.fillStyle = '#ffe89e';
-          ctx.font = 'bold 9px "Segoe UI", sans-serif';
+          // Clear Patronus label underneath
+          ctx.fillStyle = '#bff6ff';
+          ctx.font = '800 8.5px "Segoe UI", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('FELIX', 0, 27);
+          ctx.fillText(hero.patronusName || 'PATRONUS', 0, 39);
           ctx.restore();
         }
       }
@@ -5400,7 +5420,7 @@
           }
         }
 
-        // 5) Active EXPECTO PATRONUM Extra-Life Shield Aura (from Felix Felicis)!
+        // 5) Active EXPECTO PATRONUM Extra-Life Shield Aura + Personal Guardian Patronus Companion!
         if (game.hasShield) {
           const pulse = 1 + 0.05 * Math.sin(game.time * 7);
           const cy = player.ducking ? -26 : -44;
@@ -5422,6 +5442,21 @@
           ctx.arc(0, cy, shieldR, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
+
+          // Mini luminous signature Patronus gliding faithfully beside the hero while shield is active!
+          const pImg = IMAGES.patronuses[hero.id] || IMAGES.stagPatronus;
+          if (pImg) {
+            const gx = 42;
+            const gyOff = (player.ducking ? -38 : -64) + Math.sin(game.time * 5.2) * 4.5;
+            const pScale = Math.min(40 / pImg.width, 40 / pImg.height);
+            const pw = pImg.width * pScale;
+            const ph = pImg.height * pScale;
+            drawGlow('ice', gx, gyOff, 24, 0.55);
+            ctx.save();
+            ctx.globalAlpha = 0.92;
+            ctx.drawImage(pImg, gx - pw * 0.5, gyOff - ph * 0.5, pw, ph);
+            ctx.restore();
+          }
         }
 
         ctx.restore();
