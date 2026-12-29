@@ -1444,7 +1444,7 @@
       // Small ground enemies (quick jump over!)
       const SMALL_GROUND_ENEMIES = [
         { type: 'mandrake',  name: 'Mandrake',       w: 44, h: 52, aura: '#d9b54c', bobAmp: 3.5, bobSpeed: 10.5 },
-        { type: 'wormtail',  name: 'Wormtail',       w: 62, h: 42, aura: '#b96bff', bobAmp: 2.2, bobSpeed: 12.0, speedBonusRange: [22, 46] },
+        { type: 'wormtail',  name: 'Wormtail',       w: 62, h: 42, aura: null, noGlow: true, bobAmp: 2.2, bobSpeed: 12.0, speedBonusRange: [22, 46] },
       ];
 
       // Flying dodgeable objects (spell, broomstick, peeves)
@@ -2720,6 +2720,7 @@
             name: spec.name,
             isAir: false,
             isSmall: true,
+            noGlow: !!spec.noGlow,
             x: getStageRightX() + 55,
             y: gy - spec.h,
             w: spec.w,
@@ -2895,8 +2896,17 @@
         audio.ensureCtx();
         audio.playTone(659.25, 0.22, 'sine', 0.12, 987.77);
         splash.classList.add('hide');
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
         setTimeout(() => { splash.style.display = 'none'; }, 480);
         return true;
+      }
+
+      function cycleHero(dir) {
+        const idx = HEROES.findIndex((h) => h.id === game.heroId);
+        const nextIdx = (idx + dir + HEROES.length) % HEROES.length;
+        selectHero(HEROES[nextIdx].id);
       }
 
       document.getElementById('splashPlayBtn').addEventListener('click', (e) => {
@@ -2925,10 +2935,26 @@
           return;
         }
         if (avatarModalOverlay.classList.contains('open')) {
-          if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') {
+          if (e.code === 'ArrowLeft') {
+            e.preventDefault();
+            cycleHero(-1);
+          } else if (e.code === 'ArrowRight') {
+            e.preventDefault();
+            cycleHero(1);
+          } else if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') {
             e.preventDefault();
             avatarModalOverlay.classList.remove('open');
           }
+          return;
+        }
+
+        if (e.code === 'ArrowLeft' && (game.status === STATE.IDLE || game.status === STATE.GAMEOVER)) {
+          e.preventDefault();
+          cycleHero(-1);
+          return;
+        } else if (e.code === 'ArrowRight' && (game.status === STATE.IDLE || game.status === STATE.GAMEOVER)) {
+          e.preventDefault();
+          cycleHero(1);
           return;
         }
 
@@ -2941,14 +2967,6 @@
             audio.playSlide();
           }
           input.duckHeld = true;
-        } else if (e.code === 'ArrowLeft' && game.status === STATE.IDLE) {
-          e.preventDefault();
-          const idx = HEROES.findIndex((h) => h.id === game.heroId);
-          selectHero(HEROES[(idx + HEROES.length - 1) % HEROES.length].id);
-        } else if (e.code === 'ArrowRight' && game.status === STATE.IDLE) {
-          e.preventDefault();
-          const idx = HEROES.findIndex((h) => h.id === game.heroId);
-          selectHero(HEROES[(idx + 1) % HEROES.length].id);
         } else if (e.code === 'KeyP' || e.code === 'Escape') {
           if (game.status === STATE.PLAYING) {
             e.preventDefault();
@@ -3311,17 +3329,34 @@
           player.onGround = true;
         }
 
-        // Smooth squash-and-stretch + dynamic sprint/slide/jump tilt
-        player.scaleX = lerp(player.scaleX, 1, Math.min(1, dt * 14));
-        player.scaleY = lerp(player.scaleY, 1, Math.min(1, dt * 14));
+        // Smooth squash-and-stretch + dynamic athletic sprint/slide/jump tilt
+        player.scaleX = lerp(player.scaleX, 1, Math.min(1, dt * 15));
+        player.scaleY = lerp(player.scaleY, 1, Math.min(1, dt * 15));
         const targetTilt = player.onGround
-          ? (player.ducking ? -0.06 : 0.035 * Math.sin(player.runPhase * 2))
-          : clamp(player.vy * 0.00036, -0.20, 0.22);
+          ? (player.ducking ? -0.065 : 0.045 + 0.025 * Math.sin(player.runPhase * Math.PI))
+          : clamp(player.vy * 0.00038, -0.22, 0.22);
         player.tilt = lerp(player.tilt, targetTilt, Math.min(1, dt * 14));
 
-        const runRate = 10.6 + (game.speed - INITIAL_SPEED) * 0.015;
+        const prevStepIdx = Math.floor(player.runPhase);
+        const runRate = 11.4 + (game.speed - INITIAL_SPEED) * 0.017;
         player.runPhase += dt * runRate;
-        player.wave += dt * (runRate * 0.9);
+        player.wave += dt * (runRate * 0.95);
+
+        // Subtle animated dust/spark puff on each footstrike while sprinting!
+        if (player.onGround && !player.ducking && Math.floor(player.runPhase) !== prevStepIdx && (Math.floor(player.runPhase) % 2 === 0)) {
+          game.particles.push({
+            x: player.x - 10,
+            y: player.y - 3,
+            vx: -game.speed * 0.28 + rand(-20, 10),
+            vy: rand(-36, -12),
+            r: rand(1.8, 3.2),
+            color: 'rgba(235, 224, 200, 0.65)',
+            life: 0.26,
+            maxLife: 0.26,
+            star: false,
+            gravity: 65,
+          });
+        }
 
         // Signature Wand Magic Energy Ribbon trailing behind hero!
         const hero = getHero();
@@ -3337,19 +3372,20 @@
           if (game.ribbonPoints[i].life <= 0) game.ribbonPoints.splice(i, 1);
         }
 
-        // Wand sparkle particles + slide friction sparks!
-        if (Math.random() < dt * (player.ducking ? 26 : 16)) {
+        // Shimmering wand-tip sparkle motes + slide sparks!
+        if (Math.random() < dt * (player.ducking ? 26 : 18)) {
+          const tip = getWorldWandTip(hero.id, pickHeroFrameKey(), player.x, player.y, player.ducking ? 60 : 88);
           game.particles.push({
-            x: player.x + (player.ducking ? rand(-16, 18) : rand(-10, 16)),
-            y: player.ducking ? (player.y - rand(4, 24)) : (player.y - 44 + rand(-18, 12)),
-            vx: -game.speed * 0.38 + rand(-25, 25),
-            vy: rand(-34, 8),
-            r: rand(1.4, 3.0),
+            x: player.ducking ? (player.x + rand(-16, 20)) : (tip.x + rand(-4, 4)),
+            y: player.ducking ? (player.y - rand(4, 22)) : (tip.y + rand(-4, 4)),
+            vx: -game.speed * 0.34 + rand(-28, 18),
+            vy: rand(-32, 14),
+            r: rand(1.3, 2.7),
             color: pick(hero.trailColors),
-            life: rand(0.18, 0.38),
-            maxLife: 0.38,
+            life: rand(0.20, 0.42),
+            maxLife: 0.42,
             star: true,
-            gravity: -25,
+            gravity: -18,
           });
         }
 
@@ -3539,8 +3575,23 @@
               });
             }
           } else {
-            // Ground enemy magical aura particles
-            if (Math.random() < dt * 7) {
+            // Ground enemy aura particles (skip purple glow for Wormtail — subtle dust only!)
+            if (obs.noGlow) {
+              if (Math.random() < dt * 5) {
+                game.particles.push({
+                  x: obs.x + obs.w * 0.72,
+                  y: gy - 3,
+                  vx: rand(10, 40),
+                  vy: rand(-26, -8),
+                  r: rand(1.4, 2.5),
+                  color: 'rgba(185, 170, 155, 0.55)',
+                  life: 0.28,
+                  maxLife: 0.28,
+                  star: false,
+                  gravity: 80,
+                });
+              }
+            } else if (Math.random() < dt * 7) {
               game.particles.push({
                 x: obs.x + rand(6, obs.w - 6),
                 y: obs.y + rand(10, obs.h * 0.7),
@@ -3674,58 +3725,332 @@
           ctx.stroke();
         }
 
-        // Hogwarts Express Scarlet Steam Train gliding in parallax!
-        const trainSpan = 1080;
-        const trainX = leftX + view.w - ((game.distance * 0.28 + 260) % (view.w + trainSpan));
-        const trainY = gy - 84;
+        // Detailed Hogwarts Express Steam Locomotive (GWR 5972) + Coal Tender + Passenger Coaches!
+        const trainSpan = 1220;
+        const trainX = leftX + view.w - ((game.distance * 0.30 + 260) % (view.w + trainSpan));
+        const railY = gy - 12;
+        const wheelAngle = -(game.distance * 0.032 + game.time * 2.2);
+
+        // Background railway steel track & wooden sleepers
+        ctx.fillStyle = '#18141c';
+        ctx.fillRect(leftX, railY + 2, view.w, 6);
+        ctx.fillStyle = '#5c5358';
+        ctx.fillRect(leftX, railY, view.w, 2.2);
+
         ctx.save();
-        // Billowing white steam puffs from engine chimney
-        for (let k = 0; k < 6; k++) {
-          const sx = trainX + 34 + k * 28 + Math.sin(game.time * 3 + k) * 5;
-          const sy = trainY - 34 - k * 12;
-          const sr = 10 + k * 5.5;
-          ctx.fillStyle = `rgba(245, 240, 230, ${Math.max(0.05, 0.26 - k * 0.036)})`;
+        // 1) Volumetric billowing white-cream steam clouds from funnel & cylinders!
+        for (let k = 0; k < 11; k++) {
+          const t = (game.time * 0.75 + k * 0.24) % 2.6;
+          const frac = t / 2.6;
+          const sx = trainX + 38 + frac * 215 + Math.sin(game.time * 2.4 + k) * 6;
+          const sy = (railY - 96) - frac * 78 - Math.sin(frac * Math.PI) * 14;
+          const sr = 8 + frac * 26;
+          const alpha = (1 - frac) * 0.32;
+          const stGrad = ctx.createRadialGradient(sx - sr * 0.2, sy - sr * 0.2, 2, sx, sy, sr);
+          stGrad.addColorStop(0, `rgba(255, 250, 240, ${alpha * 1.25})`);
+          stGrad.addColorStop(0.6, `rgba(235, 228, 222, ${alpha * 0.75})`);
+          stGrad.addColorStop(1, 'rgba(220, 215, 215, 0)');
+          ctx.fillStyle = stGrad;
           ctx.beginPath();
           ctx.arc(sx, sy, sr, 0, Math.PI * 2);
           ctx.fill();
         }
-        // Locomotive body (black boiler + crimson cab + brass trim)
-        ctx.fillStyle = '#181a24';
-        ctx.fillRect(trainX, trainY + 12, 118, 52);
-        ctx.fillStyle = '#991b2b';
-        ctx.fillRect(trainX + 68, trainY, 56, 64);
-        // Chimney & golden headlamp
-        ctx.fillStyle = '#10121a';
-        ctx.fillRect(trainX + 20, trainY - 14, 18, 28);
-        ctx.fillStyle = '#ffe588';
+        // Subtle cylinder steam hiss near front driving wheels
+        for (let k = 0; k < 4; k++) {
+          const f = ((game.time * 1.4 + k * 0.25) % 1);
+          ctx.fillStyle = `rgba(245, 242, 236, ${(1 - f) * 0.22})`;
+          ctx.beginPath();
+          ctx.arc(trainX + 42 + f * 34, railY - 12 - f * 10, 4 + f * 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2) Warm Volumetric Golden Headlamp Cone Beam!
+        const beamGrad = ctx.createLinearGradient(trainX - 2, railY - 52, trainX - 155, railY - 38);
+        beamGrad.addColorStop(0, 'rgba(255, 230, 145, 0.42)');
+        beamGrad.addColorStop(0.55, 'rgba(255, 214, 110, 0.14)');
+        beamGrad.addColorStop(1, 'rgba(255, 200, 90, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(trainX + 2, railY - 56);
+        ctx.lineTo(trainX - 155, railY - 84);
+        ctx.lineTo(trainX - 155, railY - 8);
+        ctx.lineTo(trainX + 2, railY - 46);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3) Front Cowcatcher, Buffer Beam & Protruding Brass Buffers
+        ctx.fillStyle = '#252630';
+        ctx.beginPath();
+        ctx.moveTo(trainX + 10, railY - 18);
+        ctx.lineTo(trainX - 8, railY - 2);
+        ctx.lineTo(trainX + 16, railY - 2);
+        ctx.closePath();
+        ctx.fill();
+        // Crimson front buffer plate
+        ctx.fillStyle = '#a81c2e';
+        ctx.fillRect(trainX + 2, railY - 30, 14, 14);
+        ctx.fillStyle = '#d9b056';
+        ctx.fillRect(trainX - 5, railY - 26, 8, 4);
+        ctx.fillRect(trainX - 7, railY - 29, 3, 10);
+
+        // 4) Locomotive Chassis & Running Board (Crimson + Gold stripe)
+        ctx.fillStyle = '#141620';
+        ctx.fillRect(trainX + 10, railY - 28, 176, 14);
+        ctx.fillStyle = '#b01c30';
+        ctx.fillRect(trainX + 10, railY - 32, 178, 6);
+        ctx.fillStyle = '#e8c068';
+        ctx.fillRect(trainX + 10, railY - 27, 178, 1.8);
+
+        // 5) Cylindrical 3D-Shaded Boiler (Black Smokebox front + Glossy Scarlet Boiler!)
+        // Black cylindrical smokebox (front)
+        const smGrad = ctx.createLinearGradient(0, railY - 72, 0, railY - 32);
+        smGrad.addColorStop(0, '#3a3e4d');
+        smGrad.addColorStop(0.28, '#1b1e29');
+        smGrad.addColorStop(0.75, '#0e1017');
+        smGrad.addColorStop(1, '#1d202b');
+        ctx.fillStyle = smGrad;
+        ctx.beginPath();
+        ctx.roundRect(trainX + 14, railY - 72, 42, 41, [8, 0, 0, 4]);
+        ctx.fill();
+
+        // Classic Scarlet Hogwarts Express Boiler behind smokebox
+        const blGrad = ctx.createLinearGradient(0, railY - 72, 0, railY - 32);
+        blGrad.addColorStop(0, '#d63348');
+        blGrad.addColorStop(0.25, '#a81c2e');
+        blGrad.addColorStop(0.72, '#690e1c');
+        blGrad.addColorStop(1, '#4a0912');
+        ctx.fillStyle = blGrad;
+        ctx.fillRect(trainX + 55, railY - 72, 82, 41);
+
+        // Gleaming brass boiler bands
+        ctx.fillStyle = '#ebc46c';
+        for (const bx of [55, 82, 108, 134]) {
+          ctx.fillRect(trainX + bx, railY - 72, 2.5, 41);
+        }
+
+        // Front smokebox domed nose & glowing brass headlamp
+        ctx.fillStyle = '#151722';
+        ctx.beginPath();
+        ctx.ellipse(trainX + 14, railY - 51, 5, 19, 0, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.fill();
+        ctx.fillStyle = '#ffe896';
         ctx.shadowColor = '#ffd055';
         ctx.shadowBlur = 14;
         ctx.beginPath();
-        ctx.arc(trainX + 4, trainY + 26, 6, 0, Math.PI * 2);
+        ctx.arc(trainX + 9, railY - 52, 5.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowBlur = 0;
-        // Brass nameplate
-        ctx.fillStyle = '#e8b95b';
-        ctx.fillRect(trainX + 18, trainY + 34, 46, 7);
-        // Passenger carriages (classic crimson & cream with glowing warm windows!)
-        for (let c = 0; c < 4; c++) {
-          const cx = trainX + 132 + c * 158;
-          ctx.fillStyle = '#8b1a29';
-          ctx.fillRect(cx, trainY + 6, 148, 58);
-          ctx.fillStyle = '#f2dec0';
-          ctx.fillRect(cx, trainY + 20, 148, 22);
-          ctx.fillStyle = '#e8b95b';
-          ctx.fillRect(cx, trainY + 42, 148, 3);
-          for (let w = 0; w < 4; w++) {
-            ctx.fillStyle = 'rgba(255, 214, 122, 0.85)';
-            ctx.fillRect(cx + 12 + w * 34, trainY + 23, 22, 16);
-          }
-          // Wheels
-          ctx.fillStyle = '#0e1018';
+
+        // Tall Flared Smokestack / Chimney with brass crown rim!
+        ctx.fillStyle = '#12141d';
+        ctx.beginPath();
+        ctx.moveTo(trainX + 27, railY - 71);
+        ctx.lineTo(trainX + 30, railY - 96);
+        ctx.lineTo(trainX + 43, railY - 96);
+        ctx.lineTo(trainX + 46, railY - 71);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#e8c068';
+        ctx.beginPath();
+        ctx.roundRect(trainX + 27, railY - 99, 19, 5, 2);
+        ctx.fill();
+
+        // Polished Brass Steam Dome & Safety Valve on top of boiler!
+        const domeGrad = ctx.createRadialGradient(trainX + 92, railY - 82, 2, trainX + 95, railY - 76, 14);
+        domeGrad.addColorStop(0, '#fff2bd');
+        domeGrad.addColorStop(0.55, '#d9a944');
+        domeGrad.addColorStop(1, '#7a5412');
+        ctx.fillStyle = domeGrad;
+        ctx.beginPath();
+        ctx.arc(trainX + 95, railY - 71, 11.5, Math.PI, 0);
+        ctx.fill();
+        // Safety whistle valve
+        ctx.fillStyle = '#e8c068';
+        ctx.fillRect(trainX + 120, railY - 82, 5, 11);
+
+        // Golden "5972" Nameplate on boiler side
+        ctx.fillStyle = '#1c1210';
+        ctx.strokeStyle = '#f0ca72';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(trainX + 64, railY - 58, 56, 14, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffe699';
+        ctx.font = 'bold 7.5px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('5972 HOGWARTS', trainX + 92, railY - 51);
+
+        // 6) Engineer's Cab (Scarlet with curved overhanging roof & glowing warm furnace window!)
+        ctx.fillStyle = '#991829';
+        ctx.fillRect(trainX + 137, railY - 84, 48, 54);
+        ctx.fillStyle = '#e8c068';
+        ctx.fillRect(trainX + 137, railY - 46, 48, 2.5);
+        // Curved cab roof
+        ctx.fillStyle = '#1c1e2a';
+        ctx.beginPath();
+        ctx.moveTo(trainX + 132, railY - 84);
+        ctx.quadraticCurveTo(trainX + 161, railY - 94, trainX + 190, railY - 84);
+        ctx.lineTo(trainX + 188, railY - 80);
+        ctx.lineTo(trainX + 134, railY - 80);
+        ctx.closePath();
+        ctx.fill();
+        // Warm glowing arched cab window
+        const cabGlow = ctx.createRadialGradient(trainX + 161, railY - 64, 2, trainX + 161, railY - 64, 18);
+        cabGlow.addColorStop(0, '#ffdf88');
+        cabGlow.addColorStop(1, '#d96b27');
+        ctx.fillStyle = cabGlow;
+        ctx.strokeStyle = '#e8c068';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(trainX + 148, railY - 76, 26, 21, [6, 6, 2, 2]);
+        ctx.fill();
+        ctx.stroke();
+
+        // Helper for detailed spoked steam wheels!
+        const drawSpokedWheel = (wx, wy, rad, rimColor) => {
+          ctx.save();
+          ctx.translate(wx, wy);
+          ctx.fillStyle = '#0d0f16';
           ctx.beginPath();
-          ctx.arc(cx + 28, trainY + 66, 9, 0, Math.PI * 2);
-          ctx.arc(cx + 120, trainY + 66, 9, 0, Math.PI * 2);
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
           ctx.fill();
+          ctx.strokeStyle = rimColor;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+          // Rotating spokes
+          ctx.strokeStyle = '#9e8d76';
+          ctx.lineWidth = 1.3;
+          for (let s = 0; s < 8; s++) {
+            const a = wheelAngle + (s * Math.PI) / 4;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * (rad - 2), Math.sin(a) * (rad - 2));
+            ctx.stroke();
+          }
+          // Center brass hub
+          ctx.fillStyle = '#e8c068';
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // Front bogie wheels + 3 Big Scarlet Driving Wheels!
+        drawSpokedWheel(trainX + 28, railY - 8, 8, '#7a7e8f');
+        drawSpokedWheel(trainX + 50, railY - 8, 8, '#7a7e8f');
+        const drvX = [trainX + 82, trainX + 118, trainX + 154];
+        for (const dxw of drvX) {
+          drawSpokedWheel(dxw, railY - 15, 15, '#c92a3e');
+        }
+
+        // Animated Reciprocating Brass Connecting & Coupling Rods!
+        const rodOffX = Math.cos(wheelAngle) * 7.5;
+        const rodOffY = Math.sin(wheelAngle) * 7.5;
+        ctx.strokeStyle = '#f2d07b';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(drvX[0] + rodOffX, railY - 15 + rodOffY);
+        ctx.lineTo(drvX[2] + rodOffX, railY - 15 + rodOffY);
+        ctx.stroke();
+        // Piston rod into front steam cylinder
+        ctx.strokeStyle = '#c8cedc';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(trainX + 42, railY - 16);
+        ctx.lineTo(drvX[0] + rodOffX, railY - 15 + rodOffY);
+        ctx.stroke();
+        // Front steam cylinder box
+        ctx.fillStyle = '#242733';
+        ctx.strokeStyle = '#d9b056';
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(trainX + 26, railY - 24, 24, 14);
+        ctx.strokeRect(trainX + 26, railY - 24, 24, 14);
+
+        // 7) Coal Tender behind cab (heaped with dark coal + gold crest!)
+        const tendX = trainX + 190;
+        // Coupling link
+        ctx.fillStyle = '#2a2c38';
+        ctx.fillRect(tendX - 6, railY - 24, 8, 5);
+        // Coal heap
+        ctx.fillStyle = '#14151c';
+        ctx.beginPath();
+        ctx.moveTo(tendX + 6, railY - 62);
+        ctx.quadraticCurveTo(tendX + 42, railY - 82, tendX + 78, railY - 62);
+        ctx.closePath();
+        ctx.fill();
+        // Tender scarlet body
+        ctx.fillStyle = '#8f1727';
+        ctx.fillRect(tendX, railY - 63, 84, 42);
+        ctx.strokeStyle = '#e8c068';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(tendX + 4, railY - 58, 76, 30);
+        // Tender wheels
+        drawSpokedWheel(tendX + 18, railY - 10, 10, '#a82234');
+        drawSpokedWheel(tendX + 42, railY - 10, 10, '#a82234');
+        drawSpokedWheel(tendX + 66, railY - 10, 10, '#a82234');
+
+        // 8) Authentic Vintage Hogwarts Express Passenger Carriages (4 coaches!)
+        for (let c = 0; c < 4; c++) {
+          const cx = tendX + 94 + c * 184;
+          // Flexible accordion bellows connector between cars
+          ctx.fillStyle = '#1a1b24';
+          ctx.fillRect(cx - 11, railY - 72, 12, 50);
+
+          // Domed slate-grey coach roof + brass vents
+          ctx.fillStyle = '#272a38';
+          ctx.beginPath();
+          ctx.moveTo(cx - 2, railY - 74);
+          ctx.quadraticCurveTo(cx + 86, railY - 86, cx + 174, railY - 74);
+          ctx.lineTo(cx + 174, railY - 70);
+          ctx.lineTo(cx - 2, railY - 70);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#8a8f9e';
+          for (let v = 0; v < 4; v++) {
+            ctx.fillRect(cx + 22 + v * 40, railY - 82, 7, 4);
+          }
+
+          // Coach body: rich crimson lower + vintage cream upper window band + double gold pinstripes
+          ctx.fillStyle = '#8c1727';
+          ctx.fillRect(cx, railY - 71, 172, 54);
+          ctx.fillStyle = '#f2e1c2';
+          ctx.fillRect(cx + 2, railY - 62, 168, 25);
+          ctx.fillStyle = '#e8c068';
+          ctx.fillRect(cx, railY - 63, 172, 2);
+          ctx.fillRect(cx, railY - 37, 172, 2.4);
+          ctx.fillRect(cx, railY - 21, 172, 1.5);
+
+          // 5 Glowing Warm Arched Compartment Windows with curtains & silhouettes!
+          for (let w = 0; w < 5; w++) {
+            const wx = cx + 10 + w * 31;
+            const wy = railY - 59;
+            const wg = ctx.createLinearGradient(wx, wy, wx, wy + 19);
+            wg.addColorStop(0, '#fff0b3');
+            wg.addColorStop(1, '#f0a846');
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.roundRect(wx, wy, 23, 19, [4, 4, 2, 2]);
+            ctx.fill();
+            // Tiny burgundy curtains in corners
+            ctx.fillStyle = 'rgba(128, 22, 38, 0.72)';
+            ctx.fillRect(wx, wy, 4, 15);
+            ctx.fillRect(wx + 19, wy, 4, 15);
+            // Mahogany window frame
+            ctx.strokeStyle = '#52221a';
+            ctx.lineWidth = 1.4;
+            ctx.strokeRect(wx, wy, 23, 19);
+          }
+
+          // Undercarriage frame + twin bogie wheels
+          ctx.fillStyle = '#141620';
+          ctx.fillRect(cx + 8, railY - 17, 156, 7);
+          drawSpokedWheel(cx + 24, railY - 9, 9, '#7a7e8f');
+          drawSpokedWheel(cx + 46, railY - 9, 9, '#7a7e8f');
+          drawSpokedWheel(cx + 126, railY - 9, 9, '#7a7e8f');
+          drawSpokedWheel(cx + 148, railY - 9, 9, '#7a7e8f');
         }
         ctx.restore();
 
@@ -4313,8 +4638,12 @@
             ctx.rotate(Math.sin(obs.phase) * 0.04);
           }
 
-          ctx.shadowColor = obs.aura;
-          ctx.shadowBlur = obs.isDementor ? 18 : (obs.type === 'avada_kedavra' ? 16 : 11);
+          if (!obs.noGlow && obs.aura) {
+            ctx.shadowColor = obs.aura;
+            ctx.shadowBlur = obs.isDementor ? 18 : (obs.type === 'avada_kedavra' ? 16 : 11);
+          } else {
+            ctx.shadowBlur = 0;
+          }
 
           if (img) {
             const scale = Math.min((obs.w * 1.18) / img.width, (obs.h * 1.16) / img.height);
@@ -4338,19 +4667,87 @@
       }
 
       // =========================================================================
-      // PLAYABLE HERO RENDERING (COOL RUN, JUMP, FALL & SLIDE ANIMATIONS!)
+      // PLAYABLE HERO RENDERING (4-FRAME RUN, JUMP, SLIDE + SHIMMERING WAND GLOW!)
       // =========================================================================
       function pickHeroFrameKey() {
+        const cycle = ['run0', 'run1', 'run2', 'run3'];
         if (game.status === STATE.IDLE) {
-          const cycle = ['run0', 'run1', 'run2', 'run1'];
-          return cycle[Math.floor(player.runPhase * 0.62) % cycle.length];
+          return cycle[Math.floor(player.runPhase * 0.72) % cycle.length];
         }
         if (player.ducking) return 'duck';
         if (!player.onGround) {
           return player.vy < 85 ? 'jumpUp' : 'jumpFall';
         }
-        const cycle = ['run0', 'run1', 'run2', 'run1'];
         return cycle[Math.floor(player.runPhase) % cycle.length];
+      }
+
+      function getWandTipFrac(heroId, frameKey) {
+        const tips = window.WIZARDING_SPRITES && window.WIZARDING_SPRITES.wandTips;
+        if (tips && tips[heroId] && tips[heroId][frameKey]) return tips[heroId][frameKey];
+        return [0.87, 0.28];
+      }
+
+      function getWorldWandTip(heroId, frameKey, cx, baseY, targetH) {
+        const frames = IMAGES.heroes[heroId];
+        const img = frames && (frames[frameKey] || frames.portrait);
+        if (!img) return { x: cx + 28, y: baseY - 54 };
+        const targetW = targetH * (img.width / img.height);
+        const [fx, fy] = getWandTipFrac(heroId, frameKey);
+        return {
+          x: cx - targetW * 0.5 + fx * targetW,
+          y: baseY - targetH + 4 + fy * targetH,
+        };
+      }
+
+      // Smooth, continuous, non-blinking wand-tip glow & twinkling magical glitter!
+      function drawWandShimmer(localX, localY, hero, seed = 0, scale = 1.0) {
+        ctx.save();
+        ctx.translate(localX, localY);
+        const t = game.time + seed;
+        // Gentle breathing pulse (stays between 88% and 100% — NEVER blinks off!)
+        const breath = 0.92 + 0.08 * Math.sin(t * 4.2);
+        const haloR = 17 * scale * breath;
+
+        // Soft glowing wand aura
+        const grad = ctx.createRadialGradient(0, 0, 1.5, 0, 0, haloR);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+        grad.addColorStop(0.28, hero.accent);
+        grad.addColorStop(0.65, hero.glow.replace('0.7', '0.32'));
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gently rotating 4-point diamond star glint
+        ctx.save();
+        ctx.rotate(t * 0.9);
+        const starR = (7.2 + 1.8 * Math.sin(t * 6.5)) * scale;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? starR : starR * 0.22;
+          const a = (i * Math.PI) / 4;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 3 delicate glittering fairy-dust sparkles orbiting & twinkling around the wand tip!
+        for (let k = 0; k < 3; k++) {
+          const ang = t * (2.1 + k * 0.55) + k * 2.1;
+          const dist = (6.5 + 4.5 * Math.sin(t * 3.1 + k * 1.9)) * scale;
+          const sx = Math.cos(ang) * dist;
+          const sy = Math.sin(ang) * dist;
+          const tw = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(t * 8.5 + k * 2.6));
+          ctx.globalAlpha = tw;
+          ctx.fillStyle = k === 0 ? '#ffffff' : hero.trailColors[k % hero.trailColors.length];
+          drawStarShape(sx, sy, (2.2 + tw * 1.4) * scale);
+        }
+        ctx.restore();
       }
 
       function drawPlayer(gy) {
@@ -4388,27 +4785,33 @@
         ctx.ellipse(player.x, gy + 2, (player.ducking ? 34 : 26) * shScale, 5.5 * shScale, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 3) Draw Hero Sprite with natural run stride bounce, squash/stretch & glow
+        // 3) Draw Hero Sprite with natural 4-frame sprint bounce, squash/stretch & steady shimmering wand glow
         const key = pickHeroFrameKey();
         const img = frames[key] || frames.portrait;
         if (!img) return;
 
         ctx.save();
+        // Athletic 4-frame sprint bounce: low on wide contact (0,2), high on passing drive (1,3)!
         const runBounce = (player.onGround && !player.ducking)
-          ? Math.abs(Math.sin(player.runPhase * Math.PI * 0.5)) * 4.2
+          ? Math.abs(Math.sin(player.runPhase * Math.PI * 0.5)) * 5.2
           : 0;
         ctx.translate(player.x, player.y - runBounce);
         ctx.rotate(player.tilt);
         ctx.scale(player.scaleX, player.scaleY);
 
-        // Subtle signature wand glow around hero
         ctx.shadowColor = hero.glow;
-        ctx.shadowBlur = player.ducking ? 18 : 13;
+        ctx.shadowBlur = player.ducking ? 16 : 11;
 
         const targetH = player.ducking ? 60 : 88;
         const targetW = targetH * (img.width / img.height);
-        ctx.drawImage(img, -targetW * 0.5, -targetH + 4, targetW, targetH);
+        const drawX = -targetW * 0.5;
+        const drawY = -targetH + 4;
+        ctx.drawImage(img, drawX, drawY, targetW, targetH);
         ctx.shadowBlur = 0;
+
+        // Live glowing & shimmering wand-tip light (steady, never blinks!)
+        const [fx, fy] = getWandTipFrac(hero.id, key);
+        drawWandShimmer(drawX + fx * targetW, drawY + fy * targetH, hero, 0, player.ducking ? 0.92 : 1.0);
 
         // 4) Active 2x WIZARDING ENCORE Invincibility Aura (from Book/Poster)!
         if (game.encoreTimer > 0) {
@@ -4505,7 +4908,7 @@
         // Subtitle / prompt pill with dark backdrop for crisp readability over Platform 9¾ pillars
         ctx.save();
         ctx.font = '700 11.5px "Cinzel", Georgia, serif';
-        const promptText = 'CLICK A HERO TO SELECT  ·  PRESS SPACE OR TAP TO DASH';
+        const promptText = '◀ ▶ OR CLICK TO PICK HERO  ·  SPACE OR TAP TO DASH';
         const pw = Math.min(view.w - 36, ctx.measureText(promptText).width + 34);
         const py = gy - 150;
         ctx.fillStyle = 'rgba(8, 12, 28, 0.80)';
@@ -4521,15 +4924,15 @@
         ctx.fillText(promptText, cx, py - 1);
         ctx.restore();
 
-        // Draw all 4 Heroes running in place with spotlights!
-        const cycle = ['run0', 'run1', 'run2', 'run1'];
+        // Draw all 4 Heroes running in place with spotlights & live shimmering wands!
+        const cycle = ['run0', 'run1', 'run2', 'run3'];
         for (let i = 0; i < HEROES.length; i++) {
           const h = HEROES[i];
           const hx = getStartHeroX(i);
           const selected = h.id === game.heroId;
           const hovered = game.hoveredHeroIdx === i;
           const frames = IMAGES.heroes[h.id];
-          const fk = cycle[Math.floor(player.runPhase * 0.72 + i * 0.8) % cycle.length];
+          const fk = cycle[Math.floor(player.runPhase * 0.78 + i * 0.9) % cycle.length];
           const img = frames && (frames[fk] || frames.portrait);
 
           // Spotlight cone for selected hero
@@ -4560,31 +4963,41 @@
           ctx.ellipse(hx, gy + 2, selected ? 28 : 22, 5, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Hero sprite
+          // Hero sprite + live shimmering wand-tip glow!
           if (img) {
-            const bounce = Math.abs(Math.sin((player.runPhase * 0.72 + i * 0.8) * Math.PI * 0.5)) * (selected ? 4.5 : 2.5);
+            const bounce = Math.abs(Math.sin((player.runPhase * 0.78 + i * 0.9) * Math.PI * 0.5)) * (selected ? 5.0 : 2.8);
             const targetH = selected ? 98 : (hovered ? 90 : 82);
             const targetW = targetH * (img.width / img.height);
+            const dx0 = hx - targetW * 0.5;
+            const dy0 = gy - targetH + 4 - bounce;
             ctx.save();
-            ctx.globalAlpha = selected || hovered ? 1 : 0.78;
+            ctx.globalAlpha = selected || hovered ? 1 : 0.80;
             if (selected) {
               ctx.shadowColor = h.glow;
-              ctx.shadowBlur = 18;
+              ctx.shadowBlur = 16;
             }
-            ctx.drawImage(img, hx - targetW * 0.5, gy - targetH + 4 - bounce, targetW, targetH);
+            ctx.drawImage(img, dx0, dy0, targetW, targetH);
+            ctx.shadowBlur = 0;
+            const [fx, fy] = getWandTipFrac(h.id, fk);
+            drawWandShimmer(dx0 + fx * targetW, dy0 + fy * targetH, h, i * 1.4, selected ? 1.05 : 0.78);
             ctx.restore();
           }
 
-          // Nameplate below feet
+          // Nameplate below feet (+ animated ◀ ▶ hints on selected hero!)
           ctx.save();
           ctx.font = selected ? '800 13px "Cinzel", Georgia, serif' : '700 11.5px "Cinzel", Georgia, serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = selected ? '#ffe699' : 'rgba(225, 218, 200, 0.72)';
           ctx.fillText(h.name.toUpperCase(), hx, gy + 24);
           if (selected) {
+            const arrowShift = Math.sin(game.time * 5.5) * 2.5;
             ctx.font = '700 9.5px "Segoe UI", sans-serif';
             ctx.fillStyle = h.accent;
             ctx.fillText('★ SELECTED ★', hx, gy + 38);
+            ctx.fillStyle = '#ffe699';
+            ctx.font = '900 11px "Segoe UI", sans-serif';
+            ctx.fillText('◀', hx - 46 - arrowShift, gy + 24);
+            ctx.fillText('▶', hx + 46 + arrowShift, gy + 24);
           }
           ctx.restore();
         }
