@@ -268,7 +268,7 @@
 
     .brand-title {
       font-family: var(--font-display);
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
       color: var(--gold-bright);
@@ -276,11 +276,12 @@
     }
 
     .brand-sub {
+      font-family: var(--font-display);
       font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
+      font-weight: 700;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--gold);
     }
 
     .track-pill {
@@ -763,7 +764,7 @@
 
     .vault-cover-box {
       width: 100%;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 2 / 3;
       border-radius: 8px;
       overflow: hidden;
       background: radial-gradient(circle at 50% 45%, #1d244b, #090d1f);
@@ -1114,8 +1115,8 @@
           <img id="brandLogoImg" alt="Wizarding Dash" />
         </div>
         <div class="brand-text">
-          <div class="brand-title">WIZARDING DASH</div>
-          <div class="brand-sub">Harry Potter Endless Runner</div>
+          <div class="brand-title">Harry Potter</div>
+          <div class="brand-sub">Wizarding Dash</div>
         </div>
       </div>
 
@@ -1438,7 +1439,7 @@
         { type: 'draco',     name: 'Draco Malfoy',   w: 58, h: 72, aura: '#38e878', bobAmp: 2.6, bobSpeed: 5.0, weight: 1.0 },
         { type: 'snape',     name: 'Prof. Snape',    w: 64, h: 76, aura: '#a864ff', bobAmp: 2.2, bobSpeed: 4.2, weight: 1.0 },
         { type: 'voldemort', name: 'Voldemort',      w: 66, h: 78, aura: '#28f07c', bobAmp: 3.6, bobSpeed: 4.5, weight: 0.95 },
-        { type: 'troll',     name: 'Mountain Troll', w: 86, h: 94, aura: '#d49a4a', bobAmp: 2.2, bobSpeed: 3.6, weight: 0.85, isTroll: true },
+        { type: 'troll',     name: 'Mountain Troll', w: 114, h: 116, aura: '#d49a4a', bobAmp: 2.2, bobSpeed: 3.4, weight: 0.88, isTroll: true },
       ];
 
       // Small ground enemies (quick jump over!)
@@ -2353,12 +2354,10 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'vault-slot' + (unlocked ? ' unlocked' : '');
-          const kindBadge = item.kind === 'book' ? `Book ${item.num}` : `Film ${item.num}`;
           if (unlocked) {
             btn.innerHTML = `
               <div class="vault-cover-box">
                 <img src="${item.src}" alt="${item.title}" />
-                <span class="vault-kind-tag">${kindBadge}</span>
                 <span class="vault-count-badge">${cnt}×</span>
               </div>
               <div class="vault-name">${item.title}</div>
@@ -2367,7 +2366,6 @@
           } else {
             btn.innerHTML = `
               <div class="vault-cover-box">
-                <span class="vault-kind-tag">${kindBadge}</span>
                 <span class="vault-lock-q">?</span>
               </div>
               <div class="vault-name" style="color:var(--muted);">Locked</div>
@@ -2449,7 +2447,6 @@
             btn.innerHTML = `
               <img src="${src}" alt="${h.name}" />
               <div class="av-name">${h.name}</div>
-              <div class="av-role">${h.role}</div>
             `;
             btn.addEventListener('click', () => selectHero(h.id));
             container.appendChild(btn);
@@ -2858,8 +2855,8 @@
             h: obs.h + 32,
           };
         }
-        const padX = obs.w * (obs.isTroll ? 0.15 : 0.17);
-        const padY = obs.h * 0.14;
+        const padX = obs.w * (obs.isTroll ? 0.19 : 0.17);
+        const padY = obs.h * (obs.isTroll ? 0.17 : 0.14);
         return {
           x: obs.x + padX,
           y: obs.y + padY,
@@ -3868,19 +3865,22 @@
         ctx.fillStyle = '#e8c068';
         ctx.fillRect(trainX + 120, railY - 82, 5, 11);
 
-        // Golden "5972" Nameplate on boiler side
-        ctx.fillStyle = '#1c1210';
+        // Golden "5972 HOGWARTS" Nameplate on boiler side (generous black box sized to fit text cleanly!)
+        ctx.font = 'bold 6.8px Georgia, serif';
+        const plateText = '5972 HOGWARTS';
+        const plateW = Math.max(72, Math.ceil(ctx.measureText(plateText).width) + 12);
+        const plateX = trainX + 96 - plateW * 0.5;
+        ctx.fillStyle = '#140c0a';
         ctx.strokeStyle = '#f0ca72';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.roundRect(trainX + 64, railY - 58, 56, 14, 3);
+        ctx.roundRect(plateX, railY - 59, plateW, 15, 3.5);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#ffe699';
-        ctx.font = 'bold 7.5px Georgia, serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('5972 HOGWARTS', trainX + 92, railY - 51);
+        ctx.fillText(plateText, trainX + 96, railY - 51.2);
 
         // 6) Engineer's Cab (Scarlet with curved overhanging roof & glowing warm furnace window!)
         ctx.fillStyle = '#991829';
@@ -4543,9 +4543,8 @@
           ctx.arc(0, 0, 38, 0, Math.PI * 2);
           ctx.fill();
 
-          const isLandscape = img && img.width > img.height * 1.1;
-          const fw = isLandscape ? 50 : 34;
-          const fh = isLandscape ? 38 : 48;
+          const fw = 34;
+          const fh = 50;
 
           // Ornate gold frame
           ctx.fillStyle = '#121833';
@@ -4569,12 +4568,6 @@
           const a = game.time * 4.5 + col.phase;
           ctx.fillStyle = '#fff5cc';
           drawStarShape(Math.cos(a) * (fw * 0.65), Math.sin(a) * (fh * 0.62), 4.2);
-
-          // Tiny badge underneath ("BOOK" or "POSTER")
-          ctx.fillStyle = '#ffe699';
-          ctx.font = 'bold 8.5px "Segoe UI", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(col.item.kind === 'book' ? 'BOOK' : 'POSTER', 0, fh / 2 + 12);
 
           ctx.restore();
         }
