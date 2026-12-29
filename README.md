@@ -3,13 +3,13 @@
 A standalone HTML5 Canvas 2D endless runner set in the Wizarding World, crafted in a classic Hogwarts midnight-navy & antique-gold aesthetic.
 
 ## Features
-- **4 Playable Heroes** with custom 6-frame run, jump, fall, and low-slide animations + signature wand-color sparkle trails: **Harry**, **Ron**, **Hermione**, and **Fayenne**
+- **5 Playable Heroes** with custom 4-frame run, jump, fall, and low-slide animations + signature wand-color sparkle trails: **Harry**, **Ron**, **Hermione**, **Fayenne**, and **Lilly**
 - **5 Iconic Hogwarts Worlds** progressing smoothly as your score climbs:
   1. **Platform 9¾** (`0 – 1,499`) — Animated Hogwarts Express steam locomotive & Victorian brick pillars
   2. **The Great Hall** (`1,500 – 3,499`) — Starry vaulted ceiling, stained-glass moonlight beams, feast tables, House banners, torches & floating candles
   3. **Quidditch Pitch** (`3,500 – 5,999`) — Distant Hogwarts Castle on the Highlands cliff, multi-tier House stands, golden goal hoops & soaring Quidditch match
-  4. **Forbidden Forest** (`6,000 – 8,999`) — Full moon & silver moonbeams, ancient gnarled woods, spectral Stag Patronus & glowing forest mist
-  5. **Hogwarts Courtyard Ruins** (`9,000+`) — Dark Battle of Hogwarts finale with shattered castle spires, flickering protective dome, clashing spell flashes, burning rubble braziers & drifting embers
+  4. **Forbidden Forest** (`6,000 – 8,999`) — Full moon & silver moonbeams, ancient gnarled woods, luminous illustrated Stag Patronus & glowing forest mist
+  5. **Hogwarts Courtyard Ruins** (`9,000+`) — Dark Battle of Hogwarts finale with shattered castle spires, cracked cloister arches, fractured protective dome & drifting embers
 - **10 Animated Wizarding Enemies**:
   - **Large Ground Villains (Jump Over)**: **Draco Malfoy**, **Prof. Snape**, **Lord Voldemort**, and the larger, wider **Mountain Troll**
   - **Small Ground Obstacles (Quick Jump)**: Screaming **Mandrake** & scurrying **Wormtail**

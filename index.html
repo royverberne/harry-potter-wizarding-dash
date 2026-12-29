@@ -92,28 +92,6 @@
       pointer-events: none;
     }
 
-    .splash-beam {
-      position: absolute;
-      inset: -45%;
-      background: conic-gradient(
-        from 0deg at 50% 44%,
-        rgba(245, 205, 109, 0.09),
-        transparent 16%,
-        rgba(184, 37, 56, 0.09) 34%,
-        transparent 50%,
-        rgba(126, 232, 255, 0.07) 68%,
-        transparent 84%,
-        rgba(245, 205, 109, 0.09)
-      );
-      animation: splashSpin 24s linear infinite;
-      pointer-events: none;
-    }
-
-    @keyframes splashSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
     .splash-content {
       position: relative;
       z-index: 2;
@@ -228,10 +206,9 @@
       gap: 10px;
       padding: 8px 14px;
       border-radius: 16px;
-      background: linear-gradient(135deg, rgba(18, 25, 54, 0.94), rgba(10, 13, 30, 0.94));
+      background: linear-gradient(135deg, rgba(18, 25, 54, 0.96), rgba(10, 13, 30, 0.96));
       border: 1px solid var(--border-gold);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 232, 168, 0.14);
-      backdrop-filter: blur(10px);
     }
 
     .brand {
@@ -622,9 +599,15 @@
 
     .avatar-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
       margin: 4px 0 6px;
+    }
+
+    @media (max-width: 520px) {
+      .avatar-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
     .avatar-opt {
@@ -1130,12 +1113,11 @@
 <body>
   <!-- CINEMATIC OPENING SPLASH SCREEN -->
   <div id="splashScreen" class="splash-screen" role="dialog" aria-label="Welcome to Harry Potter: Wizarding Dash">
-    <div class="splash-beam"></div>
     <div class="splash-content">
       <img id="splashLogoImg" class="splash-logo" alt="Harry Potter: Wizarding Dash" />
       <div class="splash-tag">Platform 9¾ · Great Hall · Quidditch · Forbidden Forest · Hogwarts Ruins</div>
       <div class="splash-heroes">
-        <img id="splashGroupImg" src="splash-group.png" class="splash-group-img" alt="Harry, Ron, Hermione and Fayenne" />
+        <img id="splashGroupImg" src="splash-group.png" class="splash-group-img" alt="Harry, Ron, Hermione, Fayenne and Lilly" />
       </div>
       <button id="splashPlayBtn" class="splash-btn" type="button">★ Play Now ★</button>
       <div class="splash-hint">Tap or press SPACE to begin your Hogwarts dash</div>
@@ -1266,7 +1248,7 @@
       <div id="avatarModalOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Choose Your Hero">
         <div class="card">
           <h2 class="card-title">Choose Your Hero</h2>
-          <p class="card-sub">Dash as Harry, Ron, Hermione, or Fayenne — each with signature wand magic &amp; custom animations</p>
+          <p class="card-sub">Dash as Harry, Ron, Hermione, Fayenne, or Lilly — each with signature wand magic &amp; custom animations</p>
           <div id="modalAvatarRow" class="avatar-row"></div>
           <div class="btn-row">
             <button id="closeAvatarModalBtn" class="btn-primary" type="button">Ready</button>
@@ -1394,7 +1376,7 @@
       const GOLDEN_MODE_DURATION = 10.0;
       const ENCORE_MODE_DURATION = 10.0;
 
-      // 4 Playable Heroes (equal stats, each with signature wand color & magic trail!)
+      // 5 Playable Heroes (equal stats, each with signature wand color & magic trail!)
       const HEROES = [
         {
           id: 'harry',
@@ -1402,6 +1384,7 @@
           role: 'Scarlet Sparks',
           accent: '#ff4254',
           glow: 'rgba(255, 66, 84, 0.72)',
+          glowKey: 'red',
           trailColors: ['#ff4254', '#ffd978', '#ff8c7a'],
         },
         {
@@ -1410,6 +1393,7 @@
           role: 'Ember Gold',
           accent: '#ff9d2e',
           glow: 'rgba(255, 157, 46, 0.74)',
+          glowKey: 'orange',
           trailColors: ['#ff9d2e', '#ffe078', '#ff6d3a'],
         },
         {
@@ -1418,6 +1402,7 @@
           role: 'Violet Charm',
           accent: '#b45cff',
           glow: 'rgba(180, 92, 255, 0.75)',
+          glowKey: 'violet',
           trailColors: ['#b45cff', '#e6a8ff', '#ffd978'],
         },
         {
@@ -1426,7 +1411,17 @@
           role: 'Starlight Cyan',
           accent: '#2ff3e0',
           glow: 'rgba(47, 243, 224, 0.75)',
+          glowKey: 'cyan',
           trailColors: ['#2ff3e0', '#8efcff', '#ffe078'],
+        },
+        {
+          id: 'lilly',
+          name: 'Lilly',
+          role: 'Rose Sparkle',
+          accent: '#ff5cc8',
+          glow: 'rgba(255, 92, 200, 0.74)',
+          glowKey: 'pink',
+          trailColors: ['#ff5cc8', '#ffa8e8', '#ffe078'],
         },
       ];
 
@@ -1542,6 +1537,7 @@
       const IMAGES = {
         logo: null,
         splashGroup: null,
+        stagPatronus: null,
         heroes: {},
         enemies: {},
         collectibles: {},
@@ -1577,6 +1573,12 @@
             IMAGES.splashGroup = im;
             const sg = document.getElementById('splashGroupImg');
             if (sg) sg.src = raw.splashGroup;
+          }));
+        }
+
+        if (raw.stagPatronus) {
+          tasks.push(loadImage(raw.stagPatronus).then((im) => {
+            IMAGES.stagPatronus = im;
           }));
         }
 
@@ -1998,7 +2000,51 @@
       // DOM ELEMENTS & CANVAS VIEWPORT
       // =========================================================================
       const canvas = document.getElementById('gameCanvas');
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      // =========================================================================
+      // PRE-BAKED OFFSCREEN RADIAL GLOW STAMPS (60+ FPS ZERO-SHADOWBLUR ENGINE!)
+      // =========================================================================
+      function makeGlowStamp(inner, mid, outer, size = 64) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const gctx = c.getContext('2d');
+        const r = size * 0.5;
+        const g = gctx.createRadialGradient(r, r, 1, r, r, r);
+        g.addColorStop(0, inner);
+        g.addColorStop(0.45, mid);
+        g.addColorStop(1, outer);
+        gctx.fillStyle = g;
+        gctx.fillRect(0, 0, size, size);
+        return c;
+      }
+
+      const GLOW_CACHE = {
+        red:     makeGlowStamp('rgba(255,255,255,0.92)', 'rgba(255,66,84,0.52)',   'rgba(255,66,84,0)'),
+        orange:  makeGlowStamp('rgba(255,255,255,0.92)', 'rgba(255,157,46,0.52)',  'rgba(255,157,46,0)'),
+        violet:  makeGlowStamp('rgba(255,255,255,0.92)', 'rgba(180,92,255,0.52)',  'rgba(180,92,255,0)'),
+        cyan:    makeGlowStamp('rgba(255,255,255,0.92)', 'rgba(47,243,224,0.52)',  'rgba(47,243,224,0)'),
+        pink:    makeGlowStamp('rgba(255,255,255,0.92)', 'rgba(255,92,200,0.52)',  'rgba(255,92,200,0)'),
+        gold:    makeGlowStamp('rgba(255,244,180,0.88)', 'rgba(245,200,85,0.34)',  'rgba(245,190,60,0)'),
+        amber:   makeGlowStamp('rgba(255,220,120,0.80)', 'rgba(255,145,45,0.28)',  'rgba(255,120,20,0)'),
+        ice:     makeGlowStamp('rgba(220,250,255,0.84)', 'rgba(110,218,255,0.34)', 'rgba(80,185,245,0)'),
+        darkIce: makeGlowStamp('rgba(126,232,255,0.42)', 'rgba(30,65,115,0.24)',   'rgba(10,20,45,0)'),
+        green:   makeGlowStamp('rgba(190,255,210,0.85)', 'rgba(42,255,110,0.38)',  'rgba(20,220,80,0)'),
+        steam:   makeGlowStamp('rgba(255,250,242,0.55)', 'rgba(235,228,222,0.24)', 'rgba(220,215,215,0)'),
+        sun:     makeGlowStamp('rgba(255,246,195,0.90)', 'rgba(255,185,95,0.34)',  'rgba(245,140,60,0)', 96),
+        moon:    makeGlowStamp('rgba(228,248,255,0.92)', 'rgba(135,215,248,0.32)', 'rgba(30,80,130,0)', 96),
+        ember:   makeGlowStamp('rgba(255,180,95,0.75)',  'rgba(235,75,30,0.24)',   'rgba(180,30,15,0)'),
+      };
+
+      function drawGlow(key, cx, cy, r, alpha = 1) {
+        const stamp = GLOW_CACHE[key];
+        if (!stamp || alpha <= 0.005) return;
+        const prev = ctx.globalAlpha;
+        ctx.globalAlpha = prev * alpha;
+        ctx.drawImage(stamp, cx - r, cy - r, r * 2, r * 2);
+        ctx.globalAlpha = prev;
+      }
       const stageWrap = document.getElementById('stageWrap');
       const headerTrackBtn = document.getElementById('headerTrackBtn');
       const headerTrackName = document.getElementById('headerTrackName');
@@ -2060,7 +2106,7 @@
 
       function resizeCanvas() {
         const rect = stageWrap.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         view.dpr = dpr;
 
         const targetW = Math.max(1, Math.round(rect.width * dpr));
@@ -2263,8 +2309,8 @@
 
       function getStartHeroX(index) {
         const cx = view.camX + view.w * 0.5;
-        const spacing = view.isPortrait ? 118 : 136;
-        return cx + (index - 1.5) * spacing;
+        const spacing = view.isPortrait ? 96 : 124;
+        return cx + (index - (HEROES.length - 1) * 0.5) * spacing;
       }
 
       // =========================================================================
@@ -2544,7 +2590,9 @@
         const maxSpeed = opts.maxSpeed || 210;
         const upBias = opts.upBias || 70;
         const star = opts.star !== undefined ? opts.star : true;
+        const MAX_PARTICLES = 72;
         for (let i = 0; i < count; i++) {
+          if (game.particles.length >= MAX_PARTICLES) game.particles.shift();
           const a = opts.angle !== undefined
             ? opts.angle + rand(-(opts.spread || 0.9), (opts.spread || 0.9))
             : rand(0, Math.PI * 2);
@@ -3083,9 +3131,10 @@
 
         if (game.status === STATE.IDLE) {
           const gy = getGroundY();
+          const hitHalf = view.isPortrait ? 44 : 56;
           for (let i = 0; i < HEROES.length; i++) {
             const hx = getStartHeroX(i);
-            if (Math.abs(pt.x - hx) < 52 && pt.y > gy - 110 && pt.y < gy + 28) {
+            if (Math.abs(pt.x - hx) < hitHalf && pt.y > gy - 110 && pt.y < gy + 28) {
               selectHero(HEROES[i].id);
               return;
             }
@@ -3108,10 +3157,11 @@
         if (game.status === STATE.IDLE) {
           const pt = getCanvasPoint(e.clientX, e.clientY);
           const gy = getGroundY();
+          const hitHalf = view.isPortrait ? 44 : 56;
           let found = -1;
           for (let i = 0; i < HEROES.length; i++) {
             const hx = getStartHeroX(i);
-            if (Math.abs(pt.x - hx) < 52 && pt.y > gy - 110 && pt.y < gy + 28) {
+            if (Math.abs(pt.x - hx) < hitHalf && pt.y > gy - 110 && pt.y < gy + 28) {
               found = i; break;
             }
           }
@@ -3761,15 +3811,16 @@
         ctx.fillStyle = skyGrad;
         ctx.fillRect(leftX, view.topY, view.w, gy - view.topY);
 
-        // Twinkling Hogwarts stars (visible in all worlds, brightest in Great Hall & Forbidden Forest)
-        const starBoost = world.id === 'quidditch' ? 0.32 : (world.id === 'platform' ? 0.55 : 0.95);
+        // Hogwarts stars (steady on Title Page — no blinking lights!; softly shimmering during play)
+        const isIdle = game.status === STATE.IDLE;
+        const starBoost = world.id === 'quidditch' ? 0.32 : (world.id === 'platform' ? 0.55 : 0.90);
         for (const s of game.stars) {
-          const tw = 0.45 + 0.55 * Math.sin(game.time * 2.4 + s.twinkle);
+          const tw = isIdle ? 0.68 : (0.55 + 0.45 * Math.sin(game.time * 2.2 + s.twinkle));
           ctx.fillStyle = s.hue;
           ctx.globalAlpha = tw * starBoost;
-          ctx.beginPath();
-          ctx.arc((s.x % (view.w + 80)) + leftX - 40, s.y + view.topY * 0.35, s.r, 0, Math.PI * 2);
-          ctx.fill();
+          const sx = (s.x % (view.w + 80)) + leftX - 40;
+          const sy = s.y + view.topY * 0.35;
+          ctx.fillRect(sx - s.r * 0.5, sy - s.r * 0.5, s.r * 1.6, s.r * 1.6);
         }
         ctx.globalAlpha = 1;
 
@@ -3809,30 +3860,19 @@
         ctx.fillRect(leftX, railY, view.w, 2.2);
 
         ctx.save();
-        // 1) Volumetric billowing white-cream steam clouds from funnel & cylinders!
-        for (let k = 0; k < 11; k++) {
-          const t = (game.time * 0.75 + k * 0.24) % 2.6;
+        // 1) Volumetric billowing white-cream steam clouds from funnel & cylinders (cached glow stamps!)
+        for (let k = 0; k < 10; k++) {
+          const t = (game.time * 0.75 + k * 0.26) % 2.6;
           const frac = t / 2.6;
           const sx = trainX + 38 + frac * 215 + Math.sin(game.time * 2.4 + k) * 6;
           const sy = (railY - 96) - frac * 78 - Math.sin(frac * Math.PI) * 14;
-          const sr = 8 + frac * 26;
-          const alpha = (1 - frac) * 0.32;
-          const stGrad = ctx.createRadialGradient(sx - sr * 0.2, sy - sr * 0.2, 2, sx, sy, sr);
-          stGrad.addColorStop(0, `rgba(255, 250, 240, ${alpha * 1.25})`);
-          stGrad.addColorStop(0.6, `rgba(235, 228, 222, ${alpha * 0.75})`);
-          stGrad.addColorStop(1, 'rgba(220, 215, 215, 0)');
-          ctx.fillStyle = stGrad;
-          ctx.beginPath();
-          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-          ctx.fill();
+          const sr = 10 + frac * 28;
+          drawGlow('steam', sx, sy, sr, (1 - frac) * 0.78);
         }
         // Subtle cylinder steam hiss near front driving wheels
         for (let k = 0; k < 4; k++) {
           const f = ((game.time * 1.4 + k * 0.25) % 1);
-          ctx.fillStyle = `rgba(245, 242, 236, ${(1 - f) * 0.22})`;
-          ctx.beginPath();
-          ctx.arc(trainX + 42 + f * 34, railY - 12 - f * 10, 4 + f * 8, 0, Math.PI * 2);
-          ctx.fill();
+          drawGlow('steam', trainX + 42 + f * 34, railY - 12 - f * 10, 6 + f * 10, (1 - f) * 0.55);
         }
 
         // 2) Warm Volumetric Golden Headlamp Cone Beam!
@@ -3904,13 +3944,11 @@
         ctx.beginPath();
         ctx.ellipse(trainX + 14, railY - 51, 5, 19, 0, Math.PI * 0.5, Math.PI * 1.5);
         ctx.fill();
+        drawGlow('gold', trainX + 9, railY - 52, 16, 0.85);
         ctx.fillStyle = '#ffe896';
-        ctx.shadowColor = '#ffd055';
-        ctx.shadowBlur = 14;
         ctx.beginPath();
         ctx.arc(trainX + 9, railY - 52, 5.2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.shadowBlur = 0;
 
         // Tall Flared Smokestack / Chimney with brass crown rim!
         ctx.fillStyle = '#12141d';
@@ -4137,14 +4175,8 @@
           ctx.fillRect(x, gy - 175, 34, 175);
           ctx.fillStyle = 'rgba(255, 200, 120, 0.12)';
           ctx.fillRect(x + 2, gy - 175, 6, 175);
-          // Warm Victorian lantern glow
-          const glow = ctx.createRadialGradient(x + 17, gy - 135, 3, x + 17, gy - 135, 52);
-          glow.addColorStop(0, 'rgba(255, 214, 120, 0.42)');
-          glow.addColorStop(1, 'rgba(255, 190, 90, 0)');
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(x + 17, gy - 135, 52, 0, Math.PI * 2);
-          ctx.fill();
+          // Warm Victorian lantern glow (cached stamp)
+          drawGlow('gold', x + 17, gy - 135, 50, 0.48);
           // Classic Platform 9¾ white & crimson circular sign!
           ctx.fillStyle = '#f8f1dc';
           ctx.strokeStyle = '#8b1a29';
@@ -4179,17 +4211,22 @@
         }
 
         // 2) Towering Gothic Stained-Glass Windows with Stone Mullions, Rose Medallions & Moonlight Shafts!
+        // World-space integer tile index k keeps every House banner color locked permanently while scrolling!
         const winPeriod = 195;
-        const winOff = (game.distance * 0.22) % winPeriod;
+        const winScroll = game.distance * 0.22;
+        const firstW = Math.floor((leftX + winScroll) / winPeriod) - 1;
+        const lastW = Math.ceil((rightX + winScroll) / winPeriod) + 1;
         const housePalette = [
           { main: '#941c2f', trim: '#f2cb66' }, // Gryffindor
           { main: '#16613a', trim: '#cfd9e0' }, // Slytherin
           { main: '#1d4487', trim: '#d6a460' }, // Ravenclaw
           { main: '#c49622', trim: '#1e1b24' }, // Hufflepuff
         ];
+        const isIdle = game.status === STATE.IDLE;
 
-        for (let x = leftX - winOff - winPeriod; x < rightX + winPeriod; x += winPeriod) {
-          const idx = Math.abs(Math.round((x + winOff) / winPeriod));
+        for (let k = firstW; k <= lastW; k++) {
+          const x = k * winPeriod - winScroll;
+          const idx = ((k % 4) + 4) % 4;
           const wx = x + 46;
           const ww = 92;
 
@@ -4276,22 +4313,16 @@
           ctx.closePath();
           ctx.fill();
 
-          // Wall-Mounted Flickering Iron Torch Sconce on Pillar!
+          // Wall-Mounted Iron Torch Sconce on Pillar (cached glow stamp — steady on Title Page!)
           const tx = x + 15;
           const ty = gy - 84;
-          const tg = ctx.createRadialGradient(tx, ty - 6, 2, tx, ty - 6, 44);
-          tg.addColorStop(0, 'rgba(255, 200, 95, 0.55)');
-          tg.addColorStop(0.5, 'rgba(255, 130, 40, 0.18)');
-          tg.addColorStop(1, 'rgba(255, 110, 20, 0)');
-          ctx.fillStyle = tg;
-          ctx.beginPath();
-          ctx.arc(tx, ty - 6, 44, 0, Math.PI * 2);
-          ctx.fill();
+          drawGlow('amber', tx, ty - 6, 42, 0.65);
           ctx.fillStyle = '#181822';
           ctx.fillRect(tx - 2.5, ty, 5, 14);
+          const torchSway = isIdle ? 0 : Math.sin(game.time * 12 + idx) * 1.1;
           ctx.fillStyle = '#ffbc42';
           ctx.beginPath();
-          ctx.ellipse(tx + Math.sin(game.time * 16 + idx) * 1.2, ty - 5, 4.2, 7.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(tx + torchSway, ty - 5, 4.2, 7.5, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = '#fff5cc';
           ctx.beginPath();
@@ -4334,25 +4365,18 @@
           }
         }
 
-        // 4) Enchanted Floating Candles with Glowing Halos, Wax Drips & Flickering Flames!
+        // 4) Enchanted Floating Candles with Pre-Baked Warm Halos!
         for (const cn of game.candles) {
           const cx = cn.x;
-          const cy = cn.y + Math.sin(game.time * 2.2 + cn.phase) * 6;
-          const g = ctx.createRadialGradient(cx, cy - 5, 1, cx, cy - 5, 28);
-          g.addColorStop(0, 'rgba(255, 232, 145, 0.72)');
-          g.addColorStop(0.45, 'rgba(255, 180, 70, 0.22)');
-          g.addColorStop(1, 'rgba(255, 160, 40, 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(cx, cy - 5, 28, 0, Math.PI * 2);
-          ctx.fill();
+          const cy = cn.y + Math.sin(game.time * 2.0 + cn.phase) * 5;
+          drawGlow('amber', cx, cy - 5, 26, 0.78);
           // Ivory candle body + subtle drip
           ctx.fillStyle = '#faf2db';
           ctx.fillRect(cx - 2.3, cy, 4.6, cn.h);
           ctx.fillStyle = '#e8d8b0';
           ctx.fillRect(cx + 0.5, cy, 1.8, cn.h * 0.45);
-          // Flickering flame
-          const flick = Math.sin(game.time * 14 + cn.phase) * 1.1;
+          // Warm flame (calm on Title Page)
+          const flick = isIdle ? 0 : Math.sin(game.time * 12 + cn.phase) * 0.9;
           ctx.fillStyle = '#ffcb47';
           ctx.beginPath();
           ctx.ellipse(cx + flick * 0.4, cy - 4.5, 2.5, 5.2, 0, 0, Math.PI * 2);
@@ -4369,17 +4393,10 @@
         const leftX = view.camX;
         const rightX = view.camX + view.w;
 
-        // 1) Radiant Golden-Hour Sun & Soft Sunset Clouds
+        // 1) Radiant Golden-Hour Sun & Soft Sunset Clouds (cached glow stamp!)
         const sunX = leftX + view.w * 0.78;
         const sunY = gy - 190;
-        const sg = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 145);
-        sg.addColorStop(0, 'rgba(255, 244, 185, 0.88)');
-        sg.addColorStop(0.35, 'rgba(255, 185, 95, 0.35)');
-        sg.addColorStop(1, 'rgba(245, 140, 60, 0)');
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 145, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlow('sun', sunX, sunY, 145, 0.95);
 
         // Warm sunset clouds drifting high
         for (const c of game.clouds) {
@@ -4461,29 +4478,31 @@
           ctx.fill();
           ctx.restore();
         }
-        // Tiny glittering Golden Snitch darting high in the background!
+        // Tiny glittering Golden Snitch darting high in the background (cached glow stamp!)
         const snBgX = leftX + ((game.time * 115) % (view.w + 180)) - 90;
         const snBgY = gy - 195 + Math.sin(game.time * 5.2) * 26;
+        drawGlow('gold', snBgX, snBgY, 11, 0.85);
         ctx.fillStyle = '#ffe885';
-        ctx.shadowColor = '#ffd54a';
-        ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.arc(snBgX, snBgY, 2.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.shadowBlur = 0;
 
         // 4) Rich Multi-Tiered Wooden & Stone Hogwarts Quidditch Stadium Stands + Cheering Crowd!
+        // World-space integer tile index k keeps every House tower color permanently locked while scrolling!
         const towerPeriod = 225;
-        const towerOff = (game.distance * 0.28) % towerPeriod;
+        const towerScroll = game.distance * 0.28;
+        const firstT = Math.floor((leftX + towerScroll) / towerPeriod) - 1;
+        const lastT = Math.ceil((rightX + towerScroll) / towerPeriod) + 1;
         const houseColors = [
           { col: '#a82032', stripe: '#f2cc68' }, // Gryffindor
           { col: '#1a6e42', stripe: '#d4dee6' }, // Slytherin
           { col: '#224a94', stripe: '#d4a65e' }, // Ravenclaw
           { col: '#d4a32c', stripe: '#1e1b24' }, // Hufflepuff
         ];
-        for (let x = leftX - towerOff - towerPeriod; x < rightX + towerPeriod; x += towerPeriod) {
-          const idx = Math.abs(Math.round((x + towerOff) / towerPeriod));
-          const hc = houseColors[idx % 4];
+        for (let k = firstT; k <= lastT; k++) {
+          const x = k * towerPeriod - towerScroll;
+          const idx = ((k % 4) + 4) % 4;
+          const hc = houseColors[idx];
           // Connecting wooden stadium seating gallery between towers!
           ctx.fillStyle = '#2b2024';
           ctx.fillRect(x + 76, gy - 72, towerPeriod - 76, 72);
@@ -4568,15 +4587,13 @@
             pGrad.addColorStop(1, '#8c6010');
             ctx.fillStyle = pGrad;
             ctx.fillRect(hx - 2.4, gy - hp.h, 4.8, hp.h - 10);
-            // Gleaming golden goal ring
+            // Gleaming golden goal ring (fast layered stroke + cached glow — zero shadowBlur!)
+            drawGlow('gold', hx, gy - hp.h - 17, 24, 0.34);
             ctx.strokeStyle = '#ffe588';
             ctx.lineWidth = 4;
-            ctx.shadowColor = 'rgba(255, 224, 120, 0.55)';
-            ctx.shadowBlur = 8;
             ctx.beginPath();
             ctx.ellipse(hx, gy - hp.h - 17, 12, 17, 0, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.shadowBlur = 0;
           }
         }
       }
@@ -4586,17 +4603,10 @@
         const leftX = view.camX;
         const rightX = view.camX + view.w;
 
-        // 1) Luminous Silver Full Moon with Crater Detail & Diagonal Moonbeams!
+        // 1) Luminous Silver Full Moon with Crater Detail & Diagonal Moonbeams (cached glow!)
         const mx = leftX + view.w * 0.78;
         const my = gy - 232;
-        const mg = ctx.createRadialGradient(mx, my, 14, mx, my, 130);
-        mg.addColorStop(0, 'rgba(225, 248, 255, 0.94)');
-        mg.addColorStop(0.26, 'rgba(135, 215, 248, 0.36)');
-        mg.addColorStop(1, 'rgba(30, 80, 130, 0)');
-        ctx.fillStyle = mg;
-        ctx.beginPath();
-        ctx.arc(mx, my, 130, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlow('moon', mx, my, 130, 0.95);
         ctx.fillStyle = '#eff9ff';
         ctx.beginPath();
         ctx.arc(mx, my, 25, 0, Math.PI * 2);
@@ -4647,43 +4657,25 @@
           ctx.fill();
         }
 
-        // Ethereal Glowing Silver Stag Patronus silhouette gliding gently in the distant misty clearing!
-        const stagPeriod = 1100;
-        const stagX = leftX + view.w - ((game.distance * 0.22 + 320) % (view.w + stagPeriod));
-        const stagY = gy - 46;
-        const stagPulse = 0.55 + 0.25 * Math.sin(game.time * 2.8);
+        // Majestic Illustrated Luminous Silver Stag Patronus gliding gracefully through the moonlit clearing!
+        const stagPeriod = 960;
+        const stagX = leftX + view.w - ((game.distance * 0.20 + 260) % (view.w + stagPeriod));
+        const stagPulse = 0.80 + 0.14 * Math.sin(game.time * 1.9);
+        const stagFloat = Math.sin(game.time * 1.5) * 2.5;
         ctx.save();
-        ctx.translate(stagX, stagY);
-        const stg = ctx.createRadialGradient(0, -10, 4, 0, -10, 56);
-        stg.addColorStop(0, `rgba(175, 242, 255, ${0.42 * stagPulse})`);
-        stg.addColorStop(0.55, `rgba(95, 200, 245, ${0.14 * stagPulse})`);
-        stg.addColorStop(1, 'rgba(80, 180, 240, 0)');
-        ctx.fillStyle = stg;
-        ctx.beginPath();
-        ctx.arc(0, -10, 56, 0, Math.PI * 2);
-        ctx.fill();
-        // Graceful Patronus Stag silhouette (body, legs, proud neck & glowing antlers)
-        ctx.fillStyle = `rgba(210, 248, 255, ${0.72 * stagPulse})`;
-        ctx.strokeStyle = `rgba(235, 252, 255, ${0.88 * stagPulse})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 18, 9, -0.05, 0, Math.PI * 2);
-        ctx.fill();
-        // Neck & Head
-        ctx.beginPath();
-        ctx.moveTo(11, -3); ctx.lineTo(19, -22); ctx.lineTo(28, -20); ctx.lineTo(20, -14); ctx.lineTo(17, 2);
-        ctx.closePath();
-        ctx.fill();
-        // Legs
-        ctx.beginPath();
-        ctx.moveTo(-12, 5); ctx.lineTo(-15, 26);
-        ctx.moveTo(-6, 6);  ctx.lineTo(-4, 26);
-        ctx.moveTo(8, 5);   ctx.lineTo(7, 26);
-        ctx.moveTo(13, 5);  ctx.lineTo(18, 25);
-        // Antlers
-        ctx.moveTo(19, -22); ctx.lineTo(15, -36); ctx.moveTo(16, -30); ctx.lineTo(10, -33);
-        ctx.moveTo(21, -22); ctx.lineTo(24, -36); ctx.moveTo(23, -30); ctx.lineTo(29, -33);
-        ctx.stroke();
+        // Soft ethereal silver-blue clearing mist & ground shimmer beneath the Patronus
+        drawGlow('ice', stagX, gy - 62 + stagFloat, 96, 0.44 * stagPulse);
+        drawGlow('ice', stagX, gy - 6, 62, 0.28 * stagPulse);
+        if (IMAGES.stagPatronus) {
+          const stagH = 136;
+          const stagW = stagH * (IMAGES.stagPatronus.width / IMAGES.stagPatronus.height);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = stagPulse;
+          ctx.drawImage(IMAGES.stagPatronus, stagX - stagW * 0.5, gy - stagH + 4 + stagFloat, stagW, stagH);
+          // Subtle inner core boost so antlers and brow gleam naturally
+          ctx.globalAlpha = 0.28 * stagPulse;
+          ctx.drawImage(IMAGES.stagPatronus, stagX - stagW * 0.5, gy - stagH + 4 + stagFloat, stagW, stagH);
+        }
         ctx.restore();
 
         // 3) Near Gnarled Ancient Trees with Sprawling Roots, Twisted Limbs & Hanging Ivy Vines!
@@ -4740,19 +4732,16 @@
         ctx.fillStyle = mistGrad;
         ctx.fillRect(leftX, gy - 82, view.w, 82);
 
-        // Glowing Patronus wisps & forest fireflies
+        // Glowing Patronus wisps & forest fireflies (zero shadowBlur — ultra-fast cached glow stamps!)
+        const isIdle = game.status === STATE.IDLE;
         for (const ff of game.fireflies) {
-          const fy = ff.y + Math.sin(game.time * 2.8 + ff.phase) * 9;
-          const a = 0.45 + 0.55 * Math.sin(game.time * 4 + ff.phase);
+          const fy = ff.y + Math.sin(game.time * 2.4 + ff.phase) * 7;
+          const a = isIdle ? 0.55 : (0.50 + 0.45 * Math.sin(game.time * 3.2 + ff.phase));
+          drawGlow(ff.color === '#ffe699' ? 'gold' : 'ice', ff.x, fy, ff.r * 4.2, a * 0.72);
           ctx.fillStyle = ff.color;
           ctx.globalAlpha = a;
-          ctx.shadowColor = ff.color;
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(ff.x, fy, ff.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillRect(ff.x - ff.r * 0.5, fy - ff.r * 0.5, ff.r * 1.4, ff.r * 1.4);
         }
-        ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
       }
 
@@ -4760,29 +4749,31 @@
       function drawHogwartsRuinsBackdrop(gy) {
         const leftX = view.camX;
         const rightX = view.camX + view.w;
+        const isIdle = game.status === STATE.IDLE;
 
-        // 1) Dark Stormy Sky, Occasional Distant Lightning & Fractured Protective Dome (Protego Maxima)!
-        const lightningCycle = (game.time * 0.28) % 4.5;
-        const flashA = (lightningCycle > 4.22 && lightningCycle < 4.38)
-          ? Math.sin(((lightningCycle - 4.22) / 0.16) * Math.PI) * 0.28
-          : 0;
-        if (flashA > 0.01) {
-          ctx.fillStyle = `rgba(190, 215, 255, ${flashA})`;
-          ctx.fillRect(leftX, view.topY, view.w, gy - view.topY);
-          // Jagged lightning bolt behind distant ruins
-          ctx.strokeStyle = `rgba(225, 240, 255, ${flashA * 2.6})`;
-          ctx.lineWidth = 2.2;
-          const lx0 = leftX + view.w * 0.64;
-          ctx.beginPath();
-          ctx.moveTo(lx0, view.topY + 10);
-          ctx.lineTo(lx0 - 18, view.topY + 62);
-          ctx.lineTo(lx0 + 6, view.topY + 94);
-          ctx.lineTo(lx0 - 14, view.topY + 152);
-          ctx.stroke();
+        // 1) Dark Stormy Sky & Fractured Protective Dome (Protego Maxima) — calm & flicker-free on Title Page!
+        if (!isIdle) {
+          const lightningCycle = (game.time * 0.24) % 5.5;
+          const flashA = (lightningCycle > 5.26 && lightningCycle < 5.42)
+            ? Math.sin(((lightningCycle - 5.26) / 0.16) * Math.PI) * 0.22
+            : 0;
+          if (flashA > 0.01) {
+            ctx.fillStyle = `rgba(190, 215, 255, ${flashA})`;
+            ctx.fillRect(leftX, view.topY, view.w, gy - view.topY);
+            ctx.strokeStyle = `rgba(225, 240, 255, ${flashA * 2.4})`;
+            ctx.lineWidth = 2.2;
+            const lx0 = leftX + view.w * 0.64;
+            ctx.beginPath();
+            ctx.moveTo(lx0, view.topY + 10);
+            ctx.lineTo(lx0 - 18, view.topY + 62);
+            ctx.lineTo(lx0 + 6, view.topY + 94);
+            ctx.lineTo(lx0 - 14, view.topY + 152);
+            ctx.stroke();
+          }
         }
 
         // Fractured shimmering blue-white Hogwarts Protective Barrier Arc high in the storm sky!
-        const domePulse = 0.22 + 0.12 * Math.sin(game.time * 3.2);
+        const domePulse = isIdle ? 0.24 : (0.22 + 0.09 * Math.sin(game.time * 2.6));
         ctx.save();
         ctx.strokeStyle = `rgba(126, 224, 255, ${domePulse})`;
         ctx.lineWidth = 2.4;
@@ -4793,44 +4784,44 @@
         ctx.setLineDash([]);
         ctx.restore();
 
-        // Dark turbulent battle smoke clouds glowing orange-crimson from below
+        // Dark turbulent battle smoke clouds
         for (const c of game.clouds) {
-          const cg = ctx.createLinearGradient(0, c.y - c.h * 0.5, 0, c.y + c.h * 0.5);
-          cg.addColorStop(0, `rgba(16, 12, 24, ${c.alpha * 1.25})`);
-          cg.addColorStop(1, `rgba(120, 40, 32, ${c.alpha * 0.55})`);
-          ctx.fillStyle = cg;
+          ctx.fillStyle = `rgba(22, 16, 30, ${c.alpha * 1.1})`;
           ctx.beginPath();
           ctx.ellipse(c.x, c.y, c.w * 0.58, c.h * 0.52, 0, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Fiery crimson-orange glow radiating up from behind the shattered Hogwarts horizon!
-        const fireHorizon = ctx.createLinearGradient(0, gy - 140, 0, gy);
-        fireHorizon.addColorStop(0, 'rgba(220, 62, 28, 0)');
-        fireHorizon.addColorStop(0.65, 'rgba(180, 42, 24, 0.22)');
-        fireHorizon.addColorStop(1, 'rgba(245, 92, 34, 0.38)');
+        // Moody dusk-crimson horizon haze behind the shattered Hogwarts silhouette
+        const fireHorizon = ctx.createLinearGradient(0, gy - 135, 0, gy);
+        fireHorizon.addColorStop(0, 'rgba(180, 48, 36, 0)');
+        fireHorizon.addColorStop(0.65, 'rgba(140, 36, 30, 0.18)');
+        fireHorizon.addColorStop(1, 'rgba(190, 62, 38, 0.30)');
         ctx.fillStyle = fireHorizon;
-        ctx.fillRect(leftX, gy - 140, view.w, 140);
+        ctx.fillRect(leftX, gy - 135, view.w, 135);
 
         // 2) Far Layer: Shattered Hogwarts Castle Spires & Crumbling Clocktower Silhouette!
         const farPeriod = 420;
-        const farOff = (game.distance * 0.14) % farPeriod;
-        for (let x = leftX - farOff - farPeriod; x < rightX + farPeriod; x += farPeriod) {
+        const farScroll = game.distance * 0.14;
+        const firstF = Math.floor((leftX + farScroll) / farPeriod) - 1;
+        const lastF = Math.ceil((rightX + farScroll) / farPeriod) + 1;
+        for (let k = firstF; k <= lastF; k++) {
+          const x = k * farPeriod - farScroll;
           ctx.fillStyle = '#140e18';
           // Broken castle rampart wall
           ctx.beginPath();
           ctx.moveTo(x, gy);
           ctx.lineTo(x, gy - 115);
           ctx.lineTo(x + 28, gy - 115);
-          ctx.lineTo(x + 36, gy - 88); // blown-out jagged gap!
+          ctx.lineTo(x + 36, gy - 88);
           ctx.lineTo(x + 62, gy - 98);
-          ctx.lineTo(x + 76, gy - 168); // tall half-crumbled spire
+          ctx.lineTo(x + 76, gy - 168);
           ctx.lineTo(x + 96, gy - 208);
           ctx.lineTo(x + 114, gy - 164);
           ctx.lineTo(x + 132, gy - 145);
           ctx.lineTo(x + 150, gy - 102);
           ctx.lineTo(x + 210, gy - 102);
-          ctx.lineTo(x + 225, gy - 188); // Clocktower with shattered roof!
+          ctx.lineTo(x + 225, gy - 188);
           ctx.lineTo(x + 258, gy - 172);
           ctx.lineTo(x + 274, gy - 196);
           ctx.lineTo(x + 288, gy - 112);
@@ -4841,34 +4832,32 @@
           ctx.closePath();
           ctx.fill();
 
-          // Glowing shattered clockface + fiery interior windows!
-          ctx.strokeStyle = 'rgba(255, 175, 90, 0.42)';
+          // Shattered gothic clockface outline
+          ctx.strokeStyle = 'rgba(235, 175, 110, 0.36)';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.arc(x + 254, gy - 150, 12, 0, Math.PI * 2);
           ctx.stroke();
-          // Distant clashing spell flashes (Scarlet vs Emerald in the castle windows!)
-          const duelFlash = Math.sin(game.time * 6.5 + x * 0.02);
-          if (Math.abs(duelFlash) > 0.65) {
-            const isGreen = duelFlash > 0;
-            const sx = x + (isGreen ? 96 : 254);
-            const sy = gy - (isGreen ? 132 : 120);
-            const fg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 32);
-            fg.addColorStop(0, isGreen ? 'rgba(65, 255, 125, 0.8)' : 'rgba(255, 72, 72, 0.8)');
-            fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = fg;
-            ctx.beginPath();
-            ctx.arc(sx, sy, 32, 0, Math.PI * 2);
-            ctx.fill();
+
+          // Subtle distant spell glow in castle windows ONLY during active gameplay (never blinking on Title Page!)
+          if (!isIdle) {
+            const duelFlash = Math.sin(game.time * 4.5 + k * 2.1);
+            if (Math.abs(duelFlash) > 0.72) {
+              const isGreen = duelFlash > 0;
+              drawGlow(isGreen ? 'green' : 'red', x + (isGreen ? 96 : 254), gy - (isGreen ? 132 : 120), 28, 0.55);
+            }
           }
         }
 
-        // 3) Mid-Ground: Ruined Hogwarts Courtyard Cloister Arches, Cracked Pillars, Fallen Rubble & Burning Fire Braziers!
+        // 3) Mid-Ground: Ruined Hogwarts Courtyard Cloister Arches, Cracked Pillars & Fallen Rubble!
+        // World-space integer index k keeps broken vs. intact arches permanently locked while scrolling!
         const archPeriod = 220;
-        const archOff = (game.distance * 0.34) % archPeriod;
-        for (let x = leftX - archOff - archPeriod; x < rightX + archPeriod; x += archPeriod) {
-          const idx = Math.abs(Math.round((x + archOff) / archPeriod));
-          const broken = idx % 2 === 1;
+        const archScroll = game.distance * 0.34;
+        const firstA = Math.floor((leftX + archScroll) / archPeriod) - 1;
+        const lastA = Math.ceil((rightX + archScroll) / archPeriod) + 1;
+        for (let k = firstA; k <= lastA; k++) {
+          const x = k * archPeriod - archScroll;
+          const broken = (Math.abs(k) % 2) === 1;
 
           // Cracked Gothic Stone Pillars
           ctx.fillStyle = '#221c24';
@@ -4884,7 +4873,6 @@
           ctx.lineWidth = 14;
           ctx.beginPath();
           if (broken) {
-            // Left broken stub + right broken stub with jagged rubble pile beneath!
             ctx.arc(x + archPeriod * 0.5, gy - 110, archPeriod * 0.44, Math.PI, Math.PI * 1.32);
             ctx.stroke();
             ctx.beginPath();
@@ -4894,12 +4882,12 @@
             ctx.arc(x + archPeriod * 0.5, gy - 110, archPeriod * 0.44, Math.PI, Math.PI * 2);
             ctx.stroke();
           }
-          // Subtle warm firelight rim on inner arch stone
-          ctx.strokeStyle = 'rgba(255, 130, 65, 0.22)';
-          ctx.lineWidth = 2;
+          // Subtle cold moonlight/dusk rim on inner arch stone
+          ctx.strokeStyle = 'rgba(185, 150, 145, 0.18)';
+          ctx.lineWidth = 1.8;
           ctx.stroke();
 
-          // Fallen Stone Rubble & Broken Blocks scattered along the courtyard edge!
+          // Fallen Stone Rubble & Broken Blocks scattered along the courtyard edge (no cartoon fire cones!)
           ctx.fillStyle = '#1b151d';
           ctx.beginPath();
           ctx.moveTo(x + 56, gy);
@@ -4910,53 +4898,25 @@
           ctx.lineTo(x + 162, gy);
           ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = 'rgba(235, 110, 58, 0.25)';
+          ctx.strokeStyle = 'rgba(180, 125, 110, 0.22)';
           ctx.lineWidth = 1.2;
           ctx.stroke();
-
-          // Flickering Courtyard Fire Brazier / Rubble Flames!
-          const fx = x + 104;
-          const fy = gy - 22;
-          const flk = Math.sin(game.time * 13 + idx * 1.7);
-          const fGlow = ctx.createRadialGradient(fx, fy - 12, 3, fx, fy - 12, 56);
-          fGlow.addColorStop(0, 'rgba(255, 160, 60, 0.55)');
-          fGlow.addColorStop(0.5, 'rgba(220, 55, 25, 0.22)');
-          fGlow.addColorStop(1, 'rgba(180, 30, 15, 0)');
-          ctx.fillStyle = fGlow;
-          ctx.beginPath();
-          ctx.arc(fx, fy - 12, 56, 0, Math.PI * 2);
-          ctx.fill();
-          // Flame tongues
-          ctx.fillStyle = '#ff6b26';
-          ctx.beginPath();
-          ctx.moveTo(fx - 12, fy);
-          ctx.quadraticCurveTo(fx - 4 + flk * 2, fy - 28, fx + flk * 3, fy - 34);
-          ctx.quadraticCurveTo(fx + 8, fy - 20, fx + 12, fy);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#ffe078';
-          ctx.beginPath();
-          ctx.moveTo(fx - 6, fy);
-          ctx.quadraticCurveTo(fx + flk, fy - 18, fx + 6, fy);
-          ctx.closePath();
-          ctx.fill();
         }
 
-        // 4) Rising Glowing Embers & Drifting Dark Battle Ash!
-        for (const ff of game.fireflies) {
-          const ex = ff.x;
-          const ey = gy - ((game.time * 28 * ff.speed + ff.phase * 45) % 270);
-          const a = clamp((ey - 50) / 140, 0, 1) * (0.5 + 0.5 * Math.sin(game.time * 7 + ff.phase));
-          ctx.fillStyle = ff.phase % 2 < 1.2 ? '#ff8438' : '#ffe07d';
-          ctx.globalAlpha = a * 0.85;
-          ctx.shadowColor = '#ff541f';
-          ctx.shadowBlur = 7;
-          ctx.beginPath();
-          ctx.arc(ex + Math.sin(game.time * 3 + ff.phase) * 8, ey, ff.r * 0.85, 0, Math.PI * 2);
-          ctx.fill();
+        // 4) Gentle Drifting Battle Ash & Soft Embers ONLY during active gameplay (zero blinking lights on Title Page!)
+        if (!isIdle) {
+          for (let i = 0; i < game.fireflies.length; i += 2) {
+            const ff = game.fireflies[i];
+            const ex = ff.x + Math.sin(game.time * 2.2 + ff.phase) * 8;
+            const ey = gy - ((game.time * 26 * ff.speed + ff.phase * 45) % 260);
+            const a = clamp((ey - 55) / 140, 0, 1) * 0.68;
+            drawGlow('ember', ex, ey, ff.r * 3.4, a * 0.65);
+            ctx.fillStyle = '#ffb066';
+            ctx.globalAlpha = a;
+            ctx.fillRect(ex - 1.2, ey - 1.2, 2.4, 2.4);
+          }
+          ctx.globalAlpha = 1;
         }
-        ctx.shadowBlur = 0;
-        ctx.globalAlpha = 1;
       }
 
       // =========================================================================
@@ -5010,14 +4970,8 @@
         ctx.save();
         ctx.translate(x, y);
 
-        // Soft golden glow
-        const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 20);
-        glow.addColorStop(0, 'rgba(255, 235, 130, 0.62)');
-        glow.addColorStop(1, 'rgba(255, 200, 60, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(0, 0, 20, 0, Math.PI * 2);
-        ctx.fill();
+        // Soft golden glow (pre-baked stamp)
+        drawGlow('gold', 0, 0, 20, 0.72);
 
         // Fluttering translucent silver-gold wings!
         const flap = Math.sin(game.time * 24 + phase) * 0.55;
@@ -5105,15 +5059,8 @@
           ctx.translate(fp.x, cy);
           ctx.rotate(Math.sin(fp.phase * 0.8) * 0.14);
 
-          // Shimmering liquid-luck aura
-          const glow = ctx.createRadialGradient(0, 2, 3, 0, 2, 28);
-          glow.addColorStop(0, 'rgba(255, 230, 120, 0.72)');
-          glow.addColorStop(0.6, 'rgba(126, 232, 255, 0.25)');
-          glow.addColorStop(1, 'rgba(255, 210, 80, 0)');
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(0, 2, 28, 0, Math.PI * 2);
-          ctx.fill();
+          // Shimmering liquid-luck aura (cached stamp)
+          drawGlow('gold', 0, 2, 28, 0.80);
 
           // Glass teardrop vial
           ctx.fillStyle = 'rgba(220, 245, 255, 0.28)';
@@ -5166,15 +5113,8 @@
           ctx.translate(col.x, cy);
           ctx.rotate(Math.sin(col.phase * 0.75) * 0.08);
 
-          // Radiant gold halo behind book/poster
-          const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 38);
-          glow.addColorStop(0, 'rgba(255, 224, 122, 0.72)');
-          glow.addColorStop(0.55, 'rgba(184, 37, 56, 0.25)');
-          glow.addColorStop(1, 'rgba(255, 210, 90, 0)');
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(0, 0, 38, 0, Math.PI * 2);
-          ctx.fill();
+          // Radiant gold halo behind book/poster (cached stamp)
+          drawGlow('gold', 0, 0, 38, 0.76);
 
           const fw = 34;
           const fh = 50;
@@ -5235,15 +5175,8 @@
 
           // Special enemy flair!
           if (obs.isDementor) {
-            // Chilling icy halo behind Dementor + clear downward arrow hint!
-            const dg = ctx.createRadialGradient(0, 0, 8, 0, 0, 58);
-            dg.addColorStop(0, 'rgba(126, 232, 255, 0.28)');
-            dg.addColorStop(0.6, 'rgba(30, 60, 110, 0.22)');
-            dg.addColorStop(1, 'rgba(10, 20, 45, 0)');
-            ctx.fillStyle = dg;
-            ctx.beginPath();
-            ctx.arc(0, 0, 58, 0, Math.PI * 2);
-            ctx.fill();
+            // Chilling icy halo behind Dementor (pre-baked stamp — zero shadowBlur!)
+            drawGlow('darkIce', 0, 0, 58, 0.85);
             ctx.rotate(Math.sin(obs.phase * 0.8) * 0.05);
           } else if (obs.type === 'mandrake') {
             // Screaming acoustic soundwave rings around Mandrake!
@@ -5265,10 +5198,11 @@
           }
 
           if (!obs.noGlow && obs.aura) {
-            ctx.shadowColor = obs.aura;
-            ctx.shadowBlur = obs.isDementor ? 18 : (obs.type === 'avada_kedavra' ? 16 : 11);
-          } else {
-            ctx.shadowBlur = 0;
+            const gKey = obs.isDementor ? 'ice'
+              : (obs.type === 'avada_kedavra' || obs.type === 'draco' || obs.type === 'voldemort') ? 'green'
+              : (obs.type === 'snape' || obs.type === 'peeves') ? 'violet'
+              : 'gold';
+            drawGlow(gKey, 0, 0, Math.max(obs.w, obs.h) * 0.56, obs.isDementor ? 0.42 : 0.34);
           }
 
           if (img) {
@@ -5277,7 +5211,6 @@
             const dh = img.height * scale;
             ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
           }
-          ctx.shadowBlur = 0;
 
           // Subtle SLIDE cue arrow beneath Dementor so players immediately read it!
           if (obs.isDementor) {
@@ -5325,32 +5258,23 @@
         };
       }
 
-      // Smooth, continuous, non-blinking wand-tip glow & twinkling magical glitter!
-      function drawWandShimmer(localX, localY, hero, seed = 0, scale = 1.0) {
+      // Smooth, continuous, non-blinking wand-tip glow & twinkling magical glitter (cached glow stamp!)
+      function drawWandShimmer(localX, localY, hero, seed = 0, scale = 1.0, isTitle = false) {
         ctx.save();
         ctx.translate(localX, localY);
         const t = game.time + seed;
-        // Gentle breathing pulse (stays between 88% and 100% — NEVER blinks off!)
-        const breath = 0.92 + 0.08 * Math.sin(t * 4.2);
+        // Gentle breathing pulse (stays calm & steady — NEVER blinks!)
+        const breath = isTitle ? (0.94 + 0.06 * Math.sin(t * 2.0)) : (0.92 + 0.08 * Math.sin(t * 4.2));
         const haloR = 17 * scale * breath;
 
-        // Soft glowing wand aura
-        const grad = ctx.createRadialGradient(0, 0, 1.5, 0, 0, haloR);
-        grad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
-        grad.addColorStop(0.28, hero.accent);
-        grad.addColorStop(0.65, hero.glow.replace('0.7', '0.32'));
-        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
         ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, haloR, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlow(hero.glowKey || 'gold', 0, 0, haloR, isTitle ? 0.78 : 0.92);
 
         // Gently rotating 4-point diamond star glint
         ctx.save();
-        ctx.rotate(t * 0.9);
-        const starR = (7.2 + 1.8 * Math.sin(t * 6.5)) * scale;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+        ctx.rotate(t * (isTitle ? 0.45 : 0.9));
+        const starR = (isTitle ? 5.8 : (7.2 + 1.8 * Math.sin(t * 6.5))) * scale;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
         ctx.beginPath();
         for (let i = 0; i < 8; i++) {
           const r = i % 2 === 0 ? starR : starR * 0.22;
@@ -5362,16 +5286,18 @@
         ctx.fill();
         ctx.restore();
 
-        // 3 delicate glittering fairy-dust sparkles orbiting & twinkling around the wand tip!
-        for (let k = 0; k < 3; k++) {
-          const ang = t * (2.1 + k * 0.55) + k * 2.1;
-          const dist = (6.5 + 4.5 * Math.sin(t * 3.1 + k * 1.9)) * scale;
-          const sx = Math.cos(ang) * dist;
-          const sy = Math.sin(ang) * dist;
-          const tw = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(t * 8.5 + k * 2.6));
-          ctx.globalAlpha = tw;
-          ctx.fillStyle = k === 0 ? '#ffffff' : hero.trailColors[k % hero.trailColors.length];
-          drawStarShape(sx, sy, (2.2 + tw * 1.4) * scale);
+        // Delicate glittering fairy-dust sparkles during gameplay (omitted on Title Page so nothing blinks!)
+        if (!isTitle) {
+          for (let k = 0; k < 3; k++) {
+            const ang = t * (2.1 + k * 0.55) + k * 2.1;
+            const dist = (6.5 + 4.5 * Math.sin(t * 3.1 + k * 1.9)) * scale;
+            const sx = Math.cos(ang) * dist;
+            const sy = Math.sin(ang) * dist;
+            const tw = 0.52 + 0.48 * (0.5 + 0.5 * Math.sin(t * 6.0 + k * 2.6));
+            ctx.globalAlpha = tw;
+            ctx.fillStyle = k === 0 ? '#ffffff' : hero.trailColors[k % hero.trailColors.length];
+            drawStarShape(sx, sy, (2.2 + tw * 1.2) * scale);
+          }
         }
         ctx.restore();
       }
@@ -5425,19 +5351,17 @@
         ctx.rotate(player.tilt);
         ctx.scale(player.scaleX, player.scaleY);
 
-        ctx.shadowColor = hero.glow;
-        ctx.shadowBlur = player.ducking ? 16 : 11;
-
         const targetH = player.ducking ? 60 : 88;
         const targetW = targetH * (img.width / img.height);
         const drawX = -targetW * 0.5;
         const drawY = -targetH + 4;
+        // Soft cached aura behind hero (replaces slow shadowBlur!)
+        drawGlow(hero.glowKey || 'gold', 0, -targetH * 0.48, targetH * 0.58, player.ducking ? 0.36 : 0.26);
         ctx.drawImage(img, drawX, drawY, targetW, targetH);
-        ctx.shadowBlur = 0;
 
         // Live glowing & shimmering wand-tip light (steady, never blinks!)
         const [fx, fy] = getWandTipFrac(hero.id, key);
-        drawWandShimmer(drawX + fx * targetW, drawY + fy * targetH, hero, 0, player.ducking ? 0.92 : 1.0);
+        drawWandShimmer(drawX + fx * targetW, drawY + fy * targetH, hero, 0, player.ducking ? 0.92 : 1.0, false);
 
         // 4) Active 2x WIZARDING ENCORE Invincibility Aura (from Book/Poster)!
         if (game.encoreTimer > 0) {
@@ -5496,7 +5420,7 @@
       }
 
       // =========================================================================
-      // START SCREEN (ALL 4 HEROES ANIMATED LIVE ON PLATFORM 9¾!)
+      // START SCREEN (ALL 5 HEROES ANIMATED LIVE ON PLATFORM 9¾!)
       // =========================================================================
       function drawMobileTopLogo() {
         if (!view.isPortrait || !IMAGES.logo) return;
@@ -5509,26 +5433,20 @@
         const lw = IMAGES.logo.width * s;
         const lh = IMAGES.logo.height * s;
         const ly = view.topY + Math.max(12, (topSpace - lh) * 0.45);
-        ctx.save();
-        ctx.shadowColor = 'rgba(245, 205, 109, 0.5)';
-        ctx.shadowBlur = 18;
+        drawGlow('gold', cx, ly + lh * 0.5, lw * 0.55, 0.28);
         ctx.drawImage(IMAGES.logo, cx - lw * 0.5, ly, lw, lh);
-        ctx.restore();
       }
 
       function drawStartScreen(gy) {
         const cx = view.camX + view.w * 0.5;
 
-        // Logo centered above heroes (desktop / landscape)
+        // Logo centered above heroes (desktop / landscape — zero shadowBlur!)
         if (IMAGES.logo && !view.isPortrait) {
           const lh = 122;
           const lw = lh * (IMAGES.logo.width / IMAGES.logo.height);
           const ly = 16 + Math.sin(game.time * 2.2) * 3;
-          ctx.save();
-          ctx.shadowColor = 'rgba(245, 205, 109, 0.45)';
-          ctx.shadowBlur = 22;
+          drawGlow('gold', cx, ly + lh * 0.5, lw * 0.56, 0.28);
           ctx.drawImage(IMAGES.logo, cx - lw * 0.5, ly, lw, lh);
-          ctx.restore();
         }
 
         // Subtitle / prompt pill with dark backdrop for crisp readability over Platform 9¾ pillars
@@ -5550,7 +5468,7 @@
         ctx.fillText(promptText, cx, py - 1);
         ctx.restore();
 
-        // Draw all 4 Heroes running in place with spotlights & live shimmering wands!
+        // Draw all 5 Heroes running in place with spotlights & smooth non-blinking wand glows!
         const cycle = ['run0', 'run1', 'run2', 'run3'];
         for (let i = 0; i < HEROES.length; i++) {
           const h = HEROES[i];
@@ -5599,13 +5517,11 @@
             ctx.save();
             ctx.globalAlpha = selected || hovered ? 1 : 0.80;
             if (selected) {
-              ctx.shadowColor = h.glow;
-              ctx.shadowBlur = 16;
+              drawGlow(h.glowKey || 'gold', hx, dy0 + targetH * 0.5, targetH * 0.62, 0.36);
             }
             ctx.drawImage(img, dx0, dy0, targetW, targetH);
-            ctx.shadowBlur = 0;
             const [fx, fy] = getWandTipFrac(h.id, fk);
-            drawWandShimmer(dx0 + fx * targetW, dy0 + fy * targetH, h, i * 1.4, selected ? 1.05 : 0.78);
+            drawWandShimmer(dx0 + fx * targetW, dy0 + fy * targetH, h, i * 1.4, selected ? 0.96 : 0.72, true);
             ctx.restore();
           }
 
@@ -5778,31 +5694,35 @@
           ctx.restore();
         }
 
-        // Countdown big numbers (3, 2, 1)
+        // Countdown big numbers (3, 2, 1) — zero shadowBlur!
         if (game.status === STATE.COUNTDOWN) {
           ctx.save();
           const pulse = 1 + 0.16 * (1 - ((game.countdownTimer % 0.46) / 0.46));
+          drawGlow('gold', cx, 165, 58, 0.45);
           ctx.translate(cx, 165);
           ctx.scale(pulse, pulse);
           ctx.font = '900 68px "Cinzel", Georgia, serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.shadowColor = 'rgba(245, 205, 109, 0.8)';
-          ctx.shadowBlur = 24;
+          ctx.strokeStyle = 'rgba(20, 14, 34, 0.85)';
+          ctx.lineWidth = 6;
+          ctx.strokeText(String(game.countdownNum), 0, 0);
           ctx.fillStyle = '#ffe89e';
           ctx.fillText(String(game.countdownNum), 0, 0);
           ctx.restore();
         }
 
-        // GO! LUMOS DASH banner
+        // GO! LUMOS DASH banner — zero shadowBlur!
         if (game.goBannerTimer > 0) {
           const a = clamp(game.goBannerTimer / 0.5, 0, 1);
           ctx.save();
           ctx.globalAlpha = a;
+          drawGlow('gold', cx, 144, 96, 0.38);
           ctx.font = '900 34px "Cinzel", Georgia, serif';
           ctx.textAlign = 'center';
-          ctx.shadowColor = 'rgba(245, 205, 109, 0.85)';
-          ctx.shadowBlur = 20;
+          ctx.strokeStyle = 'rgba(20, 14, 34, 0.85)';
+          ctx.lineWidth = 5;
+          ctx.strokeText('LUMOS! DASH!', cx, 150);
           ctx.fillStyle = '#fff5cc';
           ctx.fillText('LUMOS! DASH!', cx, 150);
           ctx.restore();
