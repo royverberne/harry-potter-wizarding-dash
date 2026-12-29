@@ -1433,9 +1433,9 @@
           shortName: 'PLATFORM 9¾',
           sub: 'All aboard the Hogwarts Express — dash down the tracks!',
           minScore: 0,
-          skyTop: '#0d1329',
-          skyMid: '#262344',
-          skyBot: '#7c454a',
+          skyTop: '#0a0f22',
+          skyMid: '#1d1c36',
+          skyBot: '#4d2f3a',
           accent: '#f5cd6d',
           groundTop: '#3a2c2b',
           groundBot: '#1b1416',
@@ -1447,9 +1447,9 @@
           shortName: 'GREAT HALL',
           sub: 'Floating candles & grand feast tables — watch for Peeves!',
           minScore: 1500,
-          skyTop: '#06091a',
-          skyMid: '#131a3d',
-          skyBot: '#38253f',
+          skyTop: '#050816',
+          skyMid: '#0f1430',
+          skyBot: '#291c33',
           accent: '#ffb84d',
           groundTop: '#2e2938',
           groundBot: '#14121d',
@@ -3836,55 +3836,56 @@
         const leftX = view.camX;
         const rightX = view.camX + view.w;
 
-        // Victorian iron & glass vaulted station arches in background
-        const archPeriod = 220;
-        const archOff = (game.distance * 0.16) % archPeriod;
-        ctx.strokeStyle = 'rgba(232, 192, 104, 0.16)';
-        ctx.lineWidth = 3;
+        // Victorian iron & glass vaulted station arches in far background
+        const archPeriod = 240;
+        const archOff = (game.distance * 0.11) % archPeriod;
+        ctx.strokeStyle = 'rgba(232, 192, 104, 0.10)';
+        ctx.lineWidth = 2.4;
         for (let x = leftX - archOff - archPeriod; x < rightX + archPeriod; x += archPeriod) {
           ctx.beginPath();
           ctx.arc(x + archPeriod * 0.5, gy - 110, archPeriod * 0.5, Math.PI, 0);
           ctx.stroke();
         }
 
-        // Detailed Hogwarts Express Steam Locomotive (GWR 5972) + Coal Tender + Passenger Coaches!
+        // Detailed Hogwarts Express Steam Locomotive (GWR 5972) + Coal Tender + Passenger Coaches (recessed into evening mist!)
         const trainSpan = 1220;
-        const trainX = leftX + view.w - ((game.distance * 0.30 + 260) % (view.w + trainSpan));
+        const trainX = leftX + view.w - ((game.distance * 0.22 + 260) % (view.w + trainSpan));
         const railY = gy - 12;
-        const wheelAngle = -(game.distance * 0.032 + game.time * 2.2);
+        const wheelAngle = -(game.distance * 0.026 + game.time * 1.8);
 
         // Background railway steel track & wooden sleepers
-        ctx.fillStyle = '#18141c';
+        ctx.fillStyle = 'rgba(24, 20, 28, 0.72)';
         ctx.fillRect(leftX, railY + 2, view.w, 6);
-        ctx.fillStyle = '#5c5358';
-        ctx.fillRect(leftX, railY, view.w, 2.2);
+        ctx.fillStyle = 'rgba(92, 83, 88, 0.58)';
+        ctx.fillRect(leftX, railY, view.w, 2.0);
 
         ctx.save();
-        // 1) Volumetric billowing white-cream steam clouds from funnel & cylinders (cached glow stamps!)
+        ctx.globalAlpha = 0.66;
+        // 1) Volumetric billowing white-cream steam clouds from funnel & cylinders (softened for background depth)
         for (let k = 0; k < 10; k++) {
           const t = (game.time * 0.75 + k * 0.26) % 2.6;
           const frac = t / 2.6;
           const sx = trainX + 38 + frac * 215 + Math.sin(game.time * 2.4 + k) * 6;
           const sy = (railY - 96) - frac * 78 - Math.sin(frac * Math.PI) * 14;
           const sr = 10 + frac * 28;
-          drawGlow('steam', sx, sy, sr, (1 - frac) * 0.78);
+          drawGlow('steam', sx, sy, sr, (1 - frac) * 0.50);
         }
         // Subtle cylinder steam hiss near front driving wheels
         for (let k = 0; k < 4; k++) {
           const f = ((game.time * 1.4 + k * 0.25) % 1);
-          drawGlow('steam', trainX + 42 + f * 34, railY - 12 - f * 10, 6 + f * 10, (1 - f) * 0.55);
+          drawGlow('steam', trainX + 42 + f * 34, railY - 12 - f * 10, 6 + f * 10, (1 - f) * 0.36);
         }
 
-        // 2) Warm Volumetric Golden Headlamp Cone Beam!
-        const beamGrad = ctx.createLinearGradient(trainX - 2, railY - 52, trainX - 155, railY - 38);
-        beamGrad.addColorStop(0, 'rgba(255, 230, 145, 0.42)');
-        beamGrad.addColorStop(0.55, 'rgba(255, 214, 110, 0.14)');
-        beamGrad.addColorStop(1, 'rgba(255, 200, 90, 0)');
+        // 2) Soft Golden Headlamp Cone Beam
+        const beamGrad = ctx.createLinearGradient(trainX - 2, railY - 52, trainX - 140, railY - 38);
+        beamGrad.addColorStop(0, 'rgba(255, 225, 140, 0.24)');
+        beamGrad.addColorStop(0.55, 'rgba(255, 205, 110, 0.08)');
+        beamGrad.addColorStop(1, 'rgba(255, 195, 90, 0)');
         ctx.fillStyle = beamGrad;
         ctx.beginPath();
         ctx.moveTo(trainX + 2, railY - 56);
-        ctx.lineTo(trainX - 155, railY - 84);
-        ctx.lineTo(trainX - 155, railY - 8);
+        ctx.lineTo(trainX - 140, railY - 80);
+        ctx.lineTo(trainX - 140, railY - 12);
         ctx.lineTo(trainX + 2, railY - 46);
         ctx.closePath();
         ctx.fill();
@@ -4166,75 +4167,88 @@
         }
         ctx.restore();
 
-        // Warm brick station pillars with glowing "9¾" signs in mid-ground
-        const pilPeriod = 300;
-        const pilOff = (game.distance * 0.42) % pilPeriod;
+        // Recessed Victorian brick station pillars with subtle "9¾" plaques (wider, slower & muted so they never distract!)
+        ctx.save();
+        ctx.globalAlpha = 0.54;
+        const pilPeriod = 380;
+        const pilOff = (game.distance * 0.24) % pilPeriod;
         for (let x = leftX - pilOff - 60; x < rightX + pilPeriod; x += pilPeriod) {
-          // Pillar
-          ctx.fillStyle = '#472526';
-          ctx.fillRect(x, gy - 175, 34, 175);
-          ctx.fillStyle = 'rgba(255, 200, 120, 0.12)';
-          ctx.fillRect(x + 2, gy - 175, 6, 175);
-          // Warm Victorian lantern glow (cached stamp)
-          drawGlow('gold', x + 17, gy - 135, 50, 0.48);
-          // Classic Platform 9¾ white & crimson circular sign!
-          ctx.fillStyle = '#f8f1dc';
-          ctx.strokeStyle = '#8b1a29';
-          ctx.lineWidth = 2.5;
+          // Slimmer muted brick pillar
+          ctx.fillStyle = '#331d22';
+          ctx.fillRect(x, gy - 165, 26, 165);
+          ctx.fillStyle = 'rgba(255, 200, 120, 0.08)';
+          ctx.fillRect(x + 2, gy - 165, 4, 165);
+          // Gentle Victorian lantern glow
+          drawGlow('gold', x + 13, gy - 130, 38, 0.26);
+          // Muted antique Platform 9¾ circular plaque
+          ctx.fillStyle = '#d6ccb4';
+          ctx.strokeStyle = '#6e1d29';
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(x + 17, gy - 135, 14, 0, Math.PI * 2);
+          ctx.arc(x + 13, gy - 130, 12.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = '#221416';
-          ctx.font = 'bold 10px Georgia, serif';
+          ctx.fillStyle = '#24161a';
+          ctx.font = 'bold 9.5px Georgia, serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('9¾', x + 17, gy - 134);
+          ctx.fillText('9¾', x + 13, gy - 129);
         }
+        ctx.restore();
+
+        // Atmospheric evening station mist veil (separates Platform 9¾ backdrop cleanly from foreground action!)
+        const stationVeil = ctx.createLinearGradient(0, gy - 185, 0, gy);
+        stationVeil.addColorStop(0, 'rgba(14, 14, 30, 0.04)');
+        stationVeil.addColorStop(0.55, 'rgba(18, 16, 32, 0.24)');
+        stationVeil.addColorStop(1, 'rgba(16, 14, 28, 0.42)');
+        ctx.fillStyle = stationVeil;
+        ctx.fillRect(leftX, gy - 185, view.w, 185);
       }
 
-      // WORLD 2: THE GREAT HALL (Vaulted Starry Ceiling, Ornate Stained Glass, Feast Tables, House Banners, Torches & Floating Candles!)
+      // WORLD 2: THE GREAT HALL (Recessed Starry Vault, Muted Stained Glass, Feast Tables, House Banners & High Floating Candles!)
       function drawGreatHallBackdrop(gy) {
         const leftX = view.camX;
         const rightX = view.camX + view.w;
+        const isIdle = game.status === STATE.IDLE;
 
-        // 1) Bewitched Starry Ceiling with Grand Carved Oak Hammer-Beam Rafters
-        const rafterPeriod = 155;
-        const rafterOff = (game.distance * 0.14) % rafterPeriod;
-        ctx.strokeStyle = 'rgba(26, 20, 38, 0.72)';
-        ctx.lineWidth = 5;
+        // 1) Bewitched Starry Ceiling with Subtle Carved Oak Hammer-Beam Rafters
+        const rafterPeriod = 170;
+        const rafterOff = (game.distance * 0.10) % rafterPeriod;
+        ctx.strokeStyle = 'rgba(26, 20, 40, 0.56)';
+        ctx.lineWidth = 4.5;
         for (let x = leftX - rafterOff - rafterPeriod; x < rightX + rafterPeriod; x += rafterPeriod) {
           ctx.beginPath();
           ctx.moveTo(x, view.topY);
-          ctx.quadraticCurveTo(x + rafterPeriod * 0.5, view.topY + 64, x + rafterPeriod, view.topY);
+          ctx.quadraticCurveTo(x + rafterPeriod * 0.5, view.topY + 60, x + rafterPeriod, view.topY);
           ctx.stroke();
         }
 
-        // 2) Towering Gothic Stained-Glass Windows with Stone Mullions, Rose Medallions & Moonlight Shafts!
+        // 2) Recessed Gothic Stained-Glass Windows, Stone Pillars & Muted House Banners
         // World-space integer tile index k keeps every House banner color locked permanently while scrolling!
-        const winPeriod = 195;
-        const winScroll = game.distance * 0.22;
+        ctx.save();
+        ctx.globalAlpha = 0.56;
+        const winPeriod = 220;
+        const winScroll = game.distance * 0.15;
         const firstW = Math.floor((leftX + winScroll) / winPeriod) - 1;
         const lastW = Math.ceil((rightX + winScroll) / winPeriod) + 1;
         const housePalette = [
-          { main: '#941c2f', trim: '#f2cb66' }, // Gryffindor
-          { main: '#16613a', trim: '#cfd9e0' }, // Slytherin
-          { main: '#1d4487', trim: '#d6a460' }, // Ravenclaw
-          { main: '#c49622', trim: '#1e1b24' }, // Hufflepuff
+          { main: '#631b2b', trim: '#b89852' }, // Muted Gryffindor
+          { main: '#174530', trim: '#8b99a3' }, // Muted Slytherin
+          { main: '#1b3563', trim: '#9c7c4e' }, // Muted Ravenclaw
+          { main: '#7d6122', trim: '#23202c' }, // Muted Hufflepuff
         ];
-        const isIdle = game.status === STATE.IDLE;
 
         for (let k = firstW; k <= lastW; k++) {
           const x = k * winPeriod - winScroll;
           const idx = ((k % 4) + 4) % 4;
-          const wx = x + 46;
-          const ww = 92;
+          const wx = x + 52;
+          const ww = 96;
 
-          // Slanted moonlight beam streaming diagonally through stained glass
+          // Subtle slanted moonlight beam through stained glass
           const beam = ctx.createLinearGradient(wx + 20, gy - 210, wx + 95, gy);
-          beam.addColorStop(0, 'rgba(135, 192, 255, 0.13)');
-          beam.addColorStop(0.55, 'rgba(255, 210, 130, 0.07)');
-          beam.addColorStop(1, 'rgba(255, 210, 130, 0)');
+          beam.addColorStop(0, 'rgba(135, 185, 245, 0.08)');
+          beam.addColorStop(0.55, 'rgba(235, 195, 125, 0.04)');
+          beam.addColorStop(1, 'rgba(235, 195, 125, 0)');
           ctx.fillStyle = beam;
           ctx.beginPath();
           ctx.moveTo(wx + 8, gy - 190);
@@ -4244,148 +4258,156 @@
           ctx.closePath();
           ctx.fill();
 
-          // Carved Gothic Stone Pillar with bevel highlight & base plinth
-          const pilGrad = ctx.createLinearGradient(x, 0, x + 30, 0);
-          pilGrad.addColorStop(0, '#14172b');
-          pilGrad.addColorStop(0.45, '#252942');
-          pilGrad.addColorStop(1, '#101222');
+          // Carved Gothic Stone Pillar
+          const pilGrad = ctx.createLinearGradient(x, 0, x + 28, 0);
+          pilGrad.addColorStop(0, '#111426');
+          pilGrad.addColorStop(0.45, '#1e2238');
+          pilGrad.addColorStop(1, '#0e1020');
           ctx.fillStyle = pilGrad;
-          ctx.fillRect(x, view.topY, 30, gy - view.topY);
-          ctx.fillStyle = '#313652';
-          ctx.fillRect(x - 4, gy - 26, 38, 26);
+          ctx.fillRect(x, view.topY, 28, gy - view.topY);
+          ctx.fillStyle = '#252940';
+          ctx.fillRect(x - 4, gy - 24, 36, 24);
 
-          // Pointed Gothic Window Glass
-          const wGrad = ctx.createLinearGradient(wx, gy - 250, wx, gy - 55);
-          wGrad.addColorStop(0, 'rgba(116, 174, 255, 0.34)');
-          wGrad.addColorStop(0.48, 'rgba(245, 196, 102, 0.20)');
-          wGrad.addColorStop(1, 'rgba(184, 42, 62, 0.18)');
+          // Pointed Gothic Window Glass (softened twilight luminance)
+          const wGrad = ctx.createLinearGradient(wx, gy - 245, wx, gy - 55);
+          wGrad.addColorStop(0, 'rgba(98, 148, 220, 0.24)');
+          wGrad.addColorStop(0.5, 'rgba(210, 168, 92, 0.14)');
+          wGrad.addColorStop(1, 'rgba(145, 42, 60, 0.12)');
           ctx.fillStyle = wGrad;
           ctx.beginPath();
           ctx.moveTo(wx, gy - 52);
-          ctx.lineTo(wx, gy - 196);
-          ctx.quadraticCurveTo(wx + ww * 0.5, gy - 262, wx + ww, gy - 196);
+          ctx.lineTo(wx, gy - 192);
+          ctx.quadraticCurveTo(wx + ww * 0.5, gy - 254, wx + ww, gy - 192);
           ctx.lineTo(wx + ww, gy - 52);
           ctx.closePath();
           ctx.fill();
 
-          // Stone mullions & rose window tracery inside glass
-          ctx.strokeStyle = 'rgba(28, 30, 48, 0.82)';
-          ctx.lineWidth = 2.2;
+          // Stone mullions & rose tracery
+          ctx.strokeStyle = 'rgba(22, 24, 40, 0.78)';
+          ctx.lineWidth = 2;
           ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(wx + ww * 0.33, gy - 52); ctx.lineTo(wx + ww * 0.33, gy - 210);
-          ctx.moveTo(wx + ww * 0.67, gy - 52); ctx.lineTo(wx + ww * 0.67, gy - 210);
-          ctx.moveTo(wx, gy - 140); ctx.lineTo(wx + ww, gy - 140);
-          ctx.moveTo(wx, gy - 96);  ctx.lineTo(wx + ww, gy - 96);
+          ctx.moveTo(wx + ww * 0.33, gy - 52); ctx.lineTo(wx + ww * 0.33, gy - 205);
+          ctx.moveTo(wx + ww * 0.67, gy - 52); ctx.lineTo(wx + ww * 0.67, gy - 205);
+          ctx.moveTo(wx, gy - 138); ctx.lineTo(wx + ww, gy - 138);
+          ctx.moveTo(wx, gy - 94);  ctx.lineTo(wx + ww, gy - 94);
           ctx.stroke();
-          // Glowing rose rosette at window peak
-          ctx.strokeStyle = 'rgba(255, 224, 140, 0.45)';
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = 'rgba(220, 192, 125, 0.30)';
+          ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.arc(wx + ww * 0.5, gy - 194, 14, 0, Math.PI * 2);
+          ctx.arc(wx + ww * 0.5, gy - 190, 13, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Ornate Hanging Hogwarts House Banner with Gold Trim & Shield Crest!
+          // Muted Hanging Hogwarts House Banner
           const hp = housePalette[idx % 4];
-          const sway = Math.sin(game.time * 2.1 + idx) * 2.2;
-          ctx.fillStyle = '#d4a64a';
-          ctx.fillRect(x - 1, gy - 212, 32, 4);
+          const sway = Math.sin(game.time * 1.8 + idx) * 1.6;
+          ctx.fillStyle = '#9c7b3c';
+          ctx.fillRect(x - 1, gy - 206, 30, 3.5);
           ctx.fillStyle = hp.main;
           ctx.beginPath();
-          ctx.moveTo(x + 2, gy - 208);
-          ctx.lineTo(x + 28, gy - 208);
-          ctx.lineTo(x + 28 + sway, gy - 122);
-          ctx.lineTo(x + 15 + sway, gy - 106);
-          ctx.lineTo(x + 2 + sway, gy - 122);
+          ctx.moveTo(x + 2, gy - 202);
+          ctx.lineTo(x + 26, gy - 202);
+          ctx.lineTo(x + 26 + sway, gy - 124);
+          ctx.lineTo(x + 14 + sway, gy - 110);
+          ctx.lineTo(x + 2 + sway, gy - 124);
           ctx.closePath();
           ctx.fill();
           ctx.strokeStyle = hp.trim;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.2;
           ctx.stroke();
-          // Tiny central house shield emblem
           ctx.fillStyle = hp.trim;
           ctx.beginPath();
-          ctx.moveTo(x + 10 + sway * 0.4, gy - 175);
-          ctx.lineTo(x + 20 + sway * 0.4, gy - 175);
-          ctx.lineTo(x + 20 + sway * 0.4, gy - 163);
-          ctx.lineTo(x + 15 + sway * 0.4, gy - 157);
-          ctx.lineTo(x + 10 + sway * 0.4, gy - 163);
+          ctx.moveTo(x + 10 + sway * 0.4, gy - 172);
+          ctx.lineTo(x + 18 + sway * 0.4, gy - 172);
+          ctx.lineTo(x + 18 + sway * 0.4, gy - 162);
+          ctx.lineTo(x + 14 + sway * 0.4, gy - 157);
+          ctx.lineTo(x + 10 + sway * 0.4, gy - 162);
           ctx.closePath();
           ctx.fill();
 
-          // Wall-Mounted Iron Torch Sconce on Pillar (cached glow stamp — steady on Title Page!)
-          const tx = x + 15;
-          const ty = gy - 84;
-          drawGlow('amber', tx, ty - 6, 42, 0.65);
+          // Soft Distant Wall Torch Sconce
+          const tx = x + 14;
+          const ty = gy - 88;
+          drawGlow('amber', tx, ty - 5, 28, 0.34);
           ctx.fillStyle = '#181822';
-          ctx.fillRect(tx - 2.5, ty, 5, 14);
-          const torchSway = isIdle ? 0 : Math.sin(game.time * 12 + idx) * 1.1;
-          ctx.fillStyle = '#ffbc42';
+          ctx.fillRect(tx - 2, ty, 4, 12);
+          const torchSway = isIdle ? 0 : Math.sin(game.time * 10 + idx) * 0.8;
+          ctx.fillStyle = '#e0a23a';
           ctx.beginPath();
-          ctx.ellipse(tx + torchSway, ty - 5, 4.2, 7.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(tx + torchSway, ty - 4, 3.2, 6, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = '#fff5cc';
+          ctx.fillStyle = '#f7e4b2';
           ctx.beginPath();
-          ctx.ellipse(tx, ty - 3, 2, 4, 0, 0, Math.PI * 2);
+          ctx.ellipse(tx, ty - 2.5, 1.5, 3, 0, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
 
-        // 3) Mid-Ground Long Oak Hogwarts Feast Tables with Gleaming Golden Goblets & Candelabras!
-        const tblPeriod = 230;
-        const tblOff = (game.distance * 0.36) % tblPeriod;
+        // 3) Recessed Mid-Ground Long Oak Hogwarts Feast Tables (subtle & slower so ground enemies pop cleanly!)
+        ctx.save();
+        ctx.globalAlpha = 0.50;
+        const tblPeriod = 250;
+        const tblOff = (game.distance * 0.22) % tblPeriod;
         for (let x = leftX - tblOff - tblPeriod; x < rightX + tblPeriod; x += tblPeriod) {
-          const ty = gy - 32;
-          // Oak bench & table legs
-          ctx.fillStyle = '#241614';
-          ctx.fillRect(x + 14, ty + 8, 8, 24);
-          ctx.fillRect(x + 168, ty + 8, 8, 24);
-          // Carved wooden table top with warm highlight
-          ctx.fillStyle = '#472a1e';
-          ctx.fillRect(x + 6, ty, 178, 9);
-          ctx.fillStyle = '#6e432c';
-          ctx.fillRect(x + 6, ty, 178, 2.5);
-          // Golden goblets & feast plates along table
-          ctx.fillStyle = '#e8c068';
+          const ty = gy - 28;
+          ctx.fillStyle = '#1d1314';
+          ctx.fillRect(x + 14, ty + 7, 7, 21);
+          ctx.fillRect(x + 170, ty + 7, 7, 21);
+          ctx.fillStyle = '#36211c';
+          ctx.fillRect(x + 6, ty, 180, 8);
+          ctx.fillStyle = '#4f3226';
+          ctx.fillRect(x + 6, ty, 180, 2);
+          // Muted antique-bronze goblets
+          ctx.fillStyle = '#a88a4c';
           for (let g = 0; g < 5; g++) {
             const gx = x + 24 + g * 34;
-            ctx.fillRect(gx - 3, ty - 8, 6, 5);
-            ctx.fillRect(gx - 1, ty - 3, 2, 3);
-            ctx.fillRect(gx - 4, ty - 1, 8, 1.5);
+            ctx.fillRect(gx - 2.5, ty - 6, 5, 4);
+            ctx.fillRect(gx - 1, ty - 2, 2, 2);
           }
-          // Centerpiece 3-branch golden candelabra!
-          const cx = x + 95;
-          ctx.fillStyle = '#f2ca68';
-          ctx.fillRect(cx - 1.5, ty - 18, 3, 18);
-          ctx.fillRect(cx - 10, ty - 14, 20, 2);
-          for (const dcx of [-9, 0, 9]) {
-            ctx.fillStyle = '#fff3c4';
+          // Subtle 3-branch candelabra
+          const cx = x + 96;
+          ctx.fillStyle = '#b5944f';
+          ctx.fillRect(cx - 1.2, ty - 14, 2.4, 14);
+          ctx.fillRect(cx - 8, ty - 11, 16, 1.6);
+          for (const dcx of [-7, 0, 7]) {
+            ctx.fillStyle = '#e8d8a8';
             ctx.beginPath();
-            ctx.arc(cx + dcx, ty - 20, 2.2, 0, Math.PI * 2);
+            ctx.arc(cx + dcx, ty - 16, 1.6, 0, Math.PI * 2);
             ctx.fill();
           }
         }
+        ctx.restore();
 
-        // 4) Enchanted Floating Candles with Pre-Baked Warm Halos!
-        for (const cn of game.candles) {
+        // 4) Enchanted Floating Candles High Near the Vaulted Ceiling (magical ambiance, never in the gameplay lane!)
+        ctx.save();
+        ctx.globalAlpha = 0.64;
+        for (let i = 0; i < game.candles.length; i++) {
+          if (i % 3 === 2) continue; // Airy spacing near the ceiling
+          const cn = game.candles[i];
           const cx = cn.x;
-          const cy = cn.y + Math.sin(game.time * 2.0 + cn.phase) * 5;
-          drawGlow('amber', cx, cy - 5, 26, 0.78);
-          // Ivory candle body + subtle drip
-          ctx.fillStyle = '#faf2db';
-          ctx.fillRect(cx - 2.3, cy, 4.6, cn.h);
-          ctx.fillStyle = '#e8d8b0';
-          ctx.fillRect(cx + 0.5, cy, 1.8, cn.h * 0.45);
-          // Warm flame (calm on Title Page)
-          const flick = isIdle ? 0 : Math.sin(game.time * 12 + cn.phase) * 0.9;
-          ctx.fillStyle = '#ffcb47';
+          const cy = Math.min(gy - 155, 22 + cn.y * 0.62) + Math.sin(game.time * 1.8 + cn.phase) * 4;
+          drawGlow('amber', cx, cy - 4, 17, 0.42);
+          ctx.fillStyle = '#e6dec8';
+          ctx.fillRect(cx - 1.8, cy, 3.6, cn.h * 0.85);
+          const flick = isIdle ? 0 : Math.sin(game.time * 10 + cn.phase) * 0.7;
+          ctx.fillStyle = '#e8b648';
           ctx.beginPath();
-          ctx.ellipse(cx + flick * 0.4, cy - 4.5, 2.5, 5.2, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx + flick * 0.4, cy - 3.8, 2.0, 4.2, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = '#fffbe6';
+          ctx.fillStyle = '#fff6d8';
           ctx.beginPath();
-          ctx.ellipse(cx, cy - 3.5, 1.2, 2.8, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx, cy - 3.0, 1.0, 2.2, 0, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
+
+        // 5) Atmospheric Candlelit Twilight Depth Veil (pushes Great Hall walls & tables softly into the background!)
+        const hallVeil = ctx.createLinearGradient(0, gy - 190, 0, gy);
+        hallVeil.addColorStop(0, 'rgba(10, 12, 28, 0.04)');
+        hallVeil.addColorStop(0.55, 'rgba(14, 15, 34, 0.24)');
+        hallVeil.addColorStop(1, 'rgba(12, 13, 28, 0.44)');
+        ctx.fillStyle = hallVeil;
+        ctx.fillRect(leftX, gy - 190, view.w, 190);
       }
 
       // WORLD 3: QUIDDITCH PITCH (Distant Hogwarts Castle on Cliff, Multi-Tier House Stands, Golden Hoops, Soaring Match!)
