@@ -1,0 +1,4921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Harry Potter: Wizarding Dash</title>
+  <meta name="description" content="Harry Potter: Wizarding Dash — Classic Hogwarts Endless Runner" />
+  <meta id="themeColorMeta" name="theme-color" content="#080c1c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wizarding Dash" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="sprites.js"></script>
+  <script src="collectibles.js"></script>
+  <script src="music.js"></script>
+  <style>
+    :root {
+      --bg-deep: #080c1c;
+      --bg-navy: #101733;
+      --bg-panel: rgba(13, 18, 38, 0.92);
+      --border-gold: rgba(232, 192, 104, 0.34);
+      --border-gold-strong: rgba(255, 217, 120, 0.68);
+      --gold: #f5cd6d;
+      --gold-bright: #ffe699;
+      --crimson: #b82538;
+      --crimson-bright: #e03c52;
+      --patronus: #7ee8ff;
+      --candle: #ffb84d;
+      --parchment: #f7efda;
+      --text: #f9f3e3;
+      --muted: #b6b1c8;
+      --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+      --font-ui: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, #1d2248 0%, #0d1229 52%, #060914 100%);
+      color: var(--text);
+      font-family: var(--font-ui);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+
+    /* ===================================================================== */
+    /* CINEMATIC HOGWARTS OPENING SPLASH SCREEN                              */
+    /* ===================================================================== */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(232, 180, 74, 0.22) 0%, rgba(138, 28, 44, 0.18) 32%, rgba(8, 12, 28, 0.98) 72%),
+        linear-gradient(180deg, #111838 0%, #070a18 100%);
+      overflow: hidden;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .splash-beam {
+      position: absolute;
+      inset: -45%;
+      background: conic-gradient(
+        from 0deg at 50% 44%,
+        rgba(245, 205, 109, 0.09),
+        transparent 16%,
+        rgba(184, 37, 56, 0.09) 34%,
+        transparent 50%,
+        rgba(126, 232, 255, 0.07) 68%,
+        transparent 84%,
+        rgba(245, 205, 109, 0.09)
+      );
+      animation: splashSpin 24s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes splashSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .splash-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      max-width: 600px;
+      width: 100%;
+      animation: splashPop 0.65s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+    }
+
+    @keyframes splashPop {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .splash-logo {
+      width: min(340px, 74vw);
+      height: auto;
+      filter: drop-shadow(0 0 26px rgba(245, 205, 109, 0.45)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.72));
+      animation: splashFloat 3.6s ease-in-out infinite;
+    }
+
+    @keyframes splashFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .splash-tag {
+      font-family: var(--font-display);
+      font-size: clamp(11px, 2.2vw, 13.5px);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      margin-top: -4px;
+    }
+
+    .splash-heroes {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+      width: 100%;
+    }
+
+    .splash-group-img {
+      width: min(500px, 92vw);
+      max-height: 29dvh;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 18px rgba(245, 205, 109, 0.22));
+    }
+
+    .splash-btn {
+      appearance: none;
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 999px;
+      padding: 13px 38px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fff8e6;
+      background: linear-gradient(180deg, #c92d42 0%, #871626 100%);
+      box-shadow: 0 8px 28px rgba(184, 37, 56, 0.55), 0 0 22px rgba(245, 205, 109, 0.35), inset 0 1px 0 rgba(255, 240, 190, 0.5);
+      cursor: pointer;
+      margin-top: 4px;
+      transition: transform 0.14s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .splash-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.1);
+      box-shadow: 0 10px 32px rgba(184, 37, 56, 0.68), 0 0 28px rgba(255, 230, 153, 0.52);
+    }
+    .splash-btn:active { transform: scale(0.96); }
+
+    .splash-hint {
+      font-size: 11.5px;
+      color: rgba(215, 206, 186, 0.78);
+      letter-spacing: 0.06em;
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      .splash-content { gap: 4px; }
+      .splash-logo { width: min(210px, 32vw); }
+      .splash-tag { font-size: 10px; }
+      .splash-group-img { width: min(330px, 50vw); max-height: 36dvh; }
+      .splash-btn { padding: 8px 28px; font-size: 13px; }
+    }
+
+    /* ===================================================================== */
+    /* MAIN SHELL & CLASSIC HOGWARTS TOP HUD                                 */
+    /* ===================================================================== */
+    .shell {
+      width: min(1360px, calc(100vw - 36px), calc((100dvh - 116px) * 900 / 380));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(18, 25, 54, 0.94), rgba(10, 13, 30, 0.94));
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 232, 168, 0.14);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-wrap {
+      width: 48px;
+      height: 36px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 45%, rgba(184, 37, 56, 0.34), rgba(8, 12, 28, 0.96));
+      border: 1px solid rgba(245, 205, 109, 0.45);
+      display: grid;
+      place-items: center;
+      padding: 3px;
+      box-shadow: 0 0 14px rgba(245, 205, 109, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .track-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(184, 37, 56, 0.24), rgba(245, 205, 109, 0.12));
+      border: 1px solid rgba(245, 205, 109, 0.42);
+      color: var(--gold-bright);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .track-pill:hover {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(184, 37, 56, 0.36), rgba(245, 205, 109, 0.22));
+      transform: translateY(-1px);
+    }
+
+    .track-pill.empty-tracks {
+      opacity: 0.72;
+      cursor: default;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 11px;
+      background: rgba(255, 245, 214, 0.06);
+      border: 1px solid rgba(232, 192, 104, 0.26);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(245, 205, 109, 0.15);
+      border-color: var(--gold);
+    }
+    .tool-btn:active { transform: scale(0.96); }
+    .tool-btn.muted { opacity: 0.56; }
+
+    .avatar-mini {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 205, 109, 0.55);
+    }
+
+    /* ===================================================================== */
+    /* GAME STAGE CANVAS CONTAINER                                           */
+    /* ===================================================================== */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 900 / 380;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #080c1c;
+      border: 1.5px solid rgba(232, 192, 104, 0.38);
+      box-shadow:
+        0 18px 50px rgba(0, 0, 0, 0.65),
+        0 0 36px rgba(232, 192, 104, 0.12),
+        inset 0 0 0 1px rgba(255, 236, 179, 0.1);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* ===================================================================== */
+    /* CONTROLS FOOTER BAR                                                   */
+    /* ===================================================================== */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(12, 16, 36, 0.78);
+      border: 1px solid rgba(232, 192, 104, 0.18);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      margin-right: 3px;
+      border-radius: 5px;
+      background: rgba(245, 205, 109, 0.14);
+      border: 1px solid rgba(245, 205, 109, 0.36);
+      color: var(--gold-bright);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    /* ===================================================================== */
+    /* OVERLAYS & MODALS (CLASSIC HOGWARTS PARCHMENT/GOLD ON MIDNIGHT NAVY)  */
+    /* ===================================================================== */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(5, 8, 20, 0.76);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .card {
+      width: min(740px, 96%);
+      max-height: 94%;
+      overflow-y: auto;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(19, 26, 56, 0.97), rgba(10, 14, 32, 0.98));
+      border: 1.5px solid var(--border-gold-strong);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.78), 0 0 28px rgba(245, 205, 109, 0.16), inset 0 1px 0 rgba(255, 238, 185, 0.18);
+      text-align: center;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fff4cc 0%, #f5cd6d 55%, #c79434 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card-sub {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .new-record-badge {
+      display: none;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f5cd6d, #ffe9a8);
+      color: #201204;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      box-shadow: 0 0 14px rgba(245, 205, 109, 0.65);
+    }
+
+    .new-record-badge.show { display: inline-block; }
+
+    .go-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 14px;
+      margin-top: 10px;
+      align-items: stretch;
+    }
+
+    .go-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .stat-box {
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: rgba(255, 245, 214, 0.05);
+      border: 1px solid rgba(232, 192, 104, 0.24);
+    }
+
+    .stat-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .stat-val.gold { color: var(--gold-bright); }
+    .stat-val.patronus { color: var(--patronus); }
+    .stat-val.crimson { color: #ff7a8a; }
+
+    .lb-wrap {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(6, 9, 22, 0.55);
+      border: 1px solid rgba(232, 192, 104, 0.22);
+      text-align: left;
+    }
+
+    .lb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .lb-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3.5px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 11.5px;
+    }
+
+    .lb-row.highlight {
+      background: rgba(245, 205, 109, 0.16);
+      border: 1px solid rgba(245, 205, 109, 0.48);
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .lb-rank {
+      width: 18px;
+      font-weight: 900;
+      color: var(--patronus);
+    }
+
+    .lb-score {
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .avatar-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 4px 0 6px;
+    }
+
+    .avatar-opt {
+      appearance: none;
+      background: rgba(255, 248, 224, 0.04);
+      border: 1.5px solid rgba(232, 192, 104, 0.22);
+      border-radius: 13px;
+      padding: 8px 5px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.13s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .avatar-opt:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      background: rgba(245, 205, 109, 0.10);
+    }
+
+    .avatar-opt.selected {
+      border-color: var(--gold-bright);
+      background: linear-gradient(160deg, rgba(184, 37, 56, 0.28), rgba(245, 205, 109, 0.16));
+      box-shadow: 0 0 16px rgba(245, 205, 109, 0.34);
+    }
+
+    .avatar-opt img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+    }
+
+    .avatar-opt .av-name {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .avatar-opt .av-role {
+      font-size: 9.5px;
+      color: var(--muted);
+      line-height: 1.15;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--gold-bright);
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff8e6;
+      background: linear-gradient(180deg, #c92d42 0%, #871626 100%);
+      box-shadow: 0 6px 20px rgba(184, 37, 56, 0.45), inset 0 1px 0 rgba(255, 238, 185, 0.4);
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.96); }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid rgba(232, 192, 104, 0.35);
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 245, 214, 0.07);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(245, 205, 109, 0.16);
+      border-color: var(--gold);
+    }
+
+    /* ===================================================================== */
+    /* HOGWARTS COLLECTIBLES VAULT (7 ORIGINAL BOOKS + 8 MOVIE POSTERS)      */
+    /* ===================================================================== */
+    .vault-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vault-tab {
+      appearance: none;
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 192, 104, 0.32);
+      background: rgba(255, 245, 214, 0.05);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .vault-tab.active {
+      background: linear-gradient(180deg, rgba(184, 37, 56, 0.48), rgba(135, 22, 38, 0.56));
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(245, 205, 109, 0.25);
+    }
+
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 4px 0 10px;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: 190px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    #vaultOverlay .card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vault-grid::-webkit-scrollbar { width: 6px; }
+    .vault-grid::-webkit-scrollbar-thumb { background: rgba(245, 205, 109, 0.35); border-radius: 999px; }
+
+    .vault-slot {
+      appearance: none;
+      background: rgba(255, 248, 224, 0.04);
+      border: 1.5px solid rgba(232, 192, 104, 0.18);
+      border-radius: 12px;
+      padding: 5px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: default;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .vault-slot.unlocked {
+      cursor: pointer;
+      border-color: rgba(245, 205, 109, 0.55);
+      background: linear-gradient(160deg, rgba(245, 205, 109, 0.12), rgba(184, 37, 56, 0.14));
+    }
+
+    .vault-slot.unlocked:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 16px rgba(245, 205, 109, 0.35);
+    }
+
+    .vault-cover-box {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 8px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #1d244b, #090d1f);
+      display: grid;
+      place-items: center;
+      position: relative;
+      border: 1px solid rgba(232, 192, 104, 0.22);
+    }
+
+    .vault-cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .vault-kind-tag {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      background: rgba(8, 12, 28, 0.85);
+      border: 1px solid rgba(245, 205, 109, 0.45);
+      color: var(--gold-bright);
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .vault-lock-q {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 900;
+      color: rgba(232, 192, 104, 0.28);
+    }
+
+    .vault-count-badge {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      background: rgba(8, 12, 28, 0.88);
+      border: 1px solid rgba(245, 205, 109, 0.75);
+      color: var(--gold-bright);
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .vault-name {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .detail-body {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      text-align: left;
+      margin: 8px 0 12px;
+    }
+
+    .detail-cover-wrap {
+      width: 150px;
+      height: 195px;
+      border-radius: 12px;
+      background: #070a18;
+      border: 2px solid var(--gold);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(245, 205, 109, 0.25);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+
+    .detail-cover {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 7px;
+      display: block;
+    }
+
+    .detail-meta h3 {
+      font-family: var(--font-display);
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: var(--gold-bright);
+      line-height: 1.25;
+    }
+
+    .detail-artist {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--patronus);
+      margin-bottom: 8px;
+    }
+
+    .detail-note {
+      font-size: 12.5px;
+      color: #e6dec9;
+      line-height: 1.48;
+      margin: 0 0 8px;
+    }
+
+    .detail-caught {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    @media (max-width: 700px) {
+      .vault-grid { grid-template-columns: repeat(3, 1fr); }
+      .detail-body { flex-direction: column; text-align: center; }
+    }
+
+    @media (max-width: 1020px) {
+      .topbar { gap: 6px; padding: 7px 10px; flex-wrap: wrap; justify-content: space-between; }
+      .brand { gap: 7px; }
+      .brand-title { font-size: 12.5px; letter-spacing: 0.04em; }
+      .brand-sub { display: none; }
+      .track-pill { font-size: 10.5px; padding: 0 10px; flex-shrink: 0; }
+      .toolbar { gap: 5px; }
+      .tool-btn { padding: 0 8px; font-size: 11.5px; height: 32px; }
+      .tool-btn .btn-label { display: none; }
+    }
+
+    /* ===================================================================== */
+    /* MOBILE TOUCH CONTROLS (PORTRAIT + LANDSCAPE CORNER PILLS)             */
+    /* ===================================================================== */
+    .touch-controls { display: none; }
+
+    .land-corner-hud {
+      display: none;
+      position: absolute;
+      inset: auto 0 10px 0;
+      padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .land-corner-btn {
+      appearance: none;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: none;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: transform 0.08s ease, filter 0.1s ease;
+    }
+
+    .land-corner-btn:active { transform: scale(0.94); filter: brightness(1.15); }
+
+    .land-corner-duck {
+      background: rgba(12, 18, 42, 0.78);
+      border: 1.5px solid rgba(126, 232, 255, 0.65);
+      color: #e9f9ff;
+    }
+
+    .land-corner-jump {
+      background: linear-gradient(180deg, rgba(201, 45, 66, 0.9), rgba(135, 22, 38, 0.94));
+      border: 1.5px solid rgba(255, 230, 153, 0.8);
+      color: #fff8e6;
+      box-shadow: 0 4px 16px rgba(184, 37, 56, 0.45);
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 760px), (orientation: landscape) and (max-height: 540px) {
+      html, body {
+        width: 100vw;
+        height: 100dvh;
+        overscroll-behavior: none;
+        padding: 0;
+      }
+
+      .shell {
+        width: 100vw;
+        max-width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        gap: 0;
+        overflow: hidden;
+      }
+
+      .topbar {
+        flex-wrap: nowrap;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        padding: 5px 8px;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .brand-logo-wrap { width: 34px; height: 28px; }
+      .brand-text { display: none; }
+      .track-pill {
+        display: inline-flex;
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 175px;
+        justify-content: center;
+        height: 28px;
+        padding: 0 7px;
+        gap: 4px;
+        font-size: 9px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .toolbar { gap: 3px; flex-shrink: 0; }
+      .tool-btn { height: 28px; padding: 0 6px; font-size: 11px; border-radius: 9px; }
+      .tool-btn .btn-label, .kbd-only { display: none !important; }
+      .avatar-mini { width: 20px; height: 20px; }
+      .controls-bar { display: none !important; }
+
+      .stage-wrap {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        aspect-ratio: auto;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        box-shadow: none;
+      }
+
+      .touch-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex-shrink: 0;
+        width: 100%;
+        padding: 6px 6px 8px;
+        background: #080c1c;
+      }
+
+      .touch-btn {
+        appearance: none;
+        width: 100%;
+        border: 2px solid rgba(245, 205, 109, 0.55);
+        border-radius: 16px;
+        font-family: var(--font-display);
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #fff8e6;
+        cursor: pointer;
+        touch-action: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.08s ease, filter 0.1s ease;
+      }
+
+      .touch-btn:active { transform: scale(0.985); filter: brightness(1.15); }
+
+      .touch-btn-jump {
+        height: clamp(165px, 27dvh, 245px);
+        font-size: clamp(1.3rem, 2.7dvh, 1.7rem);
+        background: linear-gradient(180deg, #c92d42 0%, #831524 100%);
+        box-shadow: 0 5px 22px rgba(184, 37, 56, 0.45);
+      }
+
+      .touch-btn-duck {
+        height: clamp(50px, 6.8dvh, 62px);
+        font-size: 0.96rem;
+        border-radius: 12px;
+        background: rgba(16, 24, 52, 0.96);
+        border-color: rgba(126, 232, 255, 0.55);
+        color: #def7ff;
+      }
+
+      .go-grid { grid-template-columns: 1fr; gap: 8px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .avatar-opt img { width: 42px; height: 42px; }
+    }
+
+    @media ((hover: none) and (pointer: coarse) and (orientation: landscape)), ((orientation: landscape) and (max-height: 540px)) {
+      .topbar { padding: 3px 8px; gap: 6px; }
+      .brand-logo-wrap { width: 28px; height: 22px; }
+      .track-pill { height: 26px; font-size: 9.5px; max-width: 180px; padding: 0 8px; }
+      .toolbar { gap: 5px; }
+      .tool-btn { height: 26px; padding: 0 8px; gap: 4px; font-size: 10.5px; }
+      .tool-btn .btn-label { display: inline !important; font-size: 10.5px; font-weight: 800; }
+      #chooseAvatarBtn { padding: 0 9px 0 5px; gap: 5px; }
+      .avatar-mini { width: 17px; height: 17px; }
+      .touch-controls { display: none !important; }
+      .land-corner-hud { display: flex; }
+
+      .go-grid { grid-template-columns: 1.05fr 1fr; gap: 10px; margin-top: 4px; }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      .card { padding: 8px 12px; }
+      .card-title { font-size: 16px; }
+      .stat-box { padding: 4px 3px; }
+      .stat-val { font-size: 13px; }
+      .lb-wrap { padding: 5px 8px; }
+      .lb-head { font-size: 10px; margin-bottom: 3px; }
+      .lb-row { font-size: 10.5px; padding: 2px 5px; }
+      .avatar-opt { padding: 4px 3px; }
+      .avatar-opt img { width: 32px; height: 32px; }
+      .avatar-opt .av-name { font-size: 10px; }
+      .avatar-opt .av-role { font-size: 8px; }
+      .btn-primary { padding: 7px 14px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- CINEMATIC OPENING SPLASH SCREEN -->
+  <div id="splashScreen" class="splash-screen" role="dialog" aria-label="Welcome to Harry Potter: Wizarding Dash">
+    <div class="splash-beam"></div>
+    <div class="splash-content">
+      <img id="splashLogoImg" class="splash-logo" alt="Harry Potter: Wizarding Dash" />
+      <div class="splash-tag">Platform 9¾ · Great Hall · Quidditch · Forbidden Forest</div>
+      <div class="splash-heroes">
+        <img id="splashGroupImg" src="splash-group.png" class="splash-group-img" alt="Harry, Ron, Hermione and Fayenne" />
+      </div>
+      <button id="splashPlayBtn" class="splash-btn" type="button">★ Play Now ★</button>
+      <div class="splash-hint">Tap or press SPACE to begin your Hogwarts dash</div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img id="brandLogoImg" alt="Wizarding Dash" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">WIZARDING DASH</div>
+          <div class="brand-sub">Harry Potter Endless Runner</div>
+        </div>
+      </div>
+
+      <button id="headerTrackBtn" class="track-pill" type="button" title="Next track (T)">
+        <span>♪</span>
+        <span id="headerTrackName">SOUNDTRACK READY</span>
+      </button>
+
+      <div class="toolbar">
+        <button id="chooseAvatarBtn" class="tool-btn" type="button" title="Choose Hero (C)">
+          <img id="currentAvatarMini" class="avatar-mini" alt="Hero" />
+          <span class="btn-label" id="currentAvatarLabel">Harry</span>
+        </button>
+        <button id="vaultBtn" class="tool-btn" type="button" title="Hogwarts Vault (A)">
+          <span>📖</span>
+          <span id="vaultCounterText">0/15</span>
+        </button>
+        <button id="musicToggleBtn" class="tool-btn" type="button" title="Toggle Music (N)">
+          <span id="musicIcon">🎵</span>
+          <span class="btn-label">Music</span>
+        </button>
+        <button id="sfxToggleBtn" class="tool-btn" type="button" title="Toggle SFX (M)">
+          <span id="sfxIcon">🔊</span>
+          <span class="btn-label">SFX</span>
+        </button>
+        <button id="pauseBtn" class="tool-btn" type="button" title="Pause (P)">
+          <span id="pauseIcon">⏸</span>
+          <span class="btn-label">Pause</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- GAME STAGE -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" width="900" height="380"></canvas>
+
+      <!-- MOBILE LANDSCAPE FLOATING CORNER BUTTONS -->
+      <div class="land-corner-hud">
+        <button id="btnLandDuck" class="land-corner-btn land-corner-duck" type="button">▼ SLIDE</button>
+        <button id="btnLandJump" class="land-corner-btn land-corner-jump" type="button">▲ JUMP</button>
+      </div>
+
+      <!-- GAME OVER OVERLAY -->
+      <div id="gameOverOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Game Over">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <h2 class="card-title">MISCHIEF MANAGED!</h2>
+            <div id="newRecordBadge" class="new-record-badge">★ NEW RECORD! ★</div>
+          </div>
+
+          <div class="go-grid">
+            <div class="go-col">
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <div class="stat-label">Score</div>
+                  <div class="stat-val patronus" id="goScore">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Best</div>
+                  <div class="stat-val gold" id="goHighScore">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Snitches</div>
+                  <div class="stat-val gold" id="goSnitches">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Felix</div>
+                  <div class="stat-val crimson" id="goFelix">0</div>
+                </div>
+              </div>
+
+              <div class="lb-wrap">
+                <div class="lb-head">
+                  <span>Top 5 Wizards</span>
+                  <span id="goVenueTag">Platform 9¾</span>
+                </div>
+                <ul id="leaderboardList" class="lb-list"></ul>
+              </div>
+            </div>
+
+            <div class="go-col">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">
+                Choose your Hogwarts Hero
+              </div>
+              <div id="goAvatarRow" class="avatar-row"></div>
+              <div class="btn-row" style="gap:8px;">
+                <button id="goVaultBtn" class="btn-secondary" type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;" title="Open Hogwarts Vault (A)">
+                  <span>📖</span>
+                  <span id="goVaultText">Vault 0/15</span>
+                </button>
+                <button id="restartBtn" class="btn-primary" type="button" style="flex:1;">Play Again<span class="kbd-only"> (SPACE)</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HERO PICKER MODAL -->
+      <div id="avatarModalOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Choose Your Hero">
+        <div class="card">
+          <h2 class="card-title">Choose Your Hero</h2>
+          <p class="card-sub">Dash as Harry, Ron, Hermione, or Fayenne — each with signature wand magic &amp; custom animations</p>
+          <div id="modalAvatarRow" class="avatar-row"></div>
+          <div class="btn-row">
+            <button id="closeAvatarModalBtn" class="btn-primary" type="button">Ready</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOGWARTS COLLECTIBLES VAULT MODAL -->
+      <div id="vaultOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Hogwarts Vault">
+        <div class="card">
+          <h2 class="card-title">Hogwarts Collectibles Vault</h2>
+          <p class="card-sub" id="vaultSubtitle">Catch floating English Books &amp; Movie Posters to trigger 2× Wizarding Mode! (0/15 unlocked)</p>
+          <div class="vault-tabs" id="vaultTabs">
+            <button class="vault-tab active" data-filter="all" type="button">All (0/15)</button>
+            <button class="vault-tab" data-filter="book" type="button">Original Books (0/7)</button>
+            <button class="vault-tab" data-filter="poster" type="button">Movie Posters (0/8)</button>
+          </div>
+          <div id="vaultGrid" class="vault-grid"></div>
+          <div class="btn-row">
+            <button id="resetVaultBtn" class="btn-secondary" type="button">↻ Reset Vault</button>
+            <button id="closeVaultBtn" class="btn-primary" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLLECTIBLE DETAIL MODAL -->
+      <div id="detailOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Collectible Details">
+        <div class="card" style="max-width:540px;">
+          <div class="detail-body">
+            <div class="detail-cover-wrap">
+              <img id="detailCoverImg" class="detail-cover" alt="Collectible Cover" />
+            </div>
+            <div class="detail-meta">
+              <h3 id="detailTitle">Title</h3>
+              <div class="detail-artist" id="detailSubtitle">Original English Book · 1997</div>
+              <p class="detail-note" id="detailNote"></p>
+              <div class="detail-caught" id="detailCaught">Caught in-game: 1×</div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="backToVaultBtn" class="btn-secondary" type="button">← Back to Vault</button>
+            <button id="closeDetailBtn" class="btn-primary" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="pauseOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Paused">
+        <div class="card" style="max-width:360px;">
+          <h2 class="card-title">Spell Paused</h2>
+          <p class="card-sub">Catch your breath at the Three Broomsticks</p>
+          <div class="btn-row">
+            <button id="resumeBtn" class="btn-primary" type="button">Resume Dash</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- MOBILE PORTRAIT TOUCH CONTROLS -->
+    <div class="touch-controls">
+      <button id="btnTouchJump" class="touch-btn touch-btn-jump" type="button">▲ JUMP</button>
+      <button id="btnTouchDuck" class="touch-btn touch-btn-duck" type="button">▼ SLIDE / FAST FALL</button>
+    </div>
+
+    <!-- DESKTOP CONTROLS LEGEND -->
+    <footer class="controls-bar">
+      <span><span class="kbd">SPACE</span> / <span class="kbd">↑</span> Jump (hold = higher)</span>
+      <span><span class="kbd">↓</span> / <span class="kbd">S</span> Slide (dodge Dementors!)</span>
+      <span><span class="kbd">←</span> <span class="kbd">→</span> Switch Hero</span>
+      <span><span class="kbd">C</span> Hero</span>
+      <span><span class="kbd">A</span> Vault (15)</span>
+      <span><span class="kbd">T</span> Track</span>
+      <span><span class="kbd">N</span> Music</span>
+      <span><span class="kbd">M</span> SFX</span>
+      <span><span class="kbd">P</span> Pause</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // CONSTANTS & GAME CONFIGURATION
+      // =========================================================================
+      const LOGICAL_W = 900;
+      const LOGICAL_H = 380;
+      const GROUND_Y = 326;
+      const PLAYER_X = 142;
+
+      const INITIAL_SPEED = 355;
+      const MAX_SPEED = 740;
+      const SPEED_ACCEL = 7.0;
+      const GRAVITY = 2150;
+      const JUMP_VEL = -732;
+      const JUMP_HOLD_GRAVITY_MULT = 0.54;
+      const FAST_FALL_MULT = 2.4;
+      const HITBOX_FORGIVENESS = 0.22;
+
+      const PLAYER_STAND_W = 46;
+      const PLAYER_STAND_H = 74;
+      const PLAYER_DUCK_W = 58;
+      const PLAYER_DUCK_H = 42;
+
+      const STORAGE_HI_KEY = 'hp_wizarding_dash_hi_v1';
+      const STORAGE_LB_KEY = 'hp_wizarding_dash_lb_v1';
+      const STORAGE_AVATAR_KEY = 'hp_wizarding_dash_hero_v1';
+      const STORAGE_SFX_MUTE_KEY = 'hp_wizarding_dash_sfx_muted_v1';
+      const STORAGE_MUSIC_MUTE_KEY = 'hp_wizarding_dash_music_muted_v1';
+      const STORAGE_VAULT_KEY = 'hp_wizarding_dash_vault_v1';
+
+      const MUSIC_TRACKS = Array.isArray(window.WIZARDING_TRACKS) ? window.WIZARDING_TRACKS : [];
+      const COLLECTIBLE_CATALOG = Array.isArray(window.WIZARDING_COLLECTIBLES) ? window.WIZARDING_COLLECTIBLES : [];
+
+      const SNITCHES_FOR_GOLDEN_MODE = 20;
+      const GOLDEN_MODE_DURATION = 10.0;
+      const ENCORE_MODE_DURATION = 10.0;
+
+      // 4 Playable Heroes (equal stats, each with signature wand color & magic trail!)
+      const HEROES = [
+        {
+          id: 'harry',
+          name: 'Harry',
+          role: 'Scarlet Sparks',
+          accent: '#ff4254',
+          glow: 'rgba(255, 66, 84, 0.72)',
+          trailColors: ['#ff4254', '#ffd978', '#ff8c7a'],
+        },
+        {
+          id: 'ron',
+          name: 'Ron',
+          role: 'Ember Gold',
+          accent: '#ff9d2e',
+          glow: 'rgba(255, 157, 46, 0.74)',
+          trailColors: ['#ff9d2e', '#ffe078', '#ff6d3a'],
+        },
+        {
+          id: 'hermione',
+          name: 'Hermione',
+          role: 'Violet Charm',
+          accent: '#b45cff',
+          glow: 'rgba(180, 92, 255, 0.75)',
+          trailColors: ['#b45cff', '#e6a8ff', '#ffd978'],
+        },
+        {
+          id: 'fayenne',
+          name: 'Fayenne',
+          role: 'Starlight Cyan',
+          accent: '#2ff3e0',
+          glow: 'rgba(47, 243, 224, 0.75)',
+          trailColors: ['#2ff3e0', '#8efcff', '#ffe078'],
+        },
+      ];
+
+      // 4 Iconic Hogwarts Worlds (User's Exact Journey Order!)
+      const WORLDS = [
+        {
+          id: 'platform',
+          name: 'Platform 9¾',
+          shortName: 'PLATFORM 9¾',
+          sub: 'All aboard the Hogwarts Express — dash down the tracks!',
+          minScore: 0,
+          skyTop: '#0d1329',
+          skyMid: '#262344',
+          skyBot: '#7c454a',
+          accent: '#f5cd6d',
+          groundTop: '#3a2c2b',
+          groundBot: '#1b1416',
+          stripe: '#e8b95b',
+        },
+        {
+          id: 'greathall',
+          name: 'The Great Hall',
+          shortName: 'GREAT HALL',
+          sub: 'Floating candles & castle corridors — watch for Peeves!',
+          minScore: 1500,
+          skyTop: '#070a1c',
+          skyMid: '#151c42',
+          skyBot: '#392847',
+          accent: '#ffb84d',
+          groundTop: '#2e2938',
+          groundBot: '#14121d',
+          stripe: '#ffd573',
+        },
+        {
+          id: 'quidditch',
+          name: 'Quidditch Pitch',
+          shortName: 'QUIDDITCH PITCH',
+          sub: 'Soar past the golden hoops — seek the Golden Snitch!',
+          minScore: 3500,
+          skyTop: '#16254a',
+          skyMid: '#4c4668',
+          skyBot: '#d98a4e',
+          accent: '#ffe078',
+          groundTop: '#1f4d2e',
+          groundBot: '#0f2818',
+          stripe: '#8be07b',
+        },
+        {
+          id: 'forest',
+          name: 'Forbidden Forest',
+          shortName: 'FORBIDDEN FOREST',
+          sub: 'Moonlit ancient woods — brace for Dementors & dark magic!',
+          minScore: 6500,
+          skyTop: '#040814',
+          skyMid: '#0b192e',
+          skyBot: '#173247',
+          accent: '#7ee8ff',
+          groundTop: '#182924',
+          groundBot: '#091210',
+          stripe: '#6ad9e8',
+        },
+      ];
+
+      // 10 Uploaded Enemies split by exact gameplay roles!
+      // Big ground enemies (jump over — Troll is noticeably bigger & wider!)
+      const BIG_GROUND_ENEMIES = [
+        { type: 'draco',     name: 'Draco Malfoy',   w: 58, h: 72, aura: '#38e878', bobAmp: 2.6, bobSpeed: 5.0, weight: 1.0 },
+        { type: 'snape',     name: 'Prof. Snape',    w: 64, h: 76, aura: '#a864ff', bobAmp: 2.2, bobSpeed: 4.2, weight: 1.0 },
+        { type: 'voldemort', name: 'Voldemort',      w: 66, h: 78, aura: '#28f07c', bobAmp: 3.6, bobSpeed: 4.5, weight: 0.95 },
+        { type: 'troll',     name: 'Mountain Troll', w: 86, h: 94, aura: '#d49a4a', bobAmp: 2.2, bobSpeed: 3.6, weight: 0.85, isTroll: true },
+      ];
+
+      // Small ground enemies (quick jump over!)
+      const SMALL_GROUND_ENEMIES = [
+        { type: 'mandrake',  name: 'Mandrake',       w: 44, h: 52, aura: '#d9b54c', bobAmp: 3.5, bobSpeed: 10.5 },
+        { type: 'wormtail',  name: 'Wormtail',       w: 62, h: 42, aura: '#b96bff', bobAmp: 2.2, bobSpeed: 12.0, speedBonusRange: [22, 46] },
+      ];
+
+      // Flying dodgeable objects (spell, broomstick, peeves)
+      const FLYING_ENEMIES = [
+        { type: 'avada_kedavra', name: 'Avada Kedavra', w: 82, h: 36, aura: '#2aff6e', speedBonusRange: [72, 112], bobAmp: 3.0, bobSpeed: 11.0 },
+        { type: 'broomstick',    name: 'Rogue Broom',   w: 74, h: 44, aura: '#ffd966', speedBonusRange: [40, 72],  bobAmp: 6.0, bobSpeed: 6.8 },
+        { type: 'peeves',        name: 'Peeves',        w: 56, h: 64, aura: '#b488ff', speedBonusRange: [20, 46],  bobAmp: 8.5, bobSpeed: 6.2 },
+      ];
+
+      // DEMENTOR: Flies at slide-only height — can ONLY be dodged by SLIDING!
+      const DEMENTOR_SPEC = {
+        type: 'dementor',
+        name: 'Dementor',
+        w: 84,
+        h: 92,
+        aura: '#7ee8ff',
+        speedBonusRange: [18, 38],
+      };
+
+      // =========================================================================
+      // IMAGE ASSET LOADER
+      // =========================================================================
+      const IMAGES = {
+        logo: null,
+        splashGroup: null,
+        heroes: {},
+        enemies: {},
+        collectibles: {},
+        ready: false,
+      };
+
+      function loadImage(src) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      async function preloadAllSprites() {
+        const raw = window.WIZARDING_SPRITES;
+        if (!raw) return;
+        const tasks = [];
+
+        if (raw.logo) {
+          tasks.push(loadImage(raw.logo).then((im) => {
+            IMAGES.logo = im;
+            const brandLogo = document.getElementById('brandLogoImg');
+            if (brandLogo) brandLogo.src = raw.logo;
+            const splashLogo = document.getElementById('splashLogoImg');
+            if (splashLogo) splashLogo.src = raw.logo;
+          }));
+        }
+
+        if (raw.splashGroup) {
+          tasks.push(loadImage(raw.splashGroup).then((im) => {
+            IMAGES.splashGroup = im;
+            const sg = document.getElementById('splashGroupImg');
+            if (sg) sg.src = raw.splashGroup;
+          }));
+        }
+
+        for (const h of HEROES) {
+          IMAGES.heroes[h.id] = {};
+          const srcSet = raw.heroes && raw.heroes[h.id];
+          if (!srcSet) continue;
+          for (const key of Object.keys(srcSet)) {
+            tasks.push(loadImage(srcSet[key]).then((im) => {
+              IMAGES.heroes[h.id][key] = im;
+            }));
+          }
+        }
+
+        if (raw.enemies) {
+          for (const eid of Object.keys(raw.enemies)) {
+            tasks.push(loadImage(raw.enemies[eid]).then((im) => {
+              IMAGES.enemies[eid] = im;
+            }));
+          }
+        }
+
+        for (const item of COLLECTIBLE_CATALOG) {
+          tasks.push(loadImage(item.src).then((im) => {
+            IMAGES.collectibles[item.id] = im;
+          }));
+        }
+
+        await Promise.all(tasks);
+        IMAGES.ready = true;
+        syncAvatarUI();
+        renderAvatarPickers();
+      }
+
+      // =========================================================================
+      // SAFE LOCALSTORAGE HELPERS
+      // =========================================================================
+      function safeGet(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v === null ? fallback : v;
+        } catch { return fallback; }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, String(val)); } catch {}
+      }
+
+      // =========================================================================
+      // MAGICAL SFX & FUTURE-READY MP3 MUSIC ENGINE
+      // =========================================================================
+      class WizardingAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.sfxMuted = safeGet(STORAGE_SFX_MUTE_KEY, '0') === '1';
+          this.musicMuted = safeGet(STORAGE_MUSIC_MUTE_KEY, '0') === '1';
+          this.snitchComboIdx = 0;
+
+          this.musicBus = null;
+          this.sfxBus = null;
+          this.analyser = null;
+          this.freqData = null;
+
+          this.bgmAudio = new Audio();
+          this.bgmAudio.loop = false;
+          this.bgmAudio.preload = 'auto';
+          this.bgmMediaSource = null;
+          this.trackBlobUrls = {};
+          this.loadedTrackKey = null;
+
+          this.trackIndex = 0;
+          this.hasPlayedFirstSession = false;
+          this.userPickedTrack = false;
+          this.trackQueue = [];
+          this.musicPlaying = false;
+          if (MUSIC_TRACKS.length > 1) {
+            this.refillTrackQueue(this.trackIndex);
+          }
+
+          this.bgmAudio.addEventListener('timeupdate', () => {
+            if (!this.musicPlaying || !this.musicBus || !this.ctx || this.musicMuted) return;
+            const dur = this.bgmAudio.duration;
+            const cur = this.bgmAudio.currentTime;
+            if (!Number.isFinite(dur) || dur <= 2) return;
+            const rem = dur - cur;
+            let target = 0.84;
+            if (cur < 0.08) target = lerp(0.50, 0.84, cur / 0.08);
+            else if (rem < 0.65) target = lerp(0.16, 0.84, clamp(rem / 0.65, 0, 1));
+            this.musicBus.gain.setTargetAtTime(target, this.ctx.currentTime, 0.04);
+          });
+
+          this.bgmAudio.addEventListener('ended', () => {
+            if (!this.musicPlaying || this.musicMuted) return;
+            if (typeof game !== 'undefined' && (game.status !== STATE.PLAYING || game.paused)) return;
+            this.advanceToNextQueuedTrack();
+          });
+        }
+
+        ensureCtx() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+
+            const compressor = this.ctx.createDynamicsCompressor();
+            compressor.threshold.value = -12;
+            compressor.knee.value = 18;
+            compressor.ratio.value = 4.5;
+            compressor.attack.value = 0.004;
+            compressor.release.value = 0.14;
+
+            this.analyser = this.ctx.createAnalyser();
+            this.analyser.fftSize = 128;
+            this.analyser.smoothingTimeConstant = 0.78;
+            this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+
+            compressor.connect(this.analyser);
+            this.analyser.connect(this.ctx.destination);
+
+            this.musicBus = this.ctx.createGain();
+            this.musicBus.gain.value = this.musicMuted ? 0 : 0.84;
+            this.musicBus.connect(compressor);
+
+            this.sfxBus = this.ctx.createGain();
+            this.sfxBus.gain.value = this.sfxMuted ? 0 : 1.0;
+            this.sfxBus.connect(compressor);
+
+            try {
+              this.bgmMediaSource = this.ctx.createMediaElementSource(this.bgmAudio);
+              this.bgmMediaSource.connect(this.musicBus);
+            } catch {}
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        getTrackBlobUrl(track) {
+          if (this.trackBlobUrls[track.id]) return this.trackBlobUrls[track.id];
+          if (!track.src || !track.src.startsWith('data:')) return track.src;
+          try {
+            const base64 = track.src.split(',')[1];
+            const binStr = atob(base64);
+            const bytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+            const blob = new Blob([bytes], { type: 'audio/mpeg' });
+            const url = URL.createObjectURL(blob);
+            this.trackBlobUrls[track.id] = url;
+            return url;
+          } catch {
+            return track.src;
+          }
+        }
+
+        getActiveTrackName() {
+          if (MUSIC_TRACKS.length === 0) return 'SFX ONLY · ADD MP3';
+          const track = MUSIC_TRACKS[this.trackIndex];
+          return track ? track.name : 'WIZARDING DASH';
+        }
+
+        refillTrackQueue(excludeIdx) {
+          const pool = [];
+          for (let i = 0; i < MUSIC_TRACKS.length; i++) {
+            if (i !== excludeIdx) pool.push(i);
+          }
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          this.trackQueue = pool;
+        }
+
+        prepareSessionTrack() {
+          if (MUSIC_TRACKS.length === 0) { syncMusicUI(); return; }
+          if (this.hasPlayedFirstSession && !this.userPickedTrack && MUSIC_TRACKS.length > 1) {
+            while (this.trackQueue.length > 0 && this.trackQueue[0] === this.trackIndex) this.trackQueue.shift();
+            if (this.trackQueue.length === 0) this.refillTrackQueue(this.trackIndex);
+            if (this.trackQueue.length > 0) this.trackIndex = this.trackQueue.shift();
+          } else if (!this.hasPlayedFirstSession && MUSIC_TRACKS.length > 1) {
+            this.refillTrackQueue(this.trackIndex);
+          }
+          this.hasPlayedFirstSession = true;
+          this.userPickedTrack = false;
+          syncMusicUI();
+        }
+
+        advanceToNextQueuedTrack() {
+          if (MUSIC_TRACKS.length === 0) return;
+          if (MUSIC_TRACKS.length <= 1) { this.startMusic(true); return; }
+          while (this.trackQueue.length > 0 && this.trackQueue[0] === this.trackIndex) this.trackQueue.shift();
+          if (this.trackQueue.length === 0) this.refillTrackQueue(this.trackIndex);
+          if (this.trackQueue.length > 0) this.trackIndex = this.trackQueue.shift();
+          syncMusicUI();
+          this.startMusic(true);
+        }
+
+        nextTrack() {
+          if (MUSIC_TRACKS.length === 0) return;
+          this.trackIndex = (this.trackIndex + 1) % MUSIC_TRACKS.length;
+          this.trackQueue = this.trackQueue.filter((idx) => idx !== this.trackIndex);
+          const isPlaying = typeof game !== 'undefined' && game.status === STATE.PLAYING;
+          this.userPickedTrack = !isPlaying;
+          syncMusicUI();
+          if (isPlaying && !game.paused && !this.musicMuted) this.startMusic(true);
+        }
+
+        startMusic(restartFromBeginning = false) {
+          if (this.musicMuted || MUSIC_TRACKS.length === 0) return;
+          const ac = this.ensureCtx();
+          const track = MUSIC_TRACKS[this.trackIndex];
+          if (!track) return;
+          const desiredKey = track.id;
+          const desiredSrc = this.getTrackBlobUrl(track);
+          if (this.loadedTrackKey !== desiredKey) {
+            this.bgmAudio.pause();
+            this.bgmAudio.src = desiredSrc;
+            this.bgmAudio.load();
+            this.bgmAudio.currentTime = 0;
+            this.loadedTrackKey = desiredKey;
+          } else if (restartFromBeginning) {
+            try { this.bgmAudio.currentTime = 0; } catch {}
+          }
+          if (ac && this.musicBus) {
+            this.musicBus.gain.cancelScheduledValues(ac.currentTime);
+            this.musicBus.gain.setValueAtTime(0.50, ac.currentTime);
+            this.musicBus.gain.linearRampToValueAtTime(0.84, ac.currentTime + 0.06);
+          }
+          this.bgmAudio.loop = false;
+          this.bgmAudio.volume = this.bgmMediaSource ? 1.0 : 0.78;
+          this.musicPlaying = true;
+          syncMusicUI();
+          this.bgmAudio.play().catch(() => {});
+        }
+
+        stopMusic() {
+          this.musicPlaying = false;
+          this.bgmAudio.pause();
+        }
+
+        toggleMusic() {
+          this.musicMuted = !this.musicMuted;
+          safeSet(STORAGE_MUSIC_MUTE_KEY, this.musicMuted ? '1' : '0');
+          if (this.musicBus && this.ctx) {
+            this.musicBus.gain.setTargetAtTime(this.musicMuted ? 0 : 0.84, this.ctx.currentTime, 0.03);
+          }
+          if (this.musicMuted) this.stopMusic();
+          else if (typeof game !== 'undefined' && game.status === STATE.PLAYING && !game.paused) this.startMusic(false);
+          syncMusicUI();
+          return this.musicMuted;
+        }
+
+        toggleMute() {
+          this.sfxMuted = !this.sfxMuted;
+          safeSet(STORAGE_SFX_MUTE_KEY, this.sfxMuted ? '1' : '0');
+          if (this.sfxBus && this.ctx) {
+            this.sfxBus.gain.setTargetAtTime(this.sfxMuted ? 0 : 1.0, this.ctx.currentTime, 0.02);
+          }
+          return this.sfxMuted;
+        }
+
+        // Core magical sound primitives
+        playTone(freq, dur, type = 'sine', vol = 0.14, freqEnd = null, delay = 0) {
+          if (this.sfxMuted) return;
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const t0 = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t0);
+          if (freqEnd !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + dur);
+          }
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(gain);
+          gain.connect(this.sfxBus || ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.025);
+        }
+
+        playNoiseWhoosh(dur = 0.18, freqStart = 1200, freqEnd = 300, vol = 0.09, delay = 0) {
+          if (this.sfxMuted) return;
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const t0 = ctx.currentTime + delay;
+          const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+
+          const filt = ctx.createBiquadFilter();
+          filt.type = 'bandpass';
+          filt.Q.value = 1.6;
+          filt.frequency.setValueAtTime(freqStart, t0);
+          filt.frequency.exponentialRampToValueAtTime(Math.max(60, freqEnd), t0 + dur);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+          src.connect(filt);
+          filt.connect(gain);
+          gain.connect(this.sfxBus || ctx.destination);
+          src.start(t0);
+          src.stop(t0 + dur + 0.02);
+        }
+
+        // Wand sparkle jump
+        playJump() {
+          this.playTone(392, 0.14, 'triangle', 0.12, 840);
+          this.playTone(987.77, 0.11, 'sine', 0.06, 1480, 0.025);
+          this.playNoiseWhoosh(0.11, 1600, 2600, 0.045);
+        }
+
+        // Cloak swoosh magical slide
+        playSlide() {
+          this.playNoiseWhoosh(0.16, 1900, 380, 0.095);
+          this.playTone(330, 0.10, 'sine', 0.075, 165);
+        }
+
+        // Golden Snitch celesta bell chime
+        playSnitch() {
+          const scale = [659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98];
+          const f = scale[this.snitchComboIdx % scale.length];
+          this.snitchComboIdx++;
+          this.playTone(f, 0.22, 'sine', 0.13, f * 1.015);
+          this.playTone(f * 2, 0.16, 'triangle', 0.055, f * 2, 0.015);
+        }
+
+        // Seeker's Streak (full enchanted bridge cleared!)
+        playBridgeClear() {
+          [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, i) => {
+            this.playTone(f, 0.28, 'sine', 0.12, f * 1.01, i * 0.05);
+          });
+        }
+
+        // Felix Felicis potion shimmer -> Expecto Patronum Shield!
+        playFelixFelicis() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          notes.forEach((f, i) => {
+            this.playTone(f, 0.30, 'sine', 0.12, f * 1.02, i * 0.055);
+            this.playTone(f * 1.5, 0.20, 'triangle', 0.045, f * 1.52, i * 0.055 + 0.02);
+          });
+        }
+
+        // Patronus shield absorbs a hit
+        playPatronusBreak() {
+          this.playNoiseWhoosh(0.28, 2200, 320, 0.11);
+          this.playTone(880, 0.32, 'sine', 0.14, 240);
+          this.playTone(587.33, 0.35, 'triangle', 0.12, 165, 0.04);
+        }
+
+        // World level-up fanfare
+        playWorldUp() {
+          [493.88, 659.25, 783.99, 987.77, 1318.51].forEach((f, i) => {
+            this.playTone(f, 0.36, 'triangle', 0.12, f, i * 0.075);
+            this.playTone(f * 2, 0.24, 'sine', 0.05, f * 2, i * 0.075 + 0.02);
+          });
+        }
+
+        // 2x Golden Snitch Mode
+        playGoldenMode() {
+          [587.33, 739.99, 880, 1174.66, 1479.98, 1760].forEach((f, i) => {
+            this.playTone(f, 0.32, 'sine', 0.13, f * 1.015, i * 0.05);
+          });
+        }
+
+        // Book or Movie Poster caught!
+        playCollectibleCatch() {
+          [523.25, 659.25, 783.99, 987.77, 1318.51].forEach((f, i) => {
+            this.playTone(f, 0.26, 'sine', 0.13, f * 1.01, i * 0.055);
+          });
+        }
+
+        // Banishing an enemy during 2x Wizarding Encore Mode
+        playBanish() {
+          this.playTone(680, 0.12, 'sawtooth', 0.09, 1480);
+          this.playTone(1046.5, 0.16, 'triangle', 0.12, 523.25, 0.03);
+          this.playNoiseWhoosh(0.12, 2400, 700, 0.07);
+        }
+
+        // Dementor icy breath warning!
+        playDementorChill() {
+          this.playNoiseWhoosh(0.55, 950, 260, 0.11);
+          this.playTone(233.08, 0.55, 'sine', 0.09, 196.0);
+          this.playTone(349.23, 0.50, 'triangle', 0.055, 311.13, 0.04);
+        }
+
+        // Avada Kedavra green spell crackle
+        playSpellZap() {
+          this.playTone(920, 0.14, 'sawtooth', 0.06, 260);
+          this.playNoiseWhoosh(0.14, 2800, 600, 0.05);
+        }
+
+        playCountdown(go = false) {
+          if (go) {
+            this.playTone(987.77, 0.30, 'sine', 0.15, 1318.51);
+            this.playTone(659.25, 0.28, 'triangle', 0.11, 987.77, 0.03);
+          } else {
+            this.playTone(493.88, 0.14, 'sine', 0.12, 493.88);
+          }
+        }
+
+        playGameOver() {
+          this.playTone(392, 0.24, 'triangle', 0.12, 329.63);
+          this.playTone(329.63, 0.26, 'triangle', 0.12, 261.63, 0.19);
+          this.playTone(246.94, 0.48, 'sine', 0.13, 164.81, 0.38);
+        }
+      }
+
+      const audio = new WizardingAudioEngine();
+
+      // =========================================================================
+      // DOM ELEMENTS & CANVAS VIEWPORT
+      // =========================================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
+      const headerTrackBtn = document.getElementById('headerTrackBtn');
+      const headerTrackName = document.getElementById('headerTrackName');
+      const chooseAvatarBtn = document.getElementById('chooseAvatarBtn');
+      const vaultBtn = document.getElementById('vaultBtn');
+      const vaultCounterText = document.getElementById('vaultCounterText');
+      const goVaultBtn = document.getElementById('goVaultBtn');
+      const goVaultText = document.getElementById('goVaultText');
+      const vaultOverlay = document.getElementById('vaultOverlay');
+      const vaultSubtitle = document.getElementById('vaultSubtitle');
+      const vaultTabs = document.getElementById('vaultTabs');
+      const vaultGrid = document.getElementById('vaultGrid');
+      const resetVaultBtn = document.getElementById('resetVaultBtn');
+      const closeVaultBtn = document.getElementById('closeVaultBtn');
+      const detailOverlay = document.getElementById('detailOverlay');
+      const detailCoverImg = document.getElementById('detailCoverImg');
+      const detailTitle = document.getElementById('detailTitle');
+      const detailSubtitle = document.getElementById('detailSubtitle');
+      const detailNote = document.getElementById('detailNote');
+      const detailCaught = document.getElementById('detailCaught');
+      const backToVaultBtn = document.getElementById('backToVaultBtn');
+      const closeDetailBtn = document.getElementById('closeDetailBtn');
+      const currentAvatarMini = document.getElementById('currentAvatarMini');
+      const currentAvatarLabel = document.getElementById('currentAvatarLabel');
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const musicIcon = document.getElementById('musicIcon');
+      const sfxToggleBtn = document.getElementById('sfxToggleBtn');
+      const sfxIcon = document.getElementById('sfxIcon');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const pauseIcon = document.getElementById('pauseIcon');
+
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const avatarModalOverlay = document.getElementById('avatarModalOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const goScoreEl = document.getElementById('goScore');
+      const goHighScoreEl = document.getElementById('goHighScore');
+      const goSnitchesEl = document.getElementById('goSnitches');
+      const goFelixEl = document.getElementById('goFelix');
+      const goVenueTagEl = document.getElementById('goVenueTag');
+      const newRecordBadge = document.getElementById('newRecordBadge');
+      const leaderboardList = document.getElementById('leaderboardList');
+      const goAvatarRow = document.getElementById('goAvatarRow');
+      const modalAvatarRow = document.getElementById('modalAvatarRow');
+      const restartBtn = document.getElementById('restartBtn');
+      const closeAvatarModalBtn = document.getElementById('closeAvatarModalBtn');
+      const resumeBtn = document.getElementById('resumeBtn');
+
+      const view = {
+        w: LOGICAL_W,
+        h: LOGICAL_H,
+        camX: 0,
+        topY: 0,
+        bottomY: LOGICAL_H,
+        scaleX: 1,
+        scaleY: 1,
+        isPortrait: false,
+        dpr: 1,
+      };
+
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        view.dpr = dpr;
+
+        const targetW = Math.max(1, Math.round(rect.width * dpr));
+        const targetH = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        const aspect = targetW / Math.max(1, targetH);
+        const logicalAspect = LOGICAL_W / LOGICAL_H;
+
+        if (aspect < 1.55) {
+          view.isPortrait = true;
+          view.w = 560;
+          const s = canvas.width / view.w;
+          view.scaleX = s;
+          view.scaleY = s;
+          view.h = canvas.height / s;
+          view.camX = 30;
+          const extraH = Math.max(0, view.h - LOGICAL_H);
+          const extraTop = extraH * 0.78;
+          view.topY = -extraTop;
+          view.bottomY = LOGICAL_H + (extraH - extraTop);
+        } else if (aspect <= logicalAspect + 0.01) {
+          view.isPortrait = false;
+          view.camX = 0;
+          view.w = LOGICAL_W;
+          const s = canvas.width / LOGICAL_W;
+          view.scaleX = s;
+          view.scaleY = s;
+          view.h = canvas.height / s;
+          view.topY = -Math.max(0, view.h - LOGICAL_H);
+          view.bottomY = LOGICAL_H;
+        } else {
+          view.isPortrait = false;
+          view.camX = 0;
+          view.h = LOGICAL_H;
+          const s = canvas.height / LOGICAL_H;
+          view.scaleX = s;
+          view.scaleY = s;
+          view.w = canvas.width / s;
+          view.topY = 0;
+          view.bottomY = LOGICAL_H;
+        }
+      }
+
+      const handleRotateResize = () => {
+        resizeCanvas();
+        setTimeout(resizeCanvas, 120);
+        setTimeout(resizeCanvas, 320);
+      };
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', handleRotateResize);
+      resizeCanvas();
+
+      // =========================================================================
+      // GAME STATE
+      // =========================================================================
+      const STATE = {
+        IDLE: 'IDLE',
+        COUNTDOWN: 'COUNTDOWN',
+        PLAYING: 'PLAYING',
+        GAMEOVER: 'GAMEOVER',
+      };
+
+      const savedHero = safeGet(STORAGE_AVATAR_KEY, 'harry');
+      const game = {
+        status: STATE.IDLE,
+        paused: false,
+        time: 0,
+        speed: INITIAL_SPEED,
+        distance: 0,
+        score: 0,
+        highScore: parseInt(safeGet(STORAGE_HI_KEY, '0'), 10) || 0,
+        newRecord: false,
+        heroId: HEROES.some((h) => h.id === savedHero) ? savedHero : 'harry',
+        hoveredHeroIdx: -1,
+
+        // Countdown
+        countdownTimer: 0,
+        countdownNum: 3,
+        goBannerTimer: 0,
+
+        // World progression
+        worldIndex: 0,
+        bannerTitle: '',
+        bannerSub: '',
+        bannerTimer: 0,
+
+        // Power-up & Snitches
+        hasShield: false,
+        invulnTimer: 0,
+        snitchesCollected: 0,
+        snitchesForGolden: 0,
+        goldenModeTimer: 0,
+        encoreTimer: 0,
+        felixCollected: 0,
+        felixPowerups: [],
+        nextFelixTimer: 11.5,
+
+        // Collectible Books & Movie Posters (15 English items)
+        collectibles: [],
+        nextCollectibleTimer: 9.8,
+        lastCollectibleId: null,
+        collectedVault: {},
+        vaultFilter: 'all',
+        collectibleToast: null,
+        collectibleToastTimer: 0,
+
+        // Floating Enchanted Bridges with Golden Snitches
+        bridges: [],
+        nextBridgeTimer: 8.2,
+
+        // Obstacles & Dementor Chill Vignette
+        obstacles: [],
+        nextSpawnDist: 440,
+        lastEnemyType: null,
+        dementorChillAlpha: 0,
+        dementorBannerTimer: 0,
+
+        // Particles & FX
+        particles: [],
+        floatingTexts: [],
+        ribbonPoints: [],
+        shakeTimer: 0,
+        shakeIntensity: 0,
+        hitFlashTimer: 0,
+        gameOverLockout: 0,
+
+        // Ambient world arrays
+        stars: [],
+        candles: [],
+        clouds: [],
+        trees: [],
+        fireflies: [],
+        distantBrooms: [],
+        steamPuffs: [],
+        leaderboard: [],
+      };
+
+      const input = {
+        jumpHeld: false,
+        duckHeld: false,
+        jumpBuffer: 0,
+        wasDucking: false,
+      };
+
+      const player = {
+        x: PLAYER_X,
+        y: GROUND_Y,
+        vy: 0,
+        onGround: true,
+        ducking: false,
+        runPhase: 0,
+        scaleX: 1,
+        scaleY: 1,
+        tilt: 0,
+        wave: 0,
+      };
+
+      // =========================================================================
+      // UTILITY FUNCTIONS
+      // =========================================================================
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      function getHero(id = game.heroId) {
+        return HEROES.find((h) => h.id === id) || HEROES[0];
+      }
+
+      function getWorldForScore(sc) {
+        let idx = 0;
+        for (let i = 0; i < WORLDS.length; i++) {
+          if (sc >= WORLDS[i].minScore) idx = i;
+        }
+        return idx;
+      }
+
+      function isTouchMobileUI() {
+        return view.isPortrait || window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerWidth <= 760 || window.innerHeight <= 540;
+      }
+
+      function isMobileLandscape() {
+        const isMob = window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerHeight <= 540;
+        return isMob && !view.isPortrait && window.innerWidth > window.innerHeight;
+      }
+
+      function getStageRightX() {
+        return Math.max(LOGICAL_W, view.camX + view.w);
+      }
+
+      function getGroundY() {
+        return GROUND_Y;
+      }
+
+      function getStartHeroX(index) {
+        const cx = view.camX + view.w * 0.5;
+        const spacing = view.isPortrait ? 118 : 136;
+        return cx + (index - 1.5) * spacing;
+      }
+
+      // =========================================================================
+      // AMBIENT HOGWARTS WORLD OBJECTS
+      // =========================================================================
+      function initAmbientWorld() {
+        game.stars = [];
+        for (let i = 0; i < 72; i++) {
+          game.stars.push({
+            x: Math.random() * 1150,
+            y: Math.random() * 230,
+            r: rand(0.7, 2.2),
+            twinkle: rand(0, Math.PI * 2),
+            hue: pick(['#fff8e6', '#ffe08a', '#9ee8ff', '#ffffff']),
+          });
+        }
+
+        game.candles = [];
+        for (let i = 0; i < 24; i++) {
+          game.candles.push({
+            x: rand(10, 1080),
+            y: rand(24, 150),
+            h: rand(14, 24),
+            phase: rand(0, Math.PI * 2),
+            speed: rand(0.24, 0.52),
+          });
+        }
+
+        game.clouds = [];
+        for (let i = 0; i < 10; i++) {
+          game.clouds.push({
+            x: rand(0, 1200),
+            y: rand(35, 175),
+            w: rand(100, 220),
+            h: rand(24, 48),
+            speed: rand(0.14, 0.34),
+            alpha: rand(0.16, 0.38),
+          });
+        }
+
+        game.trees = [];
+        let tx = 0;
+        for (let i = 0; i < 26; i++) {
+          const w = rand(38, 72);
+          game.trees.push({
+            x: tx,
+            w,
+            h: rand(120, 245),
+            lean: rand(-10, 10),
+            layer: i % 2,
+          });
+          tx += rand(46, 95);
+        }
+
+        game.fireflies = [];
+        for (let i = 0; i < 34; i++) {
+          game.fireflies.push({
+            x: rand(0, 1050),
+            y: rand(120, 315),
+            r: rand(1.4, 3.0),
+            phase: rand(0, Math.PI * 2),
+            speed: rand(0.3, 0.7),
+            color: pick(['#7ee8ff', '#a8f2ff', '#ffe699']),
+          });
+        }
+
+        game.distantBrooms = [];
+        for (let i = 0; i < 5; i++) {
+          game.distantBrooms.push({
+            x: rand(0, 1050),
+            y: rand(46, 145),
+            speed: rand(34, 64),
+            phase: rand(0, Math.PI * 2),
+            color: pick(['#c92a3e', '#2a8f54', '#2e5eb8', '#e5b83b']),
+          });
+        }
+      }
+      initAmbientWorld();
+
+      // =========================================================================
+      // LEADERBOARD
+      // =========================================================================
+      function loadLeaderboard() {
+        try {
+          const arr = JSON.parse(safeGet(STORAGE_LB_KEY, '[]'));
+          game.leaderboard = Array.isArray(arr) ? arr.slice(0, 5) : [];
+        } catch {
+          game.leaderboard = [];
+        }
+      }
+
+      function saveLeaderboardScore(score, heroId, worldName) {
+        if (score <= 0) return -1;
+        const entry = { score: Math.floor(score), heroId, world: worldName, ts: Date.now() };
+        game.leaderboard.push(entry);
+        game.leaderboard.sort((a, b) => b.score - a.score);
+        game.leaderboard = game.leaderboard.slice(0, 5);
+        safeSet(STORAGE_LB_KEY, JSON.stringify(game.leaderboard));
+        return game.leaderboard.findIndex((e) => e.ts === entry.ts);
+      }
+      loadLeaderboard();
+
+      // =========================================================================
+      // HOGWARTS COLLECTIBLES VAULT (7 ORIGINAL ENGLISH BOOKS + 8 MOVIE POSTERS)
+      // =========================================================================
+      function loadVault() {
+        try {
+          const parsed = JSON.parse(safeGet(STORAGE_VAULT_KEY, '{}'));
+          game.collectedVault = (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch {
+          game.collectedVault = {};
+        }
+      }
+
+      function saveVault() {
+        safeSet(STORAGE_VAULT_KEY, JSON.stringify(game.collectedVault));
+      }
+
+      function getVaultCounts() {
+        const allTotal = COLLECTIBLE_CATALOG.length;
+        const books = COLLECTIBLE_CATALOG.filter((c) => c.kind === 'book');
+        const posters = COLLECTIBLE_CATALOG.filter((c) => c.kind === 'poster');
+        const allCount = COLLECTIBLE_CATALOG.filter((c) => (game.collectedVault[c.id] || 0) > 0).length;
+        const bookCount = books.filter((c) => (game.collectedVault[c.id] || 0) > 0).length;
+        const posterCount = posters.filter((c) => (game.collectedVault[c.id] || 0) > 0).length;
+        return { allCount, allTotal, bookCount, bookTotal: books.length, posterCount, posterTotal: posters.length };
+      }
+
+      function syncVaultUI() {
+        const c = getVaultCounts();
+        if (vaultCounterText) vaultCounterText.textContent = `${c.allCount}/${c.allTotal}`;
+        if (goVaultText) goVaultText.textContent = `Vault ${c.allCount}/${c.allTotal}`;
+        if (vaultSubtitle) {
+          vaultSubtitle.textContent = c.allCount === c.allTotal
+            ? `All ${c.allTotal}/${c.allTotal} English Books & Movie Posters collected! Click any item to inspect.`
+            : `Catch floating English Books & Movie Posters to trigger 2× Wizarding Mode! (${c.allCount}/${c.allTotal} unlocked)`;
+        }
+        if (vaultTabs) {
+          const btns = vaultTabs.querySelectorAll('.vault-tab');
+          btns.forEach((b) => {
+            const f = b.dataset.filter;
+            b.classList.toggle('active', f === game.vaultFilter);
+            if (f === 'all') b.textContent = `All (${c.allCount}/${c.allTotal})`;
+            else if (f === 'book') b.textContent = `Original Books (${c.bookCount}/${c.bookTotal})`;
+            else if (f === 'poster') b.textContent = `Movie Posters (${c.posterCount}/${c.posterTotal})`;
+          });
+        }
+      }
+
+      function renderVault() {
+        if (!vaultGrid) return;
+        vaultGrid.innerHTML = '';
+        const list = game.vaultFilter === 'all'
+          ? COLLECTIBLE_CATALOG
+          : COLLECTIBLE_CATALOG.filter((item) => item.kind === game.vaultFilter);
+
+        for (const item of list) {
+          const cnt = game.collectedVault[item.id] || 0;
+          const unlocked = cnt > 0;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'vault-slot' + (unlocked ? ' unlocked' : '');
+          const kindBadge = item.kind === 'book' ? `Book ${item.num}` : `Film ${item.num}`;
+          if (unlocked) {
+            btn.innerHTML = `
+              <div class="vault-cover-box">
+                <img src="${item.src}" alt="${item.title}" />
+                <span class="vault-kind-tag">${kindBadge}</span>
+                <span class="vault-count-badge">${cnt}×</span>
+              </div>
+              <div class="vault-name">${item.title}</div>
+            `;
+            btn.addEventListener('click', () => openCollectibleDetail(item));
+          } else {
+            btn.innerHTML = `
+              <div class="vault-cover-box">
+                <span class="vault-kind-tag">${kindBadge}</span>
+                <span class="vault-lock-q">?</span>
+              </div>
+              <div class="vault-name" style="color:var(--muted);">Locked</div>
+            `;
+          }
+          vaultGrid.appendChild(btn);
+        }
+        syncVaultUI();
+      }
+
+      function openVault() {
+        if (game.status === STATE.PLAYING && !game.paused) togglePause(true);
+        renderVault();
+        vaultOverlay.classList.add('open');
+      }
+
+      function closeVault() {
+        vaultOverlay.classList.remove('open');
+        detailOverlay.classList.remove('open');
+      }
+
+      function openCollectibleDetail(item) {
+        const cnt = game.collectedVault[item.id] || 0;
+        detailCoverImg.src = item.src;
+        detailTitle.textContent = item.title;
+        detailSubtitle.textContent = `${item.subtitle} · ${item.year}`;
+        detailNote.textContent = item.note;
+        detailCaught.textContent = `Caught in-game: ${cnt}×`;
+        vaultOverlay.classList.remove('open');
+        detailOverlay.classList.add('open');
+      }
+
+      loadVault();
+      syncVaultUI();
+
+      // =========================================================================
+      // UI SYNCHRONIZATION
+      // =========================================================================
+      function syncSfxUI() {
+        sfxToggleBtn.classList.toggle('muted', audio.sfxMuted);
+        sfxIcon.textContent = audio.sfxMuted ? '🔇' : '🔊';
+      }
+
+      function syncMusicUI() {
+        const hasTracks = MUSIC_TRACKS.length > 0;
+        musicToggleBtn.classList.toggle('muted', audio.musicMuted || !hasTracks);
+        musicIcon.textContent = (audio.musicMuted || !hasTracks) ? '🔇' : '🎵';
+        if (headerTrackName) {
+          headerTrackName.textContent = !hasTracks
+            ? 'SFX ONLY'
+            : (audio.musicMuted ? 'MUSIC OFF' : audio.getActiveTrackName().toUpperCase());
+        }
+        if (headerTrackBtn) {
+          headerTrackBtn.classList.toggle('empty-tracks', !hasTracks);
+        }
+      }
+
+      function syncAvatarUI() {
+        const hero = getHero();
+        currentAvatarLabel.textContent = hero.name;
+        const rawHero = window.WIZARDING_SPRITES && window.WIZARDING_SPRITES.heroes[hero.id];
+        if (rawHero && rawHero.portrait) {
+          currentAvatarMini.src = rawHero.portrait;
+        }
+      }
+
+      function renderAvatarPickers() {
+        const containers = [goAvatarRow, modalAvatarRow];
+        for (const container of containers) {
+          if (!container) continue;
+          container.innerHTML = '';
+          for (const h of HEROES) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'avatar-opt' + (h.id === game.heroId ? ' selected' : '');
+            const src = (window.WIZARDING_SPRITES && window.WIZARDING_SPRITES.heroes[h.id])
+              ? window.WIZARDING_SPRITES.heroes[h.id].portrait
+              : '';
+            btn.innerHTML = `
+              <img src="${src}" alt="${h.name}" />
+              <div class="av-name">${h.name}</div>
+              <div class="av-role">${h.role}</div>
+            `;
+            btn.addEventListener('click', () => selectHero(h.id));
+            container.appendChild(btn);
+          }
+        }
+      }
+
+      function selectHero(id) {
+        if (!HEROES.some((h) => h.id === id)) return;
+        game.heroId = id;
+        safeSet(STORAGE_AVATAR_KEY, id);
+        syncAvatarUI();
+        renderAvatarPickers();
+        audio.playTone(659.25, 0.11, 'sine', 0.1, 987.77);
+      }
+
+      // =========================================================================
+      // PARTICLES & FLOATING TEXT
+      // =========================================================================
+      function spawnParticles(x, y, count, opts = {}) {
+        const colors = opts.colors || ['#ffd978', '#ff4254', '#7ee8ff', '#ffffff'];
+        const maxSpeed = opts.maxSpeed || 210;
+        const upBias = opts.upBias || 70;
+        const star = opts.star !== undefined ? opts.star : true;
+        for (let i = 0; i < count; i++) {
+          const a = opts.angle !== undefined
+            ? opts.angle + rand(-(opts.spread || 0.9), (opts.spread || 0.9))
+            : rand(0, Math.PI * 2);
+          const sp = rand(maxSpeed * 0.25, maxSpeed);
+          game.particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - upBias,
+            r: rand(2, 4.6),
+            color: pick(colors),
+            life: rand(0.32, 0.72),
+            maxLife: 0.72,
+            star,
+            gravity: opts.gravity !== undefined ? opts.gravity : 420,
+          });
+        }
+      }
+
+      function spawnFloatingText(x, y, text, color = '#ffe699', size = 14) {
+        game.floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          size,
+          life: 1.05,
+          maxLife: 1.05,
+          vy: -42,
+        });
+      }
+
+      // =========================================================================
+      // GAME LIFECYCLE
+      // =========================================================================
+      function startCountdown() {
+        audio.ensureCtx();
+        gameOverOverlay.classList.remove('open');
+        avatarModalOverlay.classList.remove('open');
+        pauseOverlay.classList.remove('open');
+        closeVault();
+
+        game.status = STATE.COUNTDOWN;
+        game.paused = false;
+        game.countdownTimer = 0;
+        game.countdownNum = 3;
+        game.goBannerTimer = 0;
+
+        game.speed = INITIAL_SPEED;
+        game.distance = 0;
+        game.score = 0;
+        game.newRecord = false;
+        game.worldIndex = 0;
+        game.bannerTitle = '';
+        game.bannerSub = '';
+        game.bannerTimer = 0;
+
+        game.hasShield = false;
+        game.invulnTimer = 0;
+        game.snitchesCollected = 0;
+        game.snitchesForGolden = 0;
+        game.goldenModeTimer = 0;
+        game.encoreTimer = 0;
+        game.felixCollected = 0;
+        game.felixPowerups = [];
+        game.nextFelixTimer = rand(10.5, 16);
+
+        game.collectibles = [];
+        game.nextCollectibleTimer = rand(8.5, 13.5);
+        game.collectibleToast = null;
+        game.collectibleToastTimer = 0;
+
+        game.bridges = [];
+        game.nextBridgeTimer = rand(7.5, 11.5);
+
+        game.obstacles = [];
+        game.nextSpawnDist = 470;
+        game.lastEnemyType = null;
+        game.dementorChillAlpha = 0;
+        game.dementorBannerTimer = 0;
+
+        game.particles = [];
+        game.floatingTexts = [];
+        game.ribbonPoints = [];
+        game.shakeTimer = 0;
+        game.hitFlashTimer = 0;
+
+        player.x = PLAYER_X;
+        player.y = getGroundY();
+        player.vy = 0;
+        player.onGround = true;
+        player.ducking = false;
+        player.scaleX = 1;
+        player.scaleY = 1;
+        player.tilt = 0;
+        input.jumpHeld = false;
+        input.duckHeld = false;
+        input.jumpBuffer = 0;
+        input.wasDucking = false;
+
+        audio.snitchComboIdx = 0;
+        audio.prepareSessionTrack();
+        audio.playCountdown(false);
+        pauseIcon.textContent = '⏸';
+      }
+
+      function triggerGameOver() {
+        game.status = STATE.GAMEOVER;
+        game.gameOverLockout = 0.45;
+        game.hitFlashTimer = 0.34;
+        game.shakeTimer = 0.36;
+        game.shakeIntensity = 9;
+        audio.stopMusic();
+        audio.playGameOver();
+
+        const finalScore = Math.floor(game.score);
+        if (finalScore > game.highScore) {
+          game.highScore = finalScore;
+          game.newRecord = true;
+          safeSet(STORAGE_HI_KEY, game.highScore);
+        }
+
+        const worldName = WORLDS[game.worldIndex].name;
+        const rankIdx = saveLeaderboardScore(finalScore, game.heroId, worldName);
+
+        spawnParticles(player.x, player.y - 40, 32, {
+          colors: ['#ff4254', '#ffd978', '#7ee8ff', '#ffffff'],
+          maxSpeed: 300,
+        });
+
+        goScoreEl.textContent = finalScore.toLocaleString('en-US');
+        goHighScoreEl.textContent = game.highScore.toLocaleString('en-US');
+        goSnitchesEl.textContent = game.snitchesCollected;
+        goFelixEl.textContent = game.felixCollected;
+        goVenueTagEl.textContent = worldName;
+        newRecordBadge.classList.toggle('show', game.newRecord);
+        syncVaultUI();
+
+        leaderboardList.innerHTML = '';
+        if (game.leaderboard.length === 0) {
+          leaderboardList.innerHTML = '<li class="lb-row"><span style="color:var(--muted)">No scores recorded yet</span></li>';
+        } else {
+          game.leaderboard.forEach((entry, idx) => {
+            const h = getHero(entry.heroId);
+            const li = document.createElement('li');
+            li.className = 'lb-row' + (idx === rankIdx ? ' highlight' : '');
+            li.innerHTML = `
+              <span class="lb-left">
+                <span class="lb-rank">#${idx + 1}</span>
+                <span style="color:${h.accent};font-weight:800;">${h.name}</span>
+                <span style="color:var(--muted);font-size:10.5px;">· ${entry.world || 'Platform 9¾'}</span>
+              </span>
+              <span class="lb-score">${entry.score.toLocaleString('en-US')}</span>
+            `;
+            leaderboardList.appendChild(li);
+          });
+        }
+
+        renderAvatarPickers();
+        setTimeout(() => {
+          if (game.status === STATE.GAMEOVER) {
+            gameOverOverlay.classList.add('open');
+          }
+        }, 320);
+      }
+
+      function togglePause(force) {
+        if (game.status !== STATE.PLAYING) return;
+        game.paused = force !== undefined ? force : !game.paused;
+        pauseOverlay.classList.toggle('open', game.paused);
+        pauseIcon.textContent = game.paused ? '▶' : '⏸';
+        if (game.paused) audio.stopMusic();
+        else audio.startMusic(false);
+      }
+
+      // =========================================================================
+      // SPAWNERS: ALL 10 ENEMIES, ENCHANTED BRIDGES, FELIX FELICIS, 15 COLLECTIBLES
+      // =========================================================================
+      function spawnObstacle() {
+        const gy = getGroundY();
+        const allowAir = game.score >= 95;
+        const allowDementor = game.score >= 160;
+        const roll = Math.random();
+
+        let obs;
+        if (allowDementor && roll < 0.17) {
+          // DEMENTOR: SLIDE-ONLY flying threat!
+          // Bottom sits at gy - 50 (generous clearance above 42px sliding hero, hits 74px standing & jumping!)
+          const yBottom = gy - 50;
+          obs = {
+            type: DEMENTOR_SPEC.type,
+            name: DEMENTOR_SPEC.name,
+            isAir: true,
+            isDementor: true,
+            slideOnly: true,
+            x: getStageRightX() + 75,
+            y: yBottom - DEMENTOR_SPEC.h,
+            baseY: yBottom - DEMENTOR_SPEC.h,
+            w: DEMENTOR_SPEC.w,
+            h: DEMENTOR_SPEC.h,
+            aura: DEMENTOR_SPEC.aura,
+            bobAmp: 4.0,
+            bobSpeed: 4.4,
+            phase: rand(0, Math.PI * 2),
+            speedBonus: rand(DEMENTOR_SPEC.speedBonusRange[0], DEMENTOR_SPEC.speedBonusRange[1]),
+            cleared: false,
+          };
+          game.dementorBannerTimer = 2.0;
+          audio.playDementorChill();
+        } else if (allowAir && roll < 0.42) {
+          // Flying objects: Avada Kedavra, Broomstick, or Peeves!
+          let pool = FLYING_ENEMIES;
+          if (game.lastEnemyType && Math.random() < 0.72) {
+            pool = pool.filter((e) => e.type !== game.lastEnemyType);
+          }
+          const spec = pick(pool);
+          // Either duck-height (fly over crouched hero) or low-jump height!
+          const lane = Math.random() < 0.52 ? 'duck' : 'jump';
+          const yBottom = lane === 'duck' ? gy - 50 : gy - 14;
+          obs = {
+            type: spec.type,
+            name: spec.name,
+            isAir: true,
+            lane,
+            x: getStageRightX() + 60,
+            y: yBottom - spec.h,
+            baseY: yBottom - spec.h,
+            w: spec.w,
+            h: spec.h,
+            aura: spec.aura,
+            bobAmp: spec.bobAmp,
+            bobSpeed: spec.bobSpeed,
+            phase: rand(0, Math.PI * 2),
+            speedBonus: rand(spec.speedBonusRange[0], spec.speedBonusRange[1]),
+            cleared: false,
+          };
+          if (spec.type === 'avada_kedavra') audio.playSpellZap();
+        } else if (roll < 0.65) {
+          // Small ground enemies: Mandrake & Wormtail
+          const spec = pick(SMALL_GROUND_ENEMIES);
+          obs = {
+            type: spec.type,
+            name: spec.name,
+            isAir: false,
+            isSmall: true,
+            x: getStageRightX() + 55,
+            y: gy - spec.h,
+            w: spec.w,
+            h: spec.h,
+            aura: spec.aura,
+            bobAmp: spec.bobAmp,
+            bobSpeed: spec.bobSpeed,
+            phase: rand(0, Math.PI * 2),
+            speedBonus: spec.speedBonusRange ? rand(spec.speedBonusRange[0], spec.speedBonusRange[1]) : 0,
+            cleared: false,
+          };
+        } else {
+          // Large ground enemies: Draco, Snape, Voldemort, and the bigger/wider Mountain Troll!
+          let pool = BIG_GROUND_ENEMIES;
+          if (game.lastEnemyType && Math.random() < 0.78) {
+            pool = pool.filter((e) => e.type !== game.lastEnemyType);
+          }
+          const spec = pick(pool);
+          obs = {
+            type: spec.type,
+            name: spec.name,
+            isAir: false,
+            isTroll: !!spec.isTroll,
+            x: getStageRightX() + 60,
+            y: gy - spec.h,
+            w: spec.w,
+            h: spec.h,
+            aura: spec.aura,
+            bobAmp: spec.bobAmp,
+            bobSpeed: spec.bobSpeed,
+            phase: rand(0, Math.PI * 2),
+            speedBonus: 0,
+            cleared: false,
+          };
+        }
+
+        game.lastEnemyType = obs.type;
+        game.obstacles.push(obs);
+
+        const speedNorm = clamp((game.speed - INITIAL_SPEED) / (MAX_SPEED - INITIAL_SPEED), 0, 1);
+        const minSafeTime = lerp(0.90, 0.60, speedNorm);
+        const effSpeed = game.speed + obs.speedBonus;
+        const extraBreath = (obs.isDementor || obs.isTroll) ? 75 : 46;
+        const minGap = effSpeed * minSafeTime + obs.w + extraBreath;
+        game.nextSpawnDist = rand(minGap, minGap + rand(130, 275));
+      }
+
+      // Floating Enchanted Hogwarts Bridge with 5 Golden Snitches!
+      function spawnEnchantedBridge() {
+        const gy = getGroundY();
+        const w = Math.round(rand(295, 370));
+        const y = gy - 88;
+        const startX = getStageRightX() + 75;
+        const snitchCount = 5;
+        const snitches = [];
+        for (let k = 0; k < snitchCount; k++) {
+          const frac = (k + 0.5) / snitchCount;
+          snitches.push({
+            offsetX: 30 + frac * (w - 60),
+            yOffset: -26 - Math.sin(frac * Math.PI) * 14,
+            collected: false,
+            phase: k * 0.85,
+          });
+        }
+        game.bridges.push({
+          x: startX,
+          y,
+          w,
+          h: 15,
+          snitches,
+          allCollectedBonusGiven: false,
+          phase: rand(0, Math.PI * 2),
+        });
+      }
+
+      // Felix Felicis Potion (Extra-Life Expecto Patronum Shield!)
+      function spawnFelixPowerup() {
+        const gy = getGroundY();
+        const hOffset = Math.random() < 0.55 ? 90 : 48;
+        game.felixPowerups.push({
+          x: getStageRightX() + 55,
+          y: gy - hOffset,
+          r: 22,
+          phase: rand(0, Math.PI * 2),
+        });
+      }
+
+      // Floating Collectible English Book or Movie Poster (2x Wizarding Mode!)
+      function spawnCollectible() {
+        if (COLLECTIBLE_CATALOG.length === 0) return;
+        const missing = COLLECTIBLE_CATALOG.filter((c) => !(game.collectedVault[c.id] > 0));
+        let pool = missing.length > 0 ? missing : COLLECTIBLE_CATALOG;
+        if (game.lastCollectibleId && pool.length > 1) {
+          pool = pool.filter((c) => c.id !== game.lastCollectibleId);
+        }
+        const item = pick(pool);
+        game.lastCollectibleId = item.id;
+
+        const gy = getGroundY();
+        const heightOffset = rand(105, 134);
+        game.collectibles.push({
+          item,
+          x: getStageRightX() + 65,
+          y: gy - heightOffset,
+          w: 36,
+          h: 46,
+          phase: rand(0, Math.PI * 2),
+        });
+      }
+
+      // =========================================================================
+      // COLLISION HELPERS
+      // =========================================================================
+      function getPlayerHitbox() {
+        const w = player.ducking ? PLAYER_DUCK_W : PLAYER_STAND_W;
+        const h = player.ducking ? PLAYER_DUCK_H : PLAYER_STAND_H;
+        const padX = w * HITBOX_FORGIVENESS * 0.55;
+        const padY = h * HITBOX_FORGIVENESS * 0.45;
+        return {
+          x: player.x - w / 2 + padX,
+          y: player.y - h + padY,
+          w: w - padX * 2,
+          h: h - padY * 2,
+        };
+      }
+
+      function getObstacleHitbox(obs) {
+        if (obs.isDementor) {
+          // Tall slide-only column! Bottom stops cleanly above sliding hero (gy - 52),
+          // top extends high so players MUST slide underneath rather than jumping over!
+          return {
+            x: obs.x + obs.w * 0.18,
+            y: obs.y - 36,
+            w: obs.w * 0.64,
+            h: obs.h + 32,
+          };
+        }
+        const padX = obs.w * (obs.isTroll ? 0.15 : 0.17);
+        const padY = obs.h * 0.14;
+        return {
+          x: obs.x + padX,
+          y: obs.y + padY,
+          w: obs.w - padX * 2,
+          h: obs.h - padY * 2,
+        };
+      }
+
+      function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      // =========================================================================
+      // INPUT HANDLERS (KEYBOARD + MOUSE + TOUCH)
+      // =========================================================================
+      function triggerJump() {
+        if (game.status === STATE.IDLE) {
+          startCountdown();
+          return;
+        }
+        if (game.status === STATE.GAMEOVER && game.gameOverLockout <= 0) {
+          startCountdown();
+          return;
+        }
+        if (game.status === STATE.PLAYING && !game.paused) {
+          input.jumpHeld = true;
+          input.jumpBuffer = 0.14;
+        }
+      }
+
+      function dismissSplash() {
+        const splash = document.getElementById('splashScreen');
+        if (!splash || splash.classList.contains('hide')) return false;
+        audio.ensureCtx();
+        audio.playTone(659.25, 0.22, 'sine', 0.12, 987.77);
+        splash.classList.add('hide');
+        setTimeout(() => { splash.style.display = 'none'; }, 480);
+        return true;
+      }
+
+      document.getElementById('splashPlayBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        dismissSplash();
+      });
+      document.getElementById('splashScreen').addEventListener('click', () => {
+        dismissSplash();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const splash = document.getElementById('splashScreen');
+        if (splash && !splash.classList.contains('hide')) {
+          if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp') {
+            e.preventDefault();
+            dismissSplash();
+          }
+          return;
+        }
+
+        if (vaultOverlay.classList.contains('open') || detailOverlay.classList.contains('open')) {
+          if (e.code === 'Escape' || e.code === 'KeyA') {
+            e.preventDefault();
+            closeVault();
+          }
+          return;
+        }
+        if (avatarModalOverlay.classList.contains('open')) {
+          if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') {
+            e.preventDefault();
+            avatarModalOverlay.classList.remove('open');
+          }
+          return;
+        }
+
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          if (!e.repeat) triggerJump();
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          e.preventDefault();
+          if (!input.duckHeld && game.status === STATE.PLAYING && !game.paused) {
+            audio.playSlide();
+          }
+          input.duckHeld = true;
+        } else if (e.code === 'ArrowLeft' && game.status === STATE.IDLE) {
+          e.preventDefault();
+          const idx = HEROES.findIndex((h) => h.id === game.heroId);
+          selectHero(HEROES[(idx + HEROES.length - 1) % HEROES.length].id);
+        } else if (e.code === 'ArrowRight' && game.status === STATE.IDLE) {
+          e.preventDefault();
+          const idx = HEROES.findIndex((h) => h.id === game.heroId);
+          selectHero(HEROES[(idx + 1) % HEROES.length].id);
+        } else if (e.code === 'KeyP' || e.code === 'Escape') {
+          if (game.status === STATE.PLAYING) {
+            e.preventDefault();
+            togglePause();
+          }
+        } else if (e.code === 'KeyM') {
+          audio.toggleMute();
+          syncSfxUI();
+        } else if (e.code === 'KeyN') {
+          audio.toggleMusic();
+        } else if (e.code === 'KeyT') {
+          audio.nextTrack();
+        } else if (e.code === 'KeyA') {
+          e.preventDefault();
+          openVault();
+        } else if (e.code === 'KeyC') {
+          e.preventDefault();
+          if (game.status === STATE.PLAYING && !game.paused) togglePause(true);
+          renderAvatarPickers();
+          avatarModalOverlay.classList.add('open');
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') input.jumpHeld = false;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') input.duckHeld = false;
+      });
+
+      // Canvas pointer / touch + swipe down to slide
+      let activePointerId = null;
+      let pointerStartY = 0;
+
+      function getCanvasPoint(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const px = (clientX - rect.left) * (canvas.width / Math.max(1, rect.width));
+        const py = (clientY - rect.top) * (canvas.height / Math.max(1, rect.height));
+        return { x: px / view.scaleX + view.camX, y: py / view.scaleY + view.topY };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        audio.ensureCtx();
+        const pt = getCanvasPoint(e.clientX, e.clientY);
+
+        if (game.status === STATE.IDLE) {
+          const gy = getGroundY();
+          for (let i = 0; i < HEROES.length; i++) {
+            const hx = getStartHeroX(i);
+            if (Math.abs(pt.x - hx) < 52 && pt.y > gy - 110 && pt.y < gy + 28) {
+              selectHero(HEROES[i].id);
+              return;
+            }
+          }
+          startCountdown();
+          return;
+        }
+
+        if (game.status === STATE.GAMEOVER && game.gameOverLockout <= 0) {
+          startCountdown();
+          return;
+        }
+
+        activePointerId = e.pointerId;
+        pointerStartY = e.clientY;
+        triggerJump();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (game.status === STATE.IDLE) {
+          const pt = getCanvasPoint(e.clientX, e.clientY);
+          const gy = getGroundY();
+          let found = -1;
+          for (let i = 0; i < HEROES.length; i++) {
+            const hx = getStartHeroX(i);
+            if (Math.abs(pt.x - hx) < 52 && pt.y > gy - 110 && pt.y < gy + 28) {
+              found = i; break;
+            }
+          }
+          game.hoveredHeroIdx = found;
+          canvas.style.cursor = found >= 0 ? 'pointer' : 'default';
+          return;
+        }
+        if (activePointerId === e.pointerId && game.status === STATE.PLAYING) {
+          if (e.clientY - pointerStartY > 36) {
+            if (!input.duckHeld) audio.playSlide();
+            input.duckHeld = true;
+            input.jumpHeld = false;
+          }
+        }
+      });
+
+      const releasePointer = (e) => {
+        if (activePointerId === e.pointerId) {
+          activePointerId = null;
+          input.jumpHeld = false;
+          input.duckHeld = false;
+        }
+      };
+      canvas.addEventListener('pointerup', releasePointer);
+      canvas.addEventListener('pointercancel', releasePointer);
+
+      // Mobile touch buttons
+      for (const id of ['btnTouchJump', 'btnLandJump']) {
+        const btn = document.getElementById(id);
+        if (!btn) continue;
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); audio.ensureCtx(); triggerJump(); });
+        btn.addEventListener('pointerup', () => { input.jumpHeld = false; });
+        btn.addEventListener('pointercancel', () => { input.jumpHeld = false; });
+      }
+      for (const id of ['btnTouchDuck', 'btnLandDuck']) {
+        const btn = document.getElementById(id);
+        if (!btn) continue;
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          audio.ensureCtx();
+          if (game.status === STATE.PLAYING && !game.paused && !input.duckHeld) audio.playSlide();
+          input.duckHeld = true;
+          input.jumpHeld = false;
+        });
+        btn.addEventListener('pointerup', () => { input.duckHeld = false; });
+        btn.addEventListener('pointercancel', () => { input.duckHeld = false; });
+      }
+
+      // Toolbar & Modal buttons
+      headerTrackBtn.addEventListener('click', () => { audio.ensureCtx(); audio.nextTrack(); });
+      chooseAvatarBtn.addEventListener('click', () => {
+        if (game.status === STATE.PLAYING && !game.paused) togglePause(true);
+        renderAvatarPickers();
+        avatarModalOverlay.classList.add('open');
+      });
+      closeAvatarModalBtn.addEventListener('click', () => avatarModalOverlay.classList.remove('open'));
+      vaultBtn.addEventListener('click', openVault);
+      goVaultBtn.addEventListener('click', openVault);
+      closeVaultBtn.addEventListener('click', closeVault);
+      closeDetailBtn.addEventListener('click', closeVault);
+      backToVaultBtn.addEventListener('click', () => {
+        detailOverlay.classList.remove('open');
+        renderVault();
+        vaultOverlay.classList.add('open');
+      });
+      vaultTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.vault-tab');
+        if (!btn) return;
+        game.vaultFilter = btn.dataset.filter || 'all';
+        renderVault();
+      });
+      resetVaultBtn.addEventListener('click', () => {
+        if (!confirm('Reset all unlocked Books & Movie Posters in your Hogwarts Vault?')) return;
+        game.collectedVault = {};
+        saveVault();
+        renderVault();
+      });
+      musicToggleBtn.addEventListener('click', () => { audio.ensureCtx(); audio.toggleMusic(); });
+      sfxToggleBtn.addEventListener('click', () => { audio.toggleMute(); syncSfxUI(); });
+      pauseBtn.addEventListener('click', () => togglePause());
+      resumeBtn.addEventListener('click', () => togglePause(false));
+      restartBtn.addEventListener('click', startCountdown);
+
+      // =========================================================================
+      // UPDATE LOOP
+      // =========================================================================
+      function update(dt) {
+        if (game.paused) return;
+        game.time += dt;
+
+        if (game.shakeTimer > 0) game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+        if (game.hitFlashTimer > 0) game.hitFlashTimer = Math.max(0, game.hitFlashTimer - dt);
+        if (game.bannerTimer > 0) game.bannerTimer = Math.max(0, game.bannerTimer - dt);
+        if (game.goBannerTimer > 0) game.goBannerTimer = Math.max(0, game.goBannerTimer - dt);
+        if (game.invulnTimer > 0) game.invulnTimer = Math.max(0, game.invulnTimer - dt);
+        if (game.goldenModeTimer > 0) game.goldenModeTimer = Math.max(0, game.goldenModeTimer - dt);
+        if (game.encoreTimer > 0) game.encoreTimer = Math.max(0, game.encoreTimer - dt);
+        if (game.dementorBannerTimer > 0) game.dementorBannerTimer = Math.max(0, game.dementorBannerTimer - dt);
+        if (game.collectibleToastTimer > 0) {
+          game.collectibleToastTimer = Math.max(0, game.collectibleToastTimer - dt);
+          if (game.collectibleToastTimer === 0) game.collectibleToast = null;
+        }
+        if (game.gameOverLockout > 0) game.gameOverLockout = Math.max(0, game.gameOverLockout - dt);
+
+        // Ambient clouds & floating elements
+        const ambSpeed = game.status === STATE.PLAYING ? game.speed * 0.24 : 38;
+        for (const c of game.clouds) {
+          c.x -= ambSpeed * c.speed * dt;
+          if (c.x + c.w < -40) {
+            c.x = getStageRightX() + rand(30, 180);
+            c.y = rand(34, 175);
+          }
+        }
+        for (const cn of game.candles) {
+          cn.x -= ambSpeed * cn.speed * dt;
+          if (cn.x < -30) cn.x = getStageRightX() + rand(20, 120);
+        }
+        for (const ff of game.fireflies) {
+          ff.x -= ambSpeed * ff.speed * dt;
+          if (ff.x < -20) { ff.x = getStageRightX() + rand(20, 120); ff.y = rand(110, 315); }
+        }
+        for (const br of game.distantBrooms) {
+          br.x -= br.speed * dt;
+          if (br.x < -60) { br.x = getStageRightX() + rand(40, 190); br.y = rand(46, 150); }
+        }
+
+        // Particles
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const p = game.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += p.gravity * dt;
+          p.life -= dt;
+          if (p.life <= 0) game.particles.splice(i, 1);
+        }
+
+        // Floating texts
+        for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = game.floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+        }
+
+        // IDLE state
+        if (game.status === STATE.IDLE) {
+          player.runPhase += dt * 7.8;
+          player.wave += dt * 6;
+          return;
+        }
+
+        // COUNTDOWN state (3 -> 2 -> 1 -> LUMOS! DASH!)
+        if (game.status === STATE.COUNTDOWN) {
+          game.countdownTimer += dt;
+          const stepDur = 0.46;
+          const newNum = 3 - Math.floor(game.countdownTimer / stepDur);
+          if (newNum < game.countdownNum && newNum >= 1) {
+            game.countdownNum = newNum;
+            audio.playCountdown(false);
+          }
+          if (game.countdownTimer >= stepDur * 3) {
+            game.status = STATE.PLAYING;
+            game.goBannerTimer = 1.15;
+            audio.playCountdown(true);
+            audio.startMusic(true);
+            spawnParticles(player.x, player.y - 42, 24, { colors: getHero().trailColors });
+          }
+          player.runPhase += dt * 9.5;
+          return;
+        }
+
+        if (game.status !== STATE.PLAYING) return;
+
+        // PLAYING state
+        const gy = getGroundY();
+        player.x = PLAYER_X;
+        const scoreMult = (game.goldenModeTimer > 0 ? 2 : 1) * (game.encoreTimer > 0 ? 2 : 1);
+        game.speed = Math.min(MAX_SPEED, game.speed + SPEED_ACCEL * dt);
+        const dx = game.speed * dt;
+        game.distance += dx;
+        game.score += dx * 0.048 * scoreMult;
+
+        // Check world progression!
+        const newWorldIdx = getWorldForScore(game.score);
+        if (newWorldIdx > game.worldIndex) {
+          game.worldIndex = newWorldIdx;
+          const w = WORLDS[newWorldIdx];
+          game.bannerTitle = w.name.toUpperCase();
+          game.bannerSub = w.sub;
+          game.bannerTimer = 3.0;
+          audio.playWorldUp();
+          spawnParticles(view.camX + view.w * 0.5, 90, 36, {
+            colors: ['#ffd978', '#ff4254', '#7ee8ff', '#ffffff'],
+            maxSpeed: 280,
+            gravity: 160,
+          });
+        }
+
+        // Player jump & slide physics
+        if (input.jumpBuffer > 0) input.jumpBuffer = Math.max(0, input.jumpBuffer - dt);
+        const prevY = player.y;
+        player.ducking = input.duckHeld && player.onGround;
+
+        if (player.ducking && !input.wasDucking) {
+          // Cool burst of slide sparks when initiating a slide!
+          player.scaleX = 1.15;
+          player.scaleY = 0.86;
+          spawnParticles(player.x - 14, gy - 6, 9, {
+            colors: getHero().trailColors,
+            angle: Math.PI,
+            spread: 0.45,
+            maxSpeed: 180,
+            upBias: 35,
+          });
+        }
+        input.wasDucking = player.ducking;
+
+        if (input.jumpBuffer > 0 && player.onGround) {
+          player.vy = JUMP_VEL;
+          player.onGround = false;
+          player.ducking = false;
+          input.jumpBuffer = 0;
+          player.scaleX = 0.84;
+          player.scaleY = 1.18;
+          audio.playJump();
+          spawnParticles(player.x - 8, player.y - 4, 12, {
+            colors: getHero().trailColors,
+            angle: -Math.PI * 0.72,
+            spread: 0.75,
+            maxSpeed: 165,
+            upBias: 25,
+          });
+        }
+
+        if (!player.onGround) {
+          let gMult = 1;
+          if (player.vy < 0 && input.jumpHeld) gMult = JUMP_HOLD_GRAVITY_MULT;
+          else if (input.duckHeld) gMult = FAST_FALL_MULT;
+          player.vy += GRAVITY * gMult * dt;
+          player.y += player.vy * dt;
+        }
+
+        // One-way collision on floating enchanted bridges
+        let landedOnBridge = false;
+        if (player.vy >= 0 && !input.duckHeld) {
+          for (const br of game.bridges) {
+            const withinX = player.x + 15 > br.x && player.x - 15 < br.x + br.w;
+            if (withinX && prevY <= br.y + 9 && player.y >= br.y) {
+              player.y = br.y;
+              player.vy = 0;
+              if (!player.onGround) {
+                player.scaleX = 1.16;
+                player.scaleY = 0.86;
+              }
+              player.onGround = true;
+              landedOnBridge = true;
+              break;
+            }
+          }
+        }
+
+        // Walk off bridge edge -> fall
+        if (player.onGround && !landedOnBridge && player.y < gy - 1) {
+          let stillSupported = false;
+          if (!input.duckHeld) {
+            for (const br of game.bridges) {
+              if (player.x + 15 > br.x && player.x - 15 < br.x + br.w && Math.abs(player.y - br.y) <= 4) {
+                stillSupported = true;
+                break;
+              }
+            }
+          }
+          if (!stillSupported) player.onGround = false;
+        }
+
+        // Ground collision
+        if (player.y >= gy) {
+          if (!player.onGround) {
+            player.scaleX = 1.18;
+            player.scaleY = 0.84;
+            spawnParticles(player.x, gy - 2, 8, { colors: getHero().trailColors, maxSpeed: 120, upBias: 30 });
+          }
+          player.y = gy;
+          player.vy = 0;
+          player.onGround = true;
+        }
+
+        // Smooth squash-and-stretch + dynamic sprint/slide/jump tilt
+        player.scaleX = lerp(player.scaleX, 1, Math.min(1, dt * 14));
+        player.scaleY = lerp(player.scaleY, 1, Math.min(1, dt * 14));
+        const targetTilt = player.onGround
+          ? (player.ducking ? -0.06 : 0.035 * Math.sin(player.runPhase * 2))
+          : clamp(player.vy * 0.00036, -0.20, 0.22);
+        player.tilt = lerp(player.tilt, targetTilt, Math.min(1, dt * 14));
+
+        const runRate = 10.6 + (game.speed - INITIAL_SPEED) * 0.015;
+        player.runPhase += dt * runRate;
+        player.wave += dt * (runRate * 0.9);
+
+        // Signature Wand Magic Energy Ribbon trailing behind hero!
+        const hero = getHero();
+        const ribbonY = player.ducking ? player.y - 22 : player.y - 48;
+        game.ribbonPoints.unshift({
+          x: player.x - 18,
+          y: ribbonY + Math.sin(player.wave * 1.45) * (player.onGround ? 4 : 2) - clamp(player.vy * 0.014, -10, 10),
+          life: 0.30,
+        });
+        for (let i = game.ribbonPoints.length - 1; i >= 0; i--) {
+          game.ribbonPoints[i].x -= dx * 0.92;
+          game.ribbonPoints[i].life -= dt;
+          if (game.ribbonPoints[i].life <= 0) game.ribbonPoints.splice(i, 1);
+        }
+
+        // Wand sparkle particles + slide friction sparks!
+        if (Math.random() < dt * (player.ducking ? 26 : 16)) {
+          game.particles.push({
+            x: player.x + (player.ducking ? rand(-16, 18) : rand(-10, 16)),
+            y: player.ducking ? (player.y - rand(4, 24)) : (player.y - 44 + rand(-18, 12)),
+            vx: -game.speed * 0.38 + rand(-25, 25),
+            vy: rand(-34, 8),
+            r: rand(1.4, 3.0),
+            color: pick(hero.trailColors),
+            life: rand(0.18, 0.38),
+            maxLife: 0.38,
+            star: true,
+            gravity: -25,
+          });
+        }
+
+        // Spawn & update Enchanted Bridges + Golden Snitches
+        game.nextBridgeTimer -= dt;
+        if (game.nextBridgeTimer <= 0) {
+          spawnEnchantedBridge();
+          game.nextBridgeTimer = rand(10.0, 15.8);
+        }
+
+        const pBox = getPlayerHitbox();
+        for (let i = game.bridges.length - 1; i >= 0; i--) {
+          const br = game.bridges[i];
+          br.x -= dx;
+          br.phase += dt * 5.2;
+
+          let collectedCount = 0;
+          for (const sn of br.snitches) {
+            if (sn.collected) { collectedCount++; continue; }
+            const sx = br.x + sn.offsetX;
+            const sy = br.y + sn.yOffset + Math.sin(br.phase + sn.phase) * 5;
+            const hdx = player.x - sx;
+            const hdy = (player.y - (player.ducking ? 21 : 38)) - sy;
+            if (hdx * hdx + hdy * hdy < 33 * 33) {
+              sn.collected = true;
+              collectedCount++;
+              game.snitchesCollected++;
+              game.snitchesForGolden++;
+              const pts = 35 * scoreMult;
+              game.score += pts;
+              audio.playSnitch();
+              spawnParticles(sx, sy, 13, { colors: ['#ffd978', '#fff8cc', '#ffe066', '#ffffff'], maxSpeed: 180 });
+              spawnFloatingText(sx, sy - 10, `+${pts} ✦`, '#ffe699', 13);
+
+              if (game.snitchesForGolden >= SNITCHES_FOR_GOLDEN_MODE) {
+                game.snitchesForGolden = 0;
+                game.goldenModeTimer = GOLDEN_MODE_DURATION;
+                audio.playGoldenMode();
+                spawnFloatingText(player.x + 28, player.y - 98, '★ 2× GOLDEN SNITCH MODE! ★', '#ffe699', 17);
+                spawnParticles(player.x, player.y - 44, 38, {
+                  colors: ['#ffd978', '#fff9d6', '#ffb703', '#ffffff'],
+                  maxSpeed: 290,
+                });
+              }
+            }
+          }
+
+          if (collectedCount === br.snitches.length && !br.allCollectedBonusGiven) {
+            br.allCollectedBonusGiven = true;
+            const bonus = 150 * scoreMult;
+            game.score += bonus;
+            audio.playBridgeClear();
+            spawnFloatingText(player.x + 20, player.y - 80, `SEEKER'S STREAK! +${bonus}`, '#ffe699', 15);
+            spawnParticles(player.x, player.y - 44, 26, { colors: ['#ffd978', '#7ee8ff', '#ff4254', '#ffffff'] });
+          }
+
+          if (br.x + br.w < -70) game.bridges.splice(i, 1);
+        }
+
+        // Spawn & update Felix Felicis Power-ups (Expecto Patronum Shield)
+        game.nextFelixTimer -= dt;
+        if (game.nextFelixTimer <= 0) {
+          if (!game.hasShield && game.felixPowerups.length === 0) {
+            spawnFelixPowerup();
+          }
+          game.nextFelixTimer = rand(14, 22);
+        }
+
+        for (let i = game.felixPowerups.length - 1; i >= 0; i--) {
+          const fp = game.felixPowerups[i];
+          fp.x -= dx;
+          fp.phase += dt * 4.4;
+          const bobY = fp.y + Math.sin(fp.phase) * 5.5;
+          const ddx = player.x - fp.x;
+          const ddy = (player.y - (player.ducking ? 21 : 38)) - bobY;
+          if (ddx * ddx + ddy * ddy < (fp.r + 24) * (fp.r + 24)) {
+            game.felixPowerups.splice(i, 1);
+            game.felixCollected++;
+            if (!game.hasShield) {
+              game.hasShield = true;
+              spawnFloatingText(player.x + 14, player.y - 84, 'EXPECTO PATRONUM! +1 SHIELD', '#9ef2ff', 14);
+            } else {
+              game.score += 100 * scoreMult;
+              spawnFloatingText(player.x + 14, player.y - 84, `LIQUID LUCK! +${100 * scoreMult}`, '#ffe699', 14);
+            }
+            audio.playFelixFelicis();
+            spawnParticles(fp.x, bobY, 26, { colors: ['#ffe699', '#7ee8ff', '#ffffff', '#f5b841'] });
+            continue;
+          }
+          if (fp.x < -60) game.felixPowerups.splice(i, 1);
+        }
+
+        // Spawn & update 15 English Collectibles (Books & Movie Posters -> 2x Wizarding Encore Mode!)
+        game.nextCollectibleTimer -= dt;
+        if (game.nextCollectibleTimer <= 0) {
+          if (game.collectibles.length === 0) {
+            spawnCollectible();
+          }
+          game.nextCollectibleTimer = rand(11.5, 17.0);
+        }
+
+        for (let i = game.collectibles.length - 1; i >= 0; i--) {
+          const col = game.collectibles[i];
+          col.x -= dx;
+          col.phase += dt * 4.2;
+          const bobY = col.y + Math.sin(col.phase) * 6;
+          const cdx = player.x - col.x;
+          const cdy = (player.y - (player.ducking ? 21 : 38)) - bobY;
+          if (cdx * cdx + cdy * cdy < 46 * 46) {
+            game.collectibles.splice(i, 1);
+            const item = col.item;
+            const isNew = !(game.collectedVault[item.id] > 0);
+            game.collectedVault[item.id] = (game.collectedVault[item.id] || 0) + 1;
+            saveVault();
+            syncVaultUI();
+
+            game.encoreTimer = ENCORE_MODE_DURATION;
+            const bonus = 100 * scoreMult;
+            game.score += bonus;
+            game.collectibleToast = { item, isNew };
+            game.collectibleToastTimer = 4.3;
+            audio.playCollectibleCatch();
+            spawnParticles(col.x, bobY, 30, { colors: ['#ffd978', '#c92a3e', '#7ee8ff', '#ffffff'], maxSpeed: 245 });
+            spawnFloatingText(player.x + 24, player.y - 88, `2× MAGIC MODE! +${bonus}`, '#ffe699', 15);
+            continue;
+          }
+          if (col.x < -70) game.collectibles.splice(i, 1);
+        }
+
+        // Spawn & update Obstacles
+        game.nextSpawnDist -= dx;
+        if (game.nextSpawnDist <= 0) {
+          spawnObstacle();
+        }
+
+        let dementorActive = false;
+        for (let i = game.obstacles.length - 1; i >= 0; i--) {
+          const obs = game.obstacles[i];
+          obs.x -= (game.speed + obs.speedBonus) * dt;
+          obs.phase += dt * (obs.bobSpeed || 5.5);
+
+          if (obs.isDementor && obs.x + obs.w > player.x - 40 && obs.x < getStageRightX() + 90) {
+            dementorActive = true;
+          }
+
+          if (obs.isAir) {
+            obs.y = obs.baseY + Math.sin(obs.phase) * (obs.bobAmp || 5);
+            if (obs.isDementor && Math.random() < dt * 20) {
+              // Icy mist & dark wisps trailing from the Dementor
+              game.particles.push({
+                x: obs.x + obs.w * rand(0.3, 0.9),
+                y: obs.y + obs.h * rand(0.2, 0.88),
+                vx: rand(20, 75),
+                vy: rand(-18, 18),
+                r: rand(2.2, 5.0),
+                color: pick(['#7ee8ff', '#3a668a', '#0c1526', '#cceeff']),
+                life: 0.45,
+                maxLife: 0.45,
+                star: false,
+                gravity: -15,
+              });
+            } else if (obs.type === 'avada_kedavra' && Math.random() < dt * 22) {
+              game.particles.push({
+                x: obs.x + obs.w * rand(0.45, 1.0),
+                y: obs.y + obs.h * 0.5 + rand(-8, 8),
+                vx: rand(35, 95),
+                vy: rand(-22, 22),
+                r: rand(1.6, 3.2),
+                color: pick(['#2aff6e', '#a8ffbf', '#00cc44']),
+                life: 0.28,
+                maxLife: 0.28,
+                star: true,
+                gravity: 0,
+              });
+            } else if (Math.random() < dt * 11) {
+              game.particles.push({
+                x: obs.x + obs.w * 0.72,
+                y: obs.y + obs.h * 0.5 + rand(-10, 10),
+                vx: rand(18, 55),
+                vy: rand(-20, 12),
+                r: rand(1.6, 3.0),
+                color: obs.aura,
+                life: 0.34,
+                maxLife: 0.34,
+                star: true,
+                gravity: -18,
+              });
+            }
+          } else {
+            // Ground enemy magical aura particles
+            if (Math.random() < dt * 7) {
+              game.particles.push({
+                x: obs.x + rand(6, obs.w - 6),
+                y: obs.y + rand(10, obs.h * 0.7),
+                vx: rand(-20, 20),
+                vy: rand(-50, -14),
+                r: rand(1.5, 3.0),
+                color: pick([obs.aura, '#ffffff']),
+                life: 0.40,
+                maxLife: 0.40,
+                star: !obs.isTroll,
+                gravity: obs.isTroll ? 140 : -20,
+              });
+            }
+          }
+
+          // Collision check
+          const oBox = getObstacleHitbox(obs);
+          if (rectsOverlap(pBox, oBox)) {
+            if (game.encoreTimer > 0) {
+              const banishPts = 75 * scoreMult;
+              game.score += banishPts;
+              game.shakeTimer = 0.14;
+              game.shakeIntensity = 4.5;
+              audio.playBanish();
+              spawnParticles(obs.x + obs.w * 0.5, obs.y + obs.h * 0.5, 28, {
+                colors: ['#ffd978', '#7ee8ff', '#ff4254', '#ffffff'],
+                maxSpeed: 295,
+                star: true,
+              });
+              spawnFloatingText(obs.x + obs.w * 0.5, obs.y - 10, `BANISHED! +${banishPts}`, '#ffe699', 15);
+              game.obstacles.splice(i, 1);
+              continue;
+            } else if (game.invulnTimer <= 0) {
+              if (game.hasShield) {
+                game.hasShield = false;
+                game.invulnTimer = 1.45;
+                game.shakeTimer = 0.28;
+                game.shakeIntensity = 7;
+                audio.playPatronusBreak();
+                spawnParticles(obs.x + obs.w * 0.5, obs.y + obs.h * 0.5, 30, {
+                  colors: ['#7ee8ff', '#d6f8ff', '#ffffff', '#ffd978'],
+                  maxSpeed: 280,
+                });
+                spawnFloatingText(player.x + 18, player.y - 86, 'PATRONUS SAVED YOU!', '#9ef2ff', 15);
+                game.obstacles.splice(i, 1);
+                continue;
+              } else {
+                triggerGameOver();
+                return;
+              }
+            }
+          }
+
+          if (!obs.cleared && obs.x + obs.w < player.x - 20) {
+            obs.cleared = true;
+            const clearPts = (obs.isDementor || obs.isTroll ? 20 : 10) * scoreMult;
+            game.score += clearPts;
+            if (obs.isDementor && player.ducking) {
+              spawnFloatingText(player.x + 18, player.y - 58, `COOL SLIDE! +${clearPts}`, '#9ef2ff', 13);
+            }
+          }
+
+          if (obs.x + obs.w < -110) game.obstacles.splice(i, 1);
+        }
+
+        // Smoothly fade Dementor icy frost vignette in/out!
+        const targetChill = dementorActive ? 1 : 0;
+        game.dementorChillAlpha = lerp(game.dementorChillAlpha, targetChill, Math.min(1, dt * (dementorActive ? 4.2 : 2.8)));
+      }
+
+      // =========================================================================
+      // RENDERING HELPERS & 4 ICONIC HOGWARTS WORLDS
+      // =========================================================================
+      function drawStarShape(x, y, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.36;
+          const a = (i * Math.PI) / 4;
+          const px = x + Math.cos(a) * rad;
+          const py = y + Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawWorldBackdrop(world, gy) {
+        const leftX = view.camX;
+        const rightX = view.camX + view.w;
+
+        // Sky gradient
+        const skyGrad = ctx.createLinearGradient(0, view.topY, 0, gy);
+        skyGrad.addColorStop(0, world.skyTop);
+        skyGrad.addColorStop(0.55, world.skyMid);
+        skyGrad.addColorStop(1, world.skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(leftX, view.topY, view.w, gy - view.topY);
+
+        // Twinkling Hogwarts stars (visible in all worlds, brightest in Great Hall & Forbidden Forest)
+        const starBoost = world.id === 'quidditch' ? 0.32 : (world.id === 'platform' ? 0.55 : 0.95);
+        for (const s of game.stars) {
+          const tw = 0.45 + 0.55 * Math.sin(game.time * 2.4 + s.twinkle);
+          ctx.fillStyle = s.hue;
+          ctx.globalAlpha = tw * starBoost;
+          ctx.beginPath();
+          ctx.arc((s.x % (view.w + 80)) + leftX - 40, s.y + view.topY * 0.35, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        if (world.id === 'platform') drawPlatform934Backdrop(gy);
+        else if (world.id === 'greathall') drawGreatHallBackdrop(gy);
+        else if (world.id === 'quidditch') drawQuidditchBackdrop(gy);
+        else drawForbiddenForestBackdrop(gy);
+      }
+
+      // WORLD 1: PLATFORM 9¾ (Hogwarts Express, Victorian Arches, 9¾ Plaques, Steam)
+      function drawPlatform934Backdrop(gy) {
+        const leftX = view.camX;
+        const rightX = view.camX + view.w;
+
+        // Victorian iron & glass vaulted station arches in background
+        const archPeriod = 220;
+        const archOff = (game.distance * 0.16) % archPeriod;
+        ctx.strokeStyle = 'rgba(232, 192, 104, 0.16)';
+        ctx.lineWidth = 3;
+        for (let x = leftX - archOff - archPeriod; x < rightX + archPeriod; x += archPeriod) {
+          ctx.beginPath();
+          ctx.arc(x + archPeriod * 0.5, gy - 110, archPeriod * 0.5, Math.PI, 0);
+          ctx.stroke();
+        }
+
+        // Hogwarts Express Scarlet Steam Train gliding in parallax!
+        const trainSpan = 1080;
+        const trainX = leftX + view.w - ((game.distance * 0.28 + 260) % (view.w + trainSpan));
+        const trainY = gy - 84;
+        ctx.save();
+        // Billowing white steam puffs from engine chimney
+        for (let k = 0; k < 6; k++) {
+          const sx = trainX + 34 + k * 28 + Math.sin(game.time * 3 + k) * 5;
+          const sy = trainY - 34 - k * 12;
+          const sr = 10 + k * 5.5;
+          ctx.fillStyle = `rgba(245, 240, 230, ${Math.max(0.05, 0.26 - k * 0.036)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Locomotive body (black boiler + crimson cab + brass trim)
+        ctx.fillStyle = '#181a24';
+        ctx.fillRect(trainX, trainY + 12, 118, 52);
+        ctx.fillStyle = '#991b2b';
+        ctx.fillRect(trainX + 68, trainY, 56, 64);
+        // Chimney & golden headlamp
+        ctx.fillStyle = '#10121a';
+        ctx.fillRect(trainX + 20, trainY - 14, 18, 28);
+        ctx.fillStyle = '#ffe588';
+        ctx.shadowColor = '#ffd055';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(trainX + 4, trainY + 26, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // Brass nameplate
+        ctx.fillStyle = '#e8b95b';
+        ctx.fillRect(trainX + 18, trainY + 34, 46, 7);
+        // Passenger carriages (classic crimson & cream with glowing warm windows!)
+        for (let c = 0; c < 4; c++) {
+          const cx = trainX + 132 + c * 158;
+          ctx.fillStyle = '#8b1a29';
+          ctx.fillRect(cx, trainY + 6, 148, 58);
+          ctx.fillStyle = '#f2dec0';
+          ctx.fillRect(cx, trainY + 20, 148, 22);
+          ctx.fillStyle = '#e8b95b';
+          ctx.fillRect(cx, trainY + 42, 148, 3);
+          for (let w = 0; w < 4; w++) {
+            ctx.fillStyle = 'rgba(255, 214, 122, 0.85)';
+            ctx.fillRect(cx + 12 + w * 34, trainY + 23, 22, 16);
+          }
+          // Wheels
+          ctx.fillStyle = '#0e1018';
+          ctx.beginPath();
+          ctx.arc(cx + 28, trainY + 66, 9, 0, Math.PI * 2);
+          ctx.arc(cx + 120, trainY + 66, 9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Warm brick station pillars with glowing "9¾" signs in mid-ground
+        const pilPeriod = 300;
+        const pilOff = (game.distance * 0.42) % pilPeriod;
+        for (let x = leftX - pilOff - 60; x < rightX + pilPeriod; x += pilPeriod) {
+          // Pillar
+          ctx.fillStyle = '#472526';
+          ctx.fillRect(x, gy - 175, 34, 175);
+          ctx.fillStyle = 'rgba(255, 200, 120, 0.12)';
+          ctx.fillRect(x + 2, gy - 175, 6, 175);
+          // Warm Victorian lantern glow
+          const glow = ctx.createRadialGradient(x + 17, gy - 135, 3, x + 17, gy - 135, 52);
+          glow.addColorStop(0, 'rgba(255, 214, 120, 0.42)');
+          glow.addColorStop(1, 'rgba(255, 190, 90, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(x + 17, gy - 135, 52, 0, Math.PI * 2);
+          ctx.fill();
+          // Classic Platform 9¾ white & crimson circular sign!
+          ctx.fillStyle = '#f8f1dc';
+          ctx.strokeStyle = '#8b1a29';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(x + 17, gy - 135, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#221416';
+          ctx.font = 'bold 10px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('9¾', x + 17, gy - 134);
+        }
+      }
+
+      // WORLD 2: THE GREAT HALL & CASTLE CORRIDORS (Floating Candles, Arches, Banners)
+      function drawGreatHallBackdrop(gy) {
+        const leftX = view.camX;
+        const rightX = view.camX + view.w;
+
+        // Towering Gothic Arched Stained-Glass Windows
+        const winPeriod = 190;
+        const winOff = (game.distance * 0.24) % winPeriod;
+        for (let x = leftX - winOff - winPeriod; x < rightX + winPeriod; x += winPeriod) {
+          const wx = x + 45;
+          // Stone column
+          ctx.fillStyle = '#1b1d36';
+          ctx.fillRect(x, view.topY, 26, gy - view.topY);
+          // Pointed gothic window glow
+          const wGrad = ctx.createLinearGradient(wx, gy - 230, wx, gy - 40);
+          wGrad.addColorStop(0, 'rgba(126, 178, 255, 0.22)');
+          wGrad.addColorStop(0.55, 'rgba(245, 195, 100, 0.16)');
+          wGrad.addColorStop(1, 'rgba(184, 37, 56, 0.14)');
+          ctx.fillStyle = wGrad;
+          ctx.beginPath();
+          ctx.moveTo(wx, gy - 35);
+          ctx.lineTo(wx, gy - 185);
+          ctx.quadraticCurveTo(wx + 42, gy - 245, wx + 84, gy - 185);
+          ctx.lineTo(wx + 84, gy - 35);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(232, 192, 104, 0.22)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Hanging Hogwarts House Banner next to window
+          const bannerColors = ['#8f1c2e', '#1a5e3a', '#1e4280', '#b88b1e'];
+          const bCol = bannerColors[Math.abs(Math.round((x + winOff) / winPeriod)) % 4];
+          ctx.fillStyle = bCol;
+          ctx.beginPath();
+          ctx.moveTo(x + 2, gy - 190);
+          ctx.lineTo(x + 24, gy - 190);
+          ctx.lineTo(x + 24, gy - 116);
+          ctx.lineTo(x + 13, gy - 102);
+          ctx.lineTo(x + 2, gy - 116);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = 'rgba(245, 205, 109, 0.72)';
+          ctx.fillRect(x + 11, gy - 186, 4, 68);
+        }
+
+        // Enchanted Floating Candles with warm flickering halos!
+        for (const cn of game.candles) {
+          const cx = cn.x;
+          const cy = cn.y + Math.sin(game.time * 2.2 + cn.phase) * 6;
+          // Candle glow
+          const g = ctx.createRadialGradient(cx, cy - 4, 1, cx, cy - 4, 24);
+          g.addColorStop(0, 'rgba(255, 224, 130, 0.65)');
+          g.addColorStop(1, 'rgba(255, 170, 50, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx, cy - 4, 24, 0, Math.PI * 2);
+          ctx.fill();
+          // Wax body
+          ctx.fillStyle = '#f8f0d8';
+          ctx.fillRect(cx - 2.2, cy, 4.4, cn.h);
+          // Flickering flame
+          const flick = Math.sin(game.time * 14 + cn.phase) * 1.1;
+          ctx.fillStyle = '#ffe585';
+          ctx.beginPath();
+          ctx.ellipse(cx + flick * 0.4, cy - 4, 2.2, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // WORLD 3: QUIDDITCH PITCH (Highland Hills, House Towers, Golden Goal Hoops, Flyers)
+      function drawQuidditchBackdrop(gy) {
+        const leftX = view.camX;
+        const rightX = view.camX + view.w;
+
+        // Soft glowing sunset sun
+        const sunX = leftX + view.w * 0.76;
+        const sunY = gy - 170;
+        const sg = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 120);
+        sg.addColorStop(0, 'rgba(255, 238, 170, 0.75)');
+        sg.addColorStop(0.45, 'rgba(245, 165, 80, 0.25)');
+        sg.addColorStop(1, 'rgba(245, 140, 60, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 120, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Distant Scottish Highlands silhouette
+        ctx.fillStyle = '#252647';
+        ctx.beginPath();
+        ctx.moveTo(leftX, gy);
+        const hillOff = (game.distance * 0.08) % 260;
+        for (let x = leftX - hillOff - 260; x <= rightX + 260; x += 130) {
+          ctx.quadraticCurveTo(x + 65, gy - 140, x + 130, gy - 75);
+        }
+        ctx.lineTo(rightX, gy);
+        ctx.closePath();
+        ctx.fill();
+
+        // Distant flying broomstick players
+        for (const br of game.distantBrooms) {
+          const by = br.y + Math.sin(game.time * 3 + br.phase) * 7;
+          ctx.strokeStyle = 'rgba(255, 230, 160, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(br.x - 10, by + 2);
+          ctx.lineTo(br.x + 12, by);
+          ctx.stroke();
+          ctx.fillStyle = br.color;
+          ctx.beginPath();
+          ctx.arc(br.x, by - 3, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Quidditch House Spectator Towers in mid-ground
+        const towerPeriod = 240;
+        const towerOff = (game.distance * 0.28) % towerPeriod;
+        const houseColors = ['#a62133', '#1d6e42', '#264d94', '#d4a32c'];
+        let ti = 0;
+        for (let x = leftX - towerOff - towerPeriod; x < rightX + towerPeriod; x += towerPeriod) {
+          const col = houseColors[ti % 4];
+          ti++;
+          // Wooden tower scaffolding
+          ctx.fillStyle = '#2c2224';
+          ctx.fillRect(x + 16, gy - 148, 52, 148);
+          // Striped house fabric drape
+          ctx.fillStyle = col;
+          ctx.fillRect(x + 12, gy - 148, 60, 56);
+          ctx.fillStyle = 'rgba(255, 224, 130, 0.72)';
+          ctx.fillRect(x + 12, gy - 132, 60, 7);
+          ctx.fillRect(x + 12, gy - 108, 60, 5);
+          // Pointed roof + fluttering pennant
+          ctx.fillStyle = '#1b1626';
+          ctx.beginPath();
+          ctx.moveTo(x + 6, gy - 148);
+          ctx.lineTo(x + 42, gy - 196);
+          ctx.lineTo(x + 78, gy - 148);
+          ctx.closePath();
+          ctx.fill();
+          // Flag waving
+          const wave = Math.sin(game.time * 7 + x * 0.05) * 4;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(x + 42, gy - 216);
+          ctx.lineTo(x + 68, gy - 208 + wave);
+          ctx.lineTo(x + 42, gy - 198);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Iconic 3 Golden Quidditch Goal Hoops scrolling past!
+        const hoopPeriod = 460;
+        const hoopOff = (game.distance * 0.44) % hoopPeriod;
+        for (let x = leftX - hoopOff - 120; x < rightX + hoopPeriod; x += hoopPeriod) {
+          const hoops = [
+            { dx: 0, h: 120 },
+            { dx: 36, h: 158 },
+            { dx: 72, h: 132 },
+          ];
+          for (const hp of hoops) {
+            const hx = x + hp.dx;
+            ctx.strokeStyle = '#e6bd5a';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(hx, gy);
+            ctx.lineTo(hx, gy - hp.h);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffe588';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.ellipse(hx, gy - hp.h - 15, 11, 16, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // WORLD 4: THE FORBIDDEN FOREST (Full Moon, Ancient Gnarled Trees, Patronus Wisps, Mist)
+      function drawForbiddenForestBackdrop(gy) {
+        const leftX = view.camX;
+        const rightX = view.camX + view.w;
+
+        // Luminous silver full moon
+        const mx = leftX + view.w * 0.78;
+        const my = gy - 225;
+        const mg = ctx.createRadialGradient(mx, my, 12, mx, my, 110);
+        mg.addColorStop(0, 'rgba(220, 245, 255, 0.92)');
+        mg.addColorStop(0.28, 'rgba(130, 210, 245, 0.34)');
+        mg.addColorStop(1, 'rgba(40, 90, 140, 0)');
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(mx, my, 110, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#edf8ff';
+        ctx.beginPath();
+        ctx.arc(mx, my, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Layered ancient gnarled trees
+        for (const layer of [0, 1]) {
+          const speedMult = layer === 0 ? 0.18 : 0.38;
+          const wrapW = 1650;
+          const off = (game.distance * speedMult) % wrapW;
+          ctx.fillStyle = layer === 0 ? '#0a1624' : '#0f202c';
+          for (const tr of game.trees) {
+            if (tr.layer !== layer) continue;
+            let tx = ((tr.x - off) % wrapW + wrapW) % wrapW + leftX - 100;
+            if (tx > rightX + 100) continue;
+            // Trunk
+            ctx.beginPath();
+            ctx.moveTo(tx - tr.w * 0.22, gy);
+            ctx.lineTo(tx - tr.w * 0.1 + tr.lean, gy - tr.h);
+            ctx.lineTo(tx + tr.w * 0.1 + tr.lean, gy - tr.h);
+            ctx.lineTo(tx + tr.w * 0.26, gy);
+            ctx.closePath();
+            ctx.fill();
+            // Gnarled branches / canopy
+            ctx.beginPath();
+            ctx.arc(tx + tr.lean, gy - tr.h, tr.w * 0.72, 0, Math.PI * 2);
+            ctx.arc(tx + tr.lean - tr.w * 0.45, gy - tr.h + 24, tr.w * 0.52, 0, Math.PI * 2);
+            ctx.arc(tx + tr.lean + tr.w * 0.48, gy - tr.h + 20, tr.w * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Low silver-blue drifting forest mist
+        const mistGrad = ctx.createLinearGradient(0, gy - 72, 0, gy);
+        mistGrad.addColorStop(0, 'rgba(110, 210, 240, 0)');
+        mistGrad.addColorStop(1, 'rgba(110, 210, 240, 0.22)');
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(leftX, gy - 72, view.w, 72);
+
+        // Glowing Patronus wisps / forest fireflies
+        for (const ff of game.fireflies) {
+          const fy = ff.y + Math.sin(game.time * 2.8 + ff.phase) * 9;
+          const a = 0.45 + 0.55 * Math.sin(game.time * 4 + ff.phase);
+          ctx.fillStyle = ff.color;
+          ctx.globalAlpha = a;
+          ctx.shadowColor = ff.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(ff.x, fy, ff.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+      }
+
+      // =========================================================================
+      // GROUND RENDERING (THEMED PER HOGWARTS WORLD)
+      // =========================================================================
+      function drawGround(world, gy) {
+        const leftX = view.camX;
+        const groundH = view.bottomY - gy;
+
+        const gGrad = ctx.createLinearGradient(0, gy, 0, view.bottomY);
+        gGrad.addColorStop(0, world.groundTop);
+        gGrad.addColorStop(1, world.groundBot);
+        ctx.fillStyle = gGrad;
+        ctx.fillRect(leftX, gy, view.w, groundH);
+
+        // Glowing gold/world top trim line
+        ctx.fillStyle = world.stripe;
+        ctx.fillRect(leftX, gy, view.w, 3);
+
+        // Scrolling cobblestone / flagstones / pitch turf / mossy stones
+        const tileW = 48;
+        const off = game.distance % tileW;
+        ctx.strokeStyle = 'rgba(255, 232, 175, 0.12)';
+        ctx.lineWidth = 1.5;
+        for (let x = leftX - off - tileW; x < leftX + view.w + tileW; x += tileW) {
+          if (world.id === 'quidditch') {
+            ctx.fillStyle = 'rgba(130, 230, 120, 0.08)';
+            ctx.fillRect(x, gy + 3, tileW * 0.5, groundH);
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(x, gy + 4);
+            ctx.lineTo(x - 10, gy + 26);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // =========================================================================
+      // GOLDEN SNITCHES & FLOATING ENCHANTED BRIDGES
+      // =========================================================================
+      function drawGoldenSnitch(x, y, phase) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Soft golden glow
+        const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 20);
+        glow.addColorStop(0, 'rgba(255, 235, 130, 0.62)');
+        glow.addColorStop(1, 'rgba(255, 200, 60, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fluttering translucent silver-gold wings!
+        const flap = Math.sin(game.time * 24 + phase) * 0.55;
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.scale(side, 1);
+          ctx.rotate(-0.25 + flap);
+          ctx.fillStyle = 'rgba(255, 250, 230, 0.90)';
+          ctx.strokeStyle = 'rgba(232, 192, 104, 0.8)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(5, 0);
+          ctx.quadraticCurveTo(15, -10, 21, -5);
+          ctx.quadraticCurveTo(17, 1, 6, 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Gleaming golden orb body
+        const orbGrad = ctx.createRadialGradient(-2.5, -2.5, 1, 0, 0, 8);
+        orbGrad.addColorStop(0, '#fff9d6');
+        orbGrad.addColorStop(0.5, '#f5c74c');
+        orbGrad.addColorStop(1, '#9c6812');
+        ctx.fillStyle = orbGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#633e06';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawEnchantedBridges(gy) {
+        for (const br of game.bridges) {
+          ctx.save();
+          // Glowing stone & ornate antique-gold floating walkway
+          const grad = ctx.createLinearGradient(br.x, br.y, br.x, br.y + br.h);
+          grad.addColorStop(0, '#e8c068');
+          grad.addColorStop(0.35, '#59423a');
+          grad.addColorStop(1, '#261c22');
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = '#ffe596';
+          ctx.lineWidth = 1.8;
+
+          ctx.beginPath();
+          ctx.roundRect(br.x, br.y, br.w, br.h, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Magical floating glow beneath bridge
+          const under = ctx.createLinearGradient(0, br.y + br.h, 0, br.y + br.h + 18);
+          under.addColorStop(0, 'rgba(245, 205, 109, 0.34)');
+          under.addColorStop(1, 'rgba(245, 205, 109, 0)');
+          ctx.fillStyle = under;
+          ctx.fillRect(br.x + 8, br.y + br.h, br.w - 16, 18);
+
+          // Decorative gold runes along bridge side
+          ctx.fillStyle = 'rgba(255, 232, 160, 0.65)';
+          for (let rx = br.x + 22; rx < br.x + br.w - 22; rx += 32) {
+            drawStarShape(rx, br.y + br.h * 0.56, 3.2);
+          }
+          ctx.restore();
+
+          // Golden Snitches hovering above the bridge!
+          for (const sn of br.snitches) {
+            if (sn.collected) continue;
+            const sx = br.x + sn.offsetX;
+            const sy = br.y + sn.yOffset + Math.sin(br.phase + sn.phase) * 5;
+            drawGoldenSnitch(sx, sy, sn.phase);
+          }
+        }
+      }
+
+      // =========================================================================
+      // FELIX FELICIS POTION POWER-UP (LIQUID LUCK -> PATRONUS SHIELD)
+      // =========================================================================
+      function drawFelixPowerups() {
+        for (const fp of game.felixPowerups) {
+          const cy = fp.y + Math.sin(fp.phase) * 5.5;
+          ctx.save();
+          ctx.translate(fp.x, cy);
+          ctx.rotate(Math.sin(fp.phase * 0.8) * 0.14);
+
+          // Shimmering liquid-luck aura
+          const glow = ctx.createRadialGradient(0, 2, 3, 0, 2, 28);
+          glow.addColorStop(0, 'rgba(255, 230, 120, 0.72)');
+          glow.addColorStop(0.6, 'rgba(126, 232, 255, 0.25)');
+          glow.addColorStop(1, 'rgba(255, 210, 80, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 2, 28, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glass teardrop vial
+          ctx.fillStyle = 'rgba(220, 245, 255, 0.28)';
+          ctx.strokeStyle = '#fff3c4';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 6, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Liquid gold swirling inside
+          const liq = ctx.createRadialGradient(-3, 4, 1, 0, 6, 10);
+          liq.addColorStop(0, '#fffce0');
+          liq.addColorStop(0.55, '#ffd447');
+          liq.addColorStop(1, '#d4860a');
+          ctx.fillStyle = liq;
+          ctx.beginPath();
+          ctx.arc(0, 7, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Bottle neck & cork
+          ctx.fillStyle = 'rgba(240, 248, 255, 0.55)';
+          ctx.fillRect(-3.8, -11, 7.6, 8);
+          ctx.strokeRect(-3.8, -11, 7.6, 8);
+          ctx.fillStyle = '#9c6234';
+          ctx.fillRect(-4.5, -16, 9, 5.5);
+
+          // Tiny sparkles
+          ctx.fillStyle = '#ffffff';
+          drawStarShape(-13, -7, 3.2);
+          drawStarShape(14, 1, 2.8);
+
+          // Label tag underneath
+          ctx.fillStyle = '#ffe89e';
+          ctx.font = 'bold 9px "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('FELIX', 0, 27);
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // FLOATING COLLECTIBLE ENGLISH BOOKS & MOVIE POSTERS
+      // =========================================================================
+      function drawCollectibles() {
+        for (const col of game.collectibles) {
+          const cy = col.y + Math.sin(col.phase) * 6;
+          const img = IMAGES.collectibles[col.item.id];
+          ctx.save();
+          ctx.translate(col.x, cy);
+          ctx.rotate(Math.sin(col.phase * 0.75) * 0.08);
+
+          // Radiant gold halo behind book/poster
+          const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 38);
+          glow.addColorStop(0, 'rgba(255, 224, 122, 0.72)');
+          glow.addColorStop(0.55, 'rgba(184, 37, 56, 0.25)');
+          glow.addColorStop(1, 'rgba(255, 210, 90, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, 38, 0, Math.PI * 2);
+          ctx.fill();
+
+          const isLandscape = img && img.width > img.height * 1.1;
+          const fw = isLandscape ? 50 : 34;
+          const fh = isLandscape ? 38 : 48;
+
+          // Ornate gold frame
+          ctx.fillStyle = '#121833';
+          ctx.strokeStyle = '#ffe48f';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.roundRect(-fw / 2 - 2, -fh / 2 - 2, fw + 4, fh + 4, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          if (img) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(-fw / 2, -fh / 2, fw, fh, 3);
+            ctx.clip();
+            ctx.drawImage(img, -fw / 2, -fh / 2, fw, fh);
+            ctx.restore();
+          }
+
+          // Orbiting sparkle star
+          const a = game.time * 4.5 + col.phase;
+          ctx.fillStyle = '#fff5cc';
+          drawStarShape(Math.cos(a) * (fw * 0.65), Math.sin(a) * (fh * 0.62), 4.2);
+
+          // Tiny badge underneath ("BOOK" or "POSTER")
+          ctx.fillStyle = '#ffe699';
+          ctx.font = 'bold 8.5px "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(col.item.kind === 'book' ? 'BOOK' : 'POSTER', 0, fh / 2 + 12);
+
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // OBSTACLES & ENEMIES RENDERING (ALL 10 UPLOADED ENEMIES!)
+      // =========================================================================
+      function drawObstacles(gy) {
+        for (const obs of game.obstacles) {
+          const img = IMAGES.enemies[obs.type];
+          const bob = obs.isAir ? 0 : Math.sin(obs.phase) * (obs.bobAmp || 2.5);
+          const cx = obs.x + obs.w * 0.5;
+          const cy = obs.y + obs.h * 0.5 + bob;
+
+          // Ground shadow
+          if (!obs.isAir) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+            ctx.beginPath();
+            ctx.ellipse(cx, gy + 2, obs.w * 0.42, obs.isTroll ? 7 : 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const alt = clamp(1 - (gy - (obs.y + obs.h)) / 180, 0.2, 0.85);
+            ctx.fillStyle = obs.isDementor ? `rgba(110, 220, 255, ${0.24 * alt})` : `rgba(0, 0, 0, ${0.28 * alt})`;
+            ctx.beginPath();
+            ctx.ellipse(cx, gy + 2, obs.w * 0.36 * alt, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.save();
+          ctx.translate(cx, cy);
+
+          // Special enemy flair!
+          if (obs.isDementor) {
+            // Chilling icy halo behind Dementor + clear downward arrow hint!
+            const dg = ctx.createRadialGradient(0, 0, 8, 0, 0, 58);
+            dg.addColorStop(0, 'rgba(126, 232, 255, 0.28)');
+            dg.addColorStop(0.6, 'rgba(30, 60, 110, 0.22)');
+            dg.addColorStop(1, 'rgba(10, 20, 45, 0)');
+            ctx.fillStyle = dg;
+            ctx.beginPath();
+            ctx.arc(0, 0, 58, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.rotate(Math.sin(obs.phase * 0.8) * 0.05);
+          } else if (obs.type === 'mandrake') {
+            // Screaming acoustic soundwave rings around Mandrake!
+            ctx.rotate(Math.sin(obs.phase * 2.2) * 0.08);
+            const ringR = 24 + ((game.time * 42 + obs.phase * 5) % 18);
+            const ringA = 1 - ((ringR - 24) / 18);
+            ctx.strokeStyle = `rgba(255, 220, 120, ${ringA * 0.65})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, -6, ringR, -Math.PI * 0.85, -Math.PI * 0.15);
+            ctx.stroke();
+          } else if (obs.type === 'broomstick') {
+            ctx.rotate(Math.sin(obs.phase) * 0.07);
+          } else if (obs.type === 'peeves') {
+            ctx.rotate(Math.sin(obs.phase) * 0.10);
+          } else if (obs.isTroll) {
+            // Heavy lumbering sway for the Mountain Troll
+            ctx.rotate(Math.sin(obs.phase) * 0.04);
+          }
+
+          ctx.shadowColor = obs.aura;
+          ctx.shadowBlur = obs.isDementor ? 18 : (obs.type === 'avada_kedavra' ? 16 : 11);
+
+          if (img) {
+            const scale = Math.min((obs.w * 1.18) / img.width, (obs.h * 1.16) / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+          }
+          ctx.shadowBlur = 0;
+
+          // Subtle SLIDE cue arrow beneath Dementor so players immediately read it!
+          if (obs.isDementor) {
+            const pulse = 0.65 + 0.35 * Math.sin(game.time * 10);
+            ctx.fillStyle = `rgba(158, 242, 255, ${pulse})`;
+            ctx.font = 'bold 10px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('▼ SLIDE ▼', 0, obs.h * 0.5 + 14);
+          }
+
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // PLAYABLE HERO RENDERING (COOL RUN, JUMP, FALL & SLIDE ANIMATIONS!)
+      // =========================================================================
+      function pickHeroFrameKey() {
+        if (game.status === STATE.IDLE) {
+          const cycle = ['run0', 'run1', 'run2', 'run1'];
+          return cycle[Math.floor(player.runPhase * 0.62) % cycle.length];
+        }
+        if (player.ducking) return 'duck';
+        if (!player.onGround) {
+          return player.vy < 85 ? 'jumpUp' : 'jumpFall';
+        }
+        const cycle = ['run0', 'run1', 'run2', 'run1'];
+        return cycle[Math.floor(player.runPhase) % cycle.length];
+      }
+
+      function drawPlayer(gy) {
+        const hero = getHero();
+        const frames = IMAGES.heroes[hero.id];
+        if (!frames) return;
+
+        // Blink while invulnerable after Patronus Shield save
+        if (game.invulnTimer > 0 && Math.floor(game.time * 18) % 2 === 0) return;
+
+        // 1) Flowing Signature Wand Magic Energy Ribbon behind player!
+        if (game.status === STATE.PLAYING && game.ribbonPoints.length > 2) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (let i = 0; i < game.ribbonPoints.length - 1; i++) {
+            const p0 = game.ribbonPoints[i];
+            const p1 = game.ribbonPoints[i + 1];
+            const t = p0.life / 0.30;
+            ctx.strokeStyle = hero.accent;
+            ctx.globalAlpha = t * (player.ducking ? 0.62 : 0.45);
+            ctx.lineWidth = Math.max(1.2, t * (player.ducking ? 8.5 : 6.5));
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2) Ground Shadow (scales with height above ground)
+        const hAbove = Math.max(0, gy - player.y);
+        const shScale = clamp(1 - hAbove / 230, 0.35, 1);
+        ctx.fillStyle = `rgba(0, 0, 0, ${0.40 * shScale})`;
+        ctx.beginPath();
+        ctx.ellipse(player.x, gy + 2, (player.ducking ? 34 : 26) * shScale, 5.5 * shScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3) Draw Hero Sprite with natural run stride bounce, squash/stretch & glow
+        const key = pickHeroFrameKey();
+        const img = frames[key] || frames.portrait;
+        if (!img) return;
+
+        ctx.save();
+        const runBounce = (player.onGround && !player.ducking)
+          ? Math.abs(Math.sin(player.runPhase * Math.PI * 0.5)) * 4.2
+          : 0;
+        ctx.translate(player.x, player.y - runBounce);
+        ctx.rotate(player.tilt);
+        ctx.scale(player.scaleX, player.scaleY);
+
+        // Subtle signature wand glow around hero
+        ctx.shadowColor = hero.glow;
+        ctx.shadowBlur = player.ducking ? 18 : 13;
+
+        const targetH = player.ducking ? 60 : 88;
+        const targetW = targetH * (img.width / img.height);
+        ctx.drawImage(img, -targetW * 0.5, -targetH + 4, targetW, targetH);
+        ctx.shadowBlur = 0;
+
+        // 4) Active 2x WIZARDING ENCORE Invincibility Aura (from Book/Poster)!
+        if (game.encoreTimer > 0) {
+          const warnBlink = game.encoreTimer < 1.8 && Math.floor(game.time * 14) % 2 === 0;
+          if (!warnBlink) {
+            const cy = player.ducking ? -26 : -44;
+            const r = (player.ducking ? 42 : 55) * (1 + 0.06 * Math.sin(game.time * 11));
+            const eGrad = ctx.createRadialGradient(0, cy, r * 0.35, 0, cy, r);
+            eGrad.addColorStop(0, 'rgba(255, 224, 120, 0.08)');
+            eGrad.addColorStop(0.7, 'rgba(255, 200, 80, 0.24)');
+            eGrad.addColorStop(1, 'rgba(245, 205, 109, 0.72)');
+            ctx.fillStyle = eGrad;
+            ctx.beginPath();
+            ctx.arc(0, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#ffe588';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.arc(0, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (let k = 0; k < 4; k++) {
+              const a = game.time * 5.2 + (k * Math.PI * 2) / 4;
+              ctx.fillStyle = k % 2 === 0 ? '#ffe699' : '#7ee8ff';
+              drawStarShape(Math.cos(a) * r, cy + Math.sin(a) * r, 4.5);
+            }
+          }
+        }
+
+        // 5) Active EXPECTO PATRONUM Extra-Life Shield Aura (from Felix Felicis)!
+        if (game.hasShield) {
+          const pulse = 1 + 0.05 * Math.sin(game.time * 7);
+          const cy = player.ducking ? -26 : -44;
+          const shieldR = (player.ducking ? 36 : 48) * pulse;
+          const grad = ctx.createRadialGradient(0, cy, shieldR * 0.5, 0, cy, shieldR);
+          grad.addColorStop(0, 'rgba(126, 232, 255, 0)');
+          grad.addColorStop(0.74, 'rgba(180, 244, 255, 0.20)');
+          grad.addColorStop(1, 'rgba(126, 232, 255, 0.65)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, cy, shieldR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#a8f4ff';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([8, 6]);
+          ctx.lineDashOffset = -game.time * 42;
+          ctx.beginPath();
+          ctx.arc(0, cy, shieldR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // START SCREEN (ALL 4 HEROES ANIMATED LIVE ON PLATFORM 9¾!)
+      // =========================================================================
+      function drawMobileTopLogo() {
+        if (!view.isPortrait || !IMAGES.logo) return;
+        const cx = view.camX + view.w * 0.5;
+        const topSpace = Math.max(0, -view.topY);
+        if (topSpace < 55) return;
+        const maxH = Math.min(topSpace * 0.68, 128);
+        const maxW = view.w * 0.72;
+        const s = Math.min(maxW / IMAGES.logo.width, maxH / IMAGES.logo.height);
+        const lw = IMAGES.logo.width * s;
+        const lh = IMAGES.logo.height * s;
+        const ly = view.topY + Math.max(12, (topSpace - lh) * 0.45);
+        ctx.save();
+        ctx.shadowColor = 'rgba(245, 205, 109, 0.5)';
+        ctx.shadowBlur = 18;
+        ctx.drawImage(IMAGES.logo, cx - lw * 0.5, ly, lw, lh);
+        ctx.restore();
+      }
+
+      function drawStartScreen(gy) {
+        const cx = view.camX + view.w * 0.5;
+
+        // Logo centered above heroes (desktop / landscape)
+        if (IMAGES.logo && !view.isPortrait) {
+          const lh = 122;
+          const lw = lh * (IMAGES.logo.width / IMAGES.logo.height);
+          const ly = 16 + Math.sin(game.time * 2.2) * 3;
+          ctx.save();
+          ctx.shadowColor = 'rgba(245, 205, 109, 0.45)';
+          ctx.shadowBlur = 22;
+          ctx.drawImage(IMAGES.logo, cx - lw * 0.5, ly, lw, lh);
+          ctx.restore();
+        }
+
+        // Subtitle / prompt pill with dark backdrop for crisp readability over Platform 9¾ pillars
+        ctx.save();
+        ctx.font = '700 11.5px "Cinzel", Georgia, serif';
+        const promptText = 'CLICK A HERO TO SELECT  ·  PRESS SPACE OR TAP TO DASH';
+        const pw = Math.min(view.w - 36, ctx.measureText(promptText).width + 34);
+        const py = gy - 150;
+        ctx.fillStyle = 'rgba(8, 12, 28, 0.80)';
+        ctx.strokeStyle = 'rgba(232, 192, 104, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(cx - pw * 0.5, py - 13, pw, 24, 999);
+        ctx.fill();
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffe699';
+        ctx.fillText(promptText, cx, py - 1);
+        ctx.restore();
+
+        // Draw all 4 Heroes running in place with spotlights!
+        const cycle = ['run0', 'run1', 'run2', 'run1'];
+        for (let i = 0; i < HEROES.length; i++) {
+          const h = HEROES[i];
+          const hx = getStartHeroX(i);
+          const selected = h.id === game.heroId;
+          const hovered = game.hoveredHeroIdx === i;
+          const frames = IMAGES.heroes[h.id];
+          const fk = cycle[Math.floor(player.runPhase * 0.72 + i * 0.8) % cycle.length];
+          const img = frames && (frames[fk] || frames.portrait);
+
+          // Spotlight cone for selected hero
+          if (selected) {
+            const beam = ctx.createLinearGradient(hx, gy - 140, hx, gy);
+            beam.addColorStop(0, 'rgba(245, 205, 109, 0)');
+            beam.addColorStop(1, h.glow.replace('0.7', '0.24'));
+            ctx.fillStyle = beam;
+            ctx.beginPath();
+            ctx.moveTo(hx - 24, gy - 140);
+            ctx.lineTo(hx + 24, gy - 140);
+            ctx.lineTo(hx + 52, gy + 4);
+            ctx.lineTo(hx - 52, gy + 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // Glowing golden selection ring on platform
+            ctx.strokeStyle = h.accent;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.ellipse(hx, gy + 2, 38, 7.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Shadow
+          ctx.fillStyle = 'rgba(0,0,0,0.38)';
+          ctx.beginPath();
+          ctx.ellipse(hx, gy + 2, selected ? 28 : 22, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Hero sprite
+          if (img) {
+            const bounce = Math.abs(Math.sin((player.runPhase * 0.72 + i * 0.8) * Math.PI * 0.5)) * (selected ? 4.5 : 2.5);
+            const targetH = selected ? 98 : (hovered ? 90 : 82);
+            const targetW = targetH * (img.width / img.height);
+            ctx.save();
+            ctx.globalAlpha = selected || hovered ? 1 : 0.78;
+            if (selected) {
+              ctx.shadowColor = h.glow;
+              ctx.shadowBlur = 18;
+            }
+            ctx.drawImage(img, hx - targetW * 0.5, gy - targetH + 4 - bounce, targetW, targetH);
+            ctx.restore();
+          }
+
+          // Nameplate below feet
+          ctx.save();
+          ctx.font = selected ? '800 13px "Cinzel", Georgia, serif' : '700 11.5px "Cinzel", Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = selected ? '#ffe699' : 'rgba(225, 218, 200, 0.72)';
+          ctx.fillText(h.name.toUpperCase(), hx, gy + 24);
+          if (selected) {
+            ctx.font = '700 9.5px "Segoe UI", sans-serif';
+            ctx.fillStyle = h.accent;
+            ctx.fillText('★ SELECTED ★', hx, gy + 38);
+          }
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // DEMENTOR FROST VIGNETTE & IN-CANVAS HUD
+      // =========================================================================
+      function drawDementorFrostOverlay() {
+        if (game.dementorChillAlpha <= 0.01) return;
+        const a = game.dementorChillAlpha;
+        const lx = view.camX;
+        const ty = view.topY;
+        const vw = view.w;
+        const vh = view.bottomY - view.topY;
+        const cx = lx + vw * 0.5;
+        const cy = ty + vh * 0.5;
+
+        ctx.save();
+        // Icy frost radial border vignette around screen edges!
+        const rInner = Math.min(vw, vh) * 0.34;
+        const rOuter = Math.max(vw, vh) * 0.68;
+        const vig = ctx.createRadialGradient(cx, cy, rInner, cx, cy, rOuter);
+        vig.addColorStop(0, 'rgba(120, 215, 255, 0)');
+        vig.addColorStop(0.68, `rgba(95, 195, 245, ${0.18 * a})`);
+        vig.addColorStop(1, `rgba(180, 240, 255, ${0.58 * a})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(lx, ty, vw, vh);
+
+        // Crisp frost crystal border strokes
+        ctx.strokeStyle = `rgba(210, 248, 255, ${0.62 * a})`;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(lx + 2, ty + 2, vw - 4, vh - 4);
+
+        // Clear atmospheric SLIDE cue banner!
+        if (game.dementorBannerTimer > 0) {
+          const pulse = 0.78 + 0.22 * Math.sin(game.time * 14);
+          const by = 64;
+          ctx.fillStyle = `rgba(8, 20, 42, ${0.84 * a})`;
+          ctx.strokeStyle = `rgba(140, 235, 255, ${0.9 * a * pulse})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(cx - 122, by - 16, 244, 32, 999);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(215, 250, 255, ${a})`;
+          ctx.font = '800 12px "Cinzel", Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('❄ DEMENTOR AHEAD — SLIDE! ▼', cx, by);
+        }
+        ctx.restore();
+      }
+
+      function drawHUD() {
+        const lx = view.camX;
+        const rx = view.camX + view.w;
+        const cx = lx + view.w * 0.5;
+        const world = WORLDS[game.worldIndex];
+
+        if (game.status === STATE.PLAYING || game.status === STATE.COUNTDOWN) {
+          // Top-left: World badge + Golden Snitch progress bar (20 = 2x Golden Mode!)
+          ctx.save();
+          ctx.fillStyle = 'rgba(10, 14, 32, 0.76)';
+          ctx.strokeStyle = 'rgba(232, 192, 104, 0.45)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(lx + 14, 12, 178, 42, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = world.accent;
+          ctx.font = '800 10px "Cinzel", Georgia, serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(world.shortName, lx + 24, 27);
+
+          // Snitch counter & progress bar
+          const pct = game.goldenModeTimer > 0
+            ? game.goldenModeTimer / GOLDEN_MODE_DURATION
+            : game.snitchesForGolden / SNITCHES_FOR_GOLDEN_MODE;
+          ctx.fillStyle = '#ffe699';
+          ctx.font = '700 9.5px "Segoe UI", sans-serif';
+          ctx.fillText(
+            game.goldenModeTimer > 0
+              ? `★ 2× GOLDEN ${game.goldenModeTimer.toFixed(1)}s`
+              : `✦ SNITCHES ${game.snitchesForGolden}/${SNITCHES_FOR_GOLDEN_MODE}`,
+            lx + 24, 42
+          );
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.beginPath();
+          ctx.roundRect(lx + 122, 35, 60, 7, 4);
+          ctx.fill();
+          ctx.fillStyle = game.goldenModeTimer > 0 ? '#ffe570' : '#f5c74c';
+          ctx.beginPath();
+          ctx.roundRect(lx + 122, 35, 60 * clamp(pct, 0, 1), 7, 4);
+          ctx.fill();
+          ctx.restore();
+
+          // Active Status Pills (Patronus Shield & 2x Wizarding Encore Mode)
+          let pillX = lx + 200;
+          if (game.hasShield) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(12, 28, 52, 0.82)';
+            ctx.strokeStyle = '#7ee8ff';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(pillX, 16, 114, 28, 999);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#bff6ff';
+            ctx.font = '800 10px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('✦ PATRONUS ON', pillX + 57, 34);
+            ctx.restore();
+            pillX += 122;
+          }
+          if (game.encoreTimer > 0) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(125, 22, 38, 0.88)';
+            ctx.strokeStyle = '#ffe588';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(pillX, 16, 126, 28, 999);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fff5cc';
+            ctx.font = '800 10px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`★ 2× MAGIC ${game.encoreTimer.toFixed(1)}s`, pillX + 63, 34);
+            ctx.restore();
+          }
+
+          // Top-right: Score & Best Score
+          ctx.save();
+          ctx.fillStyle = 'rgba(10, 14, 32, 0.78)';
+          ctx.strokeStyle = 'rgba(232, 192, 104, 0.45)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(rx - 156, 12, 142, 42, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#ffe699';
+          ctx.font = '900 17px "Segoe UI", sans-serif';
+          ctx.fillText(Math.floor(game.score).toLocaleString('en-US'), rx - 24, 32);
+
+          ctx.fillStyle = 'rgba(210, 200, 180, 0.82)';
+          ctx.font = '700 9.5px "Segoe UI", sans-serif';
+          ctx.fillText(`BEST ${Math.max(game.highScore, Math.floor(game.score)).toLocaleString('en-US')}`, rx - 24, 46);
+          ctx.restore();
+        }
+
+        // Countdown big numbers (3, 2, 1)
+        if (game.status === STATE.COUNTDOWN) {
+          ctx.save();
+          const pulse = 1 + 0.16 * (1 - ((game.countdownTimer % 0.46) / 0.46));
+          ctx.translate(cx, 165);
+          ctx.scale(pulse, pulse);
+          ctx.font = '900 68px "Cinzel", Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(245, 205, 109, 0.8)';
+          ctx.shadowBlur = 24;
+          ctx.fillStyle = '#ffe89e';
+          ctx.fillText(String(game.countdownNum), 0, 0);
+          ctx.restore();
+        }
+
+        // GO! LUMOS DASH banner
+        if (game.goBannerTimer > 0) {
+          const a = clamp(game.goBannerTimer / 0.5, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.font = '900 34px "Cinzel", Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.shadowColor = 'rgba(245, 205, 109, 0.85)';
+          ctx.shadowBlur = 20;
+          ctx.fillStyle = '#fff5cc';
+          ctx.fillText('LUMOS! DASH!', cx, 150);
+          ctx.restore();
+        }
+
+        // World Level-Up Banner
+        if (game.bannerTimer > 0) {
+          const a = clamp(Math.min(game.bannerTimer / 0.5, (3.0 - game.bannerTimer) / 0.35), 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.fillStyle = 'rgba(10, 14, 32, 0.86)';
+          ctx.strokeStyle = '#ffe588';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(cx - 195, 76, 390, 56, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.font = '900 18px "Cinzel", Georgia, serif';
+          ctx.fillStyle = '#ffe699';
+          ctx.fillText(game.bannerTitle, cx, 100);
+          ctx.font = '600 11px "Segoe UI", sans-serif';
+          ctx.fillStyle = '#e5ddc8';
+          ctx.fillText(game.bannerSub, cx, 119);
+          ctx.restore();
+        }
+
+        // Collectible Caught Toast (shows real Book/Poster thumbnail!)
+        if (game.collectibleToast && game.collectibleToastTimer > 0) {
+          const a = clamp(Math.min(game.collectibleToastTimer / 0.45, (4.3 - game.collectibleToastTimer) / 0.3), 0, 1);
+          const { item, isNew } = game.collectibleToast;
+          const img = IMAGES.collectibles[item.id];
+          const tw = 278;
+          const th = 56;
+          const tx = cx - tw * 0.5;
+          const ty = 64;
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.fillStyle = 'rgba(11, 16, 38, 0.92)';
+          ctx.strokeStyle = '#ffe48f';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(tx, ty, tw, th, 13);
+          ctx.fill();
+          ctx.stroke();
+
+          if (img) {
+            ctx.drawImage(img, tx + 8, ty + 6, 34, 44);
+          }
+          ctx.textAlign = 'left';
+          ctx.fillStyle = isNew ? '#ffe699' : '#7ee8ff';
+          ctx.font = '800 10px "Cinzel", Georgia, serif';
+          ctx.fillText(isNew ? '★ NEW VAULT UNLOCK! · 2× MAGIC' : '✦ CAUGHT AGAIN! · 2× MAGIC', tx + 50, ty + 21);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 11.5px "Segoe UI", sans-serif';
+          const shortTitle = item.title.length > 32 ? item.title.slice(0, 31) + '…' : item.title;
+          ctx.fillText(shortTitle, tx + 50, ty + 39);
+          ctx.restore();
+        }
+
+        // Hit flash
+        if (game.hitFlashTimer > 0) {
+          ctx.fillStyle = `rgba(220, 40, 60, ${game.hitFlashTimer * 0.85})`;
+          ctx.fillRect(lx, view.topY, view.w, view.bottomY - view.topY);
+        }
+      }
+
+      // =========================================================================
+      // MAIN RENDER & ANIMATION LOOP
+      // =========================================================================
+      function render() {
+        const gy = getGroundY();
+        const world = WORLDS[game.worldIndex];
+
+        ctx.save();
+        ctx.scale(view.scaleX, view.scaleY);
+        ctx.translate(-view.camX, -view.topY);
+
+        if (game.shakeTimer > 0) {
+          const mag = game.shakeIntensity * (game.shakeTimer / 0.35);
+          ctx.translate(rand(-mag, mag), rand(-mag, mag));
+        }
+
+        drawWorldBackdrop(world, gy);
+        drawGround(world, gy);
+
+        if (game.status === STATE.IDLE) {
+          drawMobileTopLogo();
+          drawStartScreen(gy);
+        } else {
+          drawMobileTopLogo();
+          drawEnchantedBridges(gy);
+          drawFelixPowerups();
+          drawCollectibles();
+          drawObstacles(gy);
+          drawPlayer(gy);
+        }
+
+        // Particles
+        for (const p of game.particles) {
+          const a = clamp(p.life / p.maxLife, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          if (p.star) drawStarShape(p.x, p.y, p.r * 1.35);
+          else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Floating score & callout texts
+        for (const ft of game.floatingTexts) {
+          const a = clamp(ft.life / ft.maxLife, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.font = `900 ${ft.size}px "Segoe UI", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = 'rgba(8, 12, 28, 0.85)';
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        drawDementorFrostOverlay();
+        drawHUD();
+
+        ctx.restore();
+      }
+
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // Boot
+      syncSfxUI();
+      syncMusicUI();
+      syncAvatarUI();
+      preloadAllSprites();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
