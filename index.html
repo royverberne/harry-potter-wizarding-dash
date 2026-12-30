@@ -3587,13 +3587,12 @@
           if (ddx * ddx + ddy * ddy < (fp.r + 30) * (fp.r + 30)) {
             game.felixPowerups.splice(i, 1);
             game.felixCollected++;
-            const pName = getHero().patronusName || 'PATRONUS';
             if (!game.hasShield) {
               game.hasShield = true;
-              spawnFloatingText(player.x + 14, player.y - 84, `${pName} PATRONUS! +1 SHIELD`, '#9ef2ff', 14);
+              spawnFloatingText(player.x + 14, player.y - 84, 'EXPECTO PATRONUM!', '#9ef2ff', 15);
             } else {
               game.score += 100 * scoreMult;
-              spawnFloatingText(player.x + 14, player.y - 84, `EXPECTO PATRONUM! +${100 * scoreMult}`, '#9ef2ff', 14);
+              spawnFloatingText(player.x + 14, player.y - 84, `EXPECTO PATRONUM! +${100 * scoreMult}`, '#9ef2ff', 15);
             }
             audio.playFelixFelicis();
             spawnParticles(fp.x, bobY, 26, { colors: ['#bff6ff', '#7ee8ff', '#ffffff', '#d8f8ff'] });
