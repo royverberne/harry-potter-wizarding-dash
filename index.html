@@ -2216,7 +2216,7 @@
 
         // Collectible Books & Movie Posters (15 English items)
         collectibles: [],
-        nextCollectibleTimer: 9.8,
+        nextCollectibleTimer: 19.5,
         lastCollectibleId: null,
         collectedVault: {},
         vaultFilter: 'all',
@@ -2665,7 +2665,7 @@
         game.nextFelixTimer = urlQuickPatronus ? 0.6 : rand(10.5, 16);
 
         game.collectibles = [];
-        game.nextCollectibleTimer = rand(8.5, 13.5);
+        game.nextCollectibleTimer = rand(17.0, 27.0);
         game.collectibleToast = null;
         game.collectibleToastTimer = 0;
 
@@ -3625,7 +3625,7 @@
           if (game.collectibles.length === 0) {
             spawnCollectible();
           }
-          game.nextCollectibleTimer = rand(11.5, 17.0);
+          game.nextCollectibleTimer = rand(23.0, 34.0);
         }
 
         for (let i = game.collectibles.length - 1; i >= 0; i--) {
