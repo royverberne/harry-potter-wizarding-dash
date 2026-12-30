@@ -4069,7 +4069,7 @@
             const clearPts = (obs.isDementor || obs.isTroll ? 20 : 10) * scoreMult;
             game.score += clearPts;
             if (obs.isDementor && player.ducking) {
-              spawnFloatingText(player.x + 18, player.y - 58, `COOL SLIDE! +${clearPts}`, '#9ef2ff', 13);
+              spawnFloatingText(player.x + 18, player.y - 58, `WICKED SLIDE! +${clearPts}`, '#9ef2ff', 13);
             }
           }
 
@@ -5818,7 +5818,7 @@
           ctx.fillStyle = '#bff6ff';
           ctx.font = '800 8.5px "Segoe UI", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(hero.patronusName || 'PATRONUS', 0, 39);
+          ctx.fillText('PATRONUS!', 0, 39);
           ctx.restore();
         }
       }
