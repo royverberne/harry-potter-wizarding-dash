@@ -1124,7 +1124,7 @@
         <img id="splashGroupImg" src="splash-group.png?v=2" class="splash-group-img" alt="Fayenne, Ron, Harry, Hermione and Lilly" />
       </div>
       <button id="splashPlayBtn" class="splash-btn" type="button">★ Play Now ★</button>
-      <div class="splash-hint">Tap or press SPACE to begin your Hogwarts dash</div>
+      <div class="splash-hint">Tap<span class="kbd-only"> or press SPACE</span> to begin your Hogwarts dash</div>
     </div>
   </div>
 
@@ -1354,6 +1354,7 @@
 
       const INITIAL_SPEED = 355;
       const MAX_SPEED = 740;
+      const ENDGAME_MAX_SPEED = 940;
       const SPEED_ACCEL = 7.0;
       const GRAVITY = 2150;
       const JUMP_VEL = -732;
@@ -2214,8 +2215,10 @@
         countdownNum: 3,
         goBannerTimer: 0,
 
-        // World progression
+        // World progression & Ruins endgame escalation
         worldIndex: initialWorldIdx,
+        ruinsTime: 0,
+        endgameWave: 1,
         bannerTitle: '',
         bannerSub: '',
         bannerTimer: 0,
@@ -2312,7 +2315,20 @@
       }
 
       function isTouchMobileUI() {
-        return view.isPortrait || window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerWidth <= 760 || window.innerHeight <= 540;
+        const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+        const touchScreen = ('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.innerWidth <= 1024;
+        return view.isPortrait || coarse || touchScreen || window.innerWidth <= 760 || window.innerHeight <= 540;
+      }
+
+      function getEndgameIntensity() {
+        if (game.worldIndex < WORLDS.length - 1) return 0;
+        const overScore = Math.max(0, game.score - WORLDS[WORLDS.length - 1].minScore);
+        return clamp(Math.max(overScore / 12000, game.ruinsTime / 90), 0, 1);
+      }
+
+      function toRoman(n) {
+        const map = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+        return map[n - 1] || String(n);
       }
 
       function isMobileLandscape() {
@@ -2465,8 +2481,9 @@
         if (vaultCounterText) vaultCounterText.textContent = `${c.allCount}/${c.allTotal}`;
         if (goVaultText) goVaultText.textContent = `Hogwarts Vault ${c.allCount}/${c.allTotal}`;
         if (vaultSubtitle) {
+          const verb = isTouchMobileUI() ? 'Tap' : 'Click';
           vaultSubtitle.textContent = c.allCount === c.allTotal
-            ? `All ${c.allTotal}/${c.allTotal} English Books & Movie Posters collected! Click any item to inspect.`
+            ? `All ${c.allTotal}/${c.allTotal} English Books & Movie Posters collected! ${verb} any item to inspect.`
             : `Catch floating English Books & Movie Posters to trigger 2× Wizarding Mode! (${c.allCount}/${c.allTotal} unlocked)`;
         }
         if (vaultTabs) {
@@ -2667,6 +2684,8 @@
         game.score = 0;
         game.newRecord = false;
         game.worldIndex = urlWorldParam ? initialWorldIdx : 0;
+        game.ruinsTime = 0;
+        game.endgameWave = 1;
         game.bannerTitle = '';
         game.bannerSub = '';
         game.bannerTimer = 0;
@@ -2794,14 +2813,21 @@
       // =========================================================================
       function spawnObstacle() {
         const gy = getGroundY();
-        const allowAir = game.score >= 95;
+        const eg = getEndgameIntensity();
+        const allowAir = game.score >= 95 || eg > 0;
         const stageR = getStageRightX();
         const bridgeNearSpawn = game.bridges.some((br) => br.x + br.w > stageR - 180);
-        const allowDementor = !bridgeNearSpawn && (urlQuickDementor || game.score >= 160);
+        const allowDementor = !bridgeNearSpawn && (urlQuickDementor || game.score >= 160 || eg > 0);
         const roll = Math.random();
 
+        // Escalate threat mix progressively in Hogwarts Courtyard Ruins!
+        const dementorChance = lerp(0.17, 0.26, eg);
+        const airCutoff = dementorChance + lerp(0.25, 0.31, eg);
+        const smallCutoff = airCutoff + lerp(0.23, 0.12, eg);
+        const egProjBonus = eg * 65;
+
         let obs;
-        if (allowDementor && (urlQuickDementor || roll < 0.17)) {
+        if (allowDementor && (urlQuickDementor || roll < dementorChance)) {
           // DEMENTOR: SLIDE-ONLY flying threat!
           // Bottom sits at gy - 50 (generous clearance above 42px sliding hero, hits 74px standing & jumping!)
           const yBottom = gy - 50;
@@ -2820,12 +2846,12 @@
             bobAmp: 4.0,
             bobSpeed: 4.4,
             phase: rand(0, Math.PI * 2),
-            speedBonus: rand(DEMENTOR_SPEC.speedBonusRange[0], DEMENTOR_SPEC.speedBonusRange[1]),
+            speedBonus: rand(DEMENTOR_SPEC.speedBonusRange[0], DEMENTOR_SPEC.speedBonusRange[1]) + eg * 35,
             cleared: false,
           };
           game.dementorBannerTimer = 2.0;
           audio.playDementorChill();
-        } else if (allowAir && roll < 0.42) {
+        } else if (allowAir && roll < airCutoff) {
           // Flying objects: Avada Kedavra, Broomstick, or Peeves!
           let pool = FLYING_ENEMIES;
           if (game.lastEnemyType && Math.random() < 0.72) {
@@ -2849,11 +2875,11 @@
             bobAmp: spec.bobAmp,
             bobSpeed: spec.bobSpeed,
             phase: rand(0, Math.PI * 2),
-            speedBonus: rand(spec.speedBonusRange[0], spec.speedBonusRange[1]),
+            speedBonus: rand(spec.speedBonusRange[0], spec.speedBonusRange[1]) + egProjBonus,
             cleared: false,
           };
           if (spec.type === 'avada_kedavra') audio.playSpellZap();
-        } else if (roll < 0.65) {
+        } else if (roll < smallCutoff) {
           // Small ground enemies: Mandrake & Wormtail
           const spec = pick(SMALL_GROUND_ENEMIES);
           obs = {
@@ -2870,12 +2896,15 @@
             bobAmp: spec.bobAmp,
             bobSpeed: spec.bobSpeed,
             phase: rand(0, Math.PI * 2),
-            speedBonus: spec.speedBonusRange ? rand(spec.speedBonusRange[0], spec.speedBonusRange[1]) : 0,
+            speedBonus: spec.speedBonusRange ? rand(spec.speedBonusRange[0], spec.speedBonusRange[1]) + eg * 24 : 0,
             cleared: false,
           };
         } else {
           // Large ground enemies: Draco, Snape, Voldemort, and the bigger/wider Mountain Troll!
-          let pool = BIG_GROUND_ENEMIES;
+          // In deep Hogwarts Courtyard Ruins, Voldemort & Mountain Troll appear more frequently!
+          let pool = eg > 0.25
+            ? [...BIG_GROUND_ENEMIES, BIG_GROUND_ENEMIES[2], BIG_GROUND_ENEMIES[3]]
+            : BIG_GROUND_ENEMIES;
           if (game.lastEnemyType && Math.random() < 0.78) {
             pool = pool.filter((e) => e.type !== game.lastEnemyType);
           }
@@ -2902,11 +2931,11 @@
         game.obstacles.push(obs);
 
         const speedNorm = clamp((game.speed - INITIAL_SPEED) / (MAX_SPEED - INITIAL_SPEED), 0, 1);
-        const minSafeTime = lerp(0.90, 0.60, speedNorm);
+        const minSafeTime = eg > 0 ? lerp(0.60, 0.46, eg) : lerp(0.90, 0.60, speedNorm);
         const effSpeed = game.speed + obs.speedBonus;
-        const extraBreath = (obs.isDementor || obs.isTroll) ? 75 : 46;
+        const extraBreath = (obs.isDementor || obs.isTroll) ? lerp(75, 48, eg) : lerp(46, 26, eg);
         const minGap = effSpeed * minSafeTime + obs.w + extraBreath;
-        game.nextSpawnDist = rand(minGap, minGap + rand(130, 275));
+        game.nextSpawnDist = rand(minGap, minGap + rand(lerp(130, 68, eg), lerp(275, 155, eg)));
       }
 
       // Floating Enchanted Hogwarts Bridge with 5 Golden Snitches!
@@ -3377,12 +3406,20 @@
         const gy = getGroundY();
         player.x = PLAYER_X;
         const scoreMult = (game.goldenModeTimer > 0 ? 2 : 1) * (game.encoreTimer > 0 ? 2 : 1);
-        game.speed = Math.min(MAX_SPEED, game.speed + SPEED_ACCEL * dt);
+        if (game.worldIndex === WORLDS.length - 1) {
+          game.ruinsTime += dt;
+          const eg = getEndgameIntensity();
+          const targetCap = MAX_SPEED + (ENDGAME_MAX_SPEED - MAX_SPEED) * (1 - Math.exp(-eg * 1.45));
+          const accel = game.speed < MAX_SPEED ? SPEED_ACCEL : 4.2;
+          game.speed = Math.min(targetCap, game.speed + accel * dt);
+        } else {
+          game.speed = Math.min(MAX_SPEED, game.speed + SPEED_ACCEL * dt);
+        }
         const dx = game.speed * dt;
         game.distance += dx;
         game.score += dx * 0.048 * scoreMult;
 
-        // Check world progression!
+        // Check world progression + progressive Dark Surge waves inside Hogwarts Courtyard Ruins!
         const newWorldIdx = getWorldForScore(game.score);
         if (newWorldIdx > game.worldIndex) {
           game.worldIndex = newWorldIdx;
@@ -3396,6 +3433,25 @@
             maxSpeed: 280,
             gravity: 160,
           });
+        } else if (game.worldIndex === WORLDS.length - 1) {
+          const overScore = Math.max(0, game.score - WORLDS[WORLDS.length - 1].minScore);
+          const waveByTime = 1 + Math.floor(game.ruinsTime / 22);
+          const waveByScore = 1 + Math.floor(overScore / 2800);
+          const targetWave = Math.max(waveByTime, waveByScore);
+          if (targetWave > game.endgameWave) {
+            game.endgameWave = targetWave;
+            game.bannerTitle = `DARK SURGE · WAVE ${toRoman(targetWave)}`;
+            game.bannerSub = targetWave >= 4
+              ? 'Voldemort’s final assault — maximum speed & relentless spells!'
+              : 'The Battle of Hogwarts intensifies — faster spells & Dementors!';
+            game.bannerTimer = 2.6;
+            audio.playWorldUp();
+            spawnParticles(view.camX + view.w * 0.5, 90, 28, {
+              colors: ['#ff5a45', '#ffd978', '#7ee8ff', '#ffffff'],
+              maxSpeed: 260,
+              gravity: 150,
+            });
+          }
         }
 
         // Player jump & slide physics
@@ -5964,10 +6020,13 @@
           ctx.drawImage(IMAGES.logo, cx - lw * 0.5, ly, lw, lh);
         }
 
-        // Subtitle / prompt pill with dark backdrop for crisp readability over Platform 9¾ pillars
+        // Subtitle / prompt pill with dark backdrop for crisp readability (touch-clean copy on phones!)
+        const isMob = isTouchMobileUI();
         ctx.save();
         ctx.font = '700 11.5px "Cinzel", Georgia, serif';
-        const promptText = '◀ ▶ OR CLICK TO PICK HERO  ·  SPACE OR TAP TO DASH';
+        const promptText = isMob
+          ? 'TAP A HERO TO PICK  ·  TAP ANYWHERE TO DASH'
+          : '◀ ▶ OR CLICK TO PICK HERO  ·  SPACE OR TAP TO DASH';
         const pw = Math.min(view.w - 36, ctx.measureText(promptText).width + 34);
         const py = gy - 150;
         ctx.fillStyle = 'rgba(8, 12, 28, 0.80)';
@@ -6051,10 +6110,12 @@
             ctx.font = '700 9.5px "Segoe UI", sans-serif';
             ctx.fillStyle = h.accent;
             ctx.fillText('★ SELECTED ★', hx, gy + 38);
-            ctx.fillStyle = '#ffe699';
-            ctx.font = '900 11px "Segoe UI", sans-serif';
-            ctx.fillText('◀', hx - 46 - arrowShift, gy + 24);
-            ctx.fillText('▶', hx + 46 + arrowShift, gy + 24);
+            if (!isMob) {
+              ctx.fillStyle = '#ffe699';
+              ctx.font = '900 11px "Segoe UI", sans-serif';
+              ctx.fillText('◀', hx - 46 - arrowShift, gy + 24);
+              ctx.fillText('▶', hx + 46 + arrowShift, gy + 24);
+            }
           }
           ctx.restore();
         }
@@ -6130,7 +6191,10 @@
           ctx.fillStyle = world.accent;
           ctx.font = '800 10px "Cinzel", Georgia, serif';
           ctx.textAlign = 'left';
-          ctx.fillText(world.shortName, lx + 24, 27);
+          const worldHudLabel = (game.worldIndex === WORLDS.length - 1 && game.endgameWave > 1)
+            ? `${world.shortName} · ${toRoman(game.endgameWave)}`
+            : world.shortName;
+          ctx.fillText(worldHudLabel, lx + 24, 27);
 
           // Snitch counter & progress bar
           const pct = game.goldenModeTimer > 0
