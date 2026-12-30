@@ -5993,19 +5993,29 @@
       // =========================================================================
       // START SCREEN (ALL 5 HEROES ANIMATED LIVE ON PLATFORM 9¾!)
       // =========================================================================
-      function drawMobileTopLogo() {
-        if (!view.isPortrait || !IMAGES.logo) return;
+      function getMobileLogoRect() {
+        if (!view.isPortrait || !IMAGES.logo) return null;
         const cx = view.camX + view.w * 0.5;
         const topSpace = Math.max(0, -view.topY);
-        if (topSpace < 55) return;
-        const maxH = Math.min(topSpace * 0.68, 128);
+        if (topSpace < 55) return null;
+        const hudReserve = 56;
+        const availH = topSpace >= 170 ? topSpace : Math.max(54, topSpace - hudReserve);
+        const maxH = Math.min(availH * (topSpace >= 170 ? 0.64 : 0.88), 124);
         const maxW = view.w * 0.72;
         const s = Math.min(maxW / IMAGES.logo.width, maxH / IMAGES.logo.height);
         const lw = IMAGES.logo.width * s;
         const lh = IMAGES.logo.height * s;
-        const ly = view.topY + Math.max(12, (topSpace - lh) * 0.45);
-        drawGlow('gold', cx, ly + lh * 0.5, lw * 0.55, 0.28);
-        ctx.drawImage(IMAGES.logo, cx - lw * 0.5, ly, lw, lh);
+        const ly = topSpace >= 170
+          ? view.topY + Math.max(hudReserve + 2, (topSpace - lh) * 0.40)
+          : view.topY + hudReserve;
+        return { cx, x: cx - lw * 0.5, y: ly, w: lw, h: lh, bottom: ly + lh };
+      }
+
+      function drawMobileTopLogo() {
+        const rect = getMobileLogoRect();
+        if (!rect) return;
+        drawGlow('gold', rect.cx, rect.y + rect.h * 0.5, rect.w * 0.55, 0.28);
+        ctx.drawImage(IMAGES.logo, rect.x, rect.y, rect.w, rect.h);
       }
 
       function drawStartScreen(gy) {
@@ -6149,25 +6159,6 @@
         ctx.strokeStyle = `rgba(210, 248, 255, ${0.62 * a})`;
         ctx.lineWidth = 4;
         ctx.strokeRect(lx + 2, ty + 2, vw - 4, vh - 4);
-
-        // Clear atmospheric SLIDE cue banner!
-        if (game.dementorBannerTimer > 0) {
-          const pulse = 0.78 + 0.22 * Math.sin(game.time * 14);
-          const by = 64;
-          ctx.fillStyle = `rgba(8, 20, 42, ${0.84 * a})`;
-          ctx.strokeStyle = `rgba(140, 235, 255, ${0.9 * a * pulse})`;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(cx - 122, by - 16, 244, 32, 999);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = `rgba(215, 250, 255, ${a})`;
-          ctx.font = '800 12px "Cinzel", Georgia, serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('❄ DEMENTOR AHEAD — SLIDE! ▼', cx, by);
-        }
         ctx.restore();
       }
 
@@ -6176,6 +6167,10 @@
         const rx = view.camX + view.w;
         const cx = lx + view.w * 0.5;
         const world = WORLDS[game.worldIndex];
+        const isPort = view.isPortrait;
+        const hudY = isPort ? view.topY + 10 : 12;
+        const logoRect = isPort ? getMobileLogoRect() : null;
+        let portraitNotifyY = logoRect ? logoRect.bottom + 10 : (isPort ? hudY + 52 : 64);
 
         if (game.status === STATE.PLAYING || game.status === STATE.COUNTDOWN) {
           // Top-left: World badge + Golden Snitch progress bar (20 = 2x Golden Mode!)
@@ -6184,7 +6179,7 @@
           ctx.strokeStyle = 'rgba(232, 192, 104, 0.45)';
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.roundRect(lx + 14, 12, 178, 42, 12);
+          ctx.roundRect(lx + 14, hudY, 178, 42, 12);
           ctx.fill();
           ctx.stroke();
 
@@ -6194,7 +6189,7 @@
           const worldHudLabel = (game.worldIndex === WORLDS.length - 1 && game.endgameWave > 1)
             ? `${world.shortName} · ${toRoman(game.endgameWave)}`
             : world.shortName;
-          ctx.fillText(worldHudLabel, lx + 24, 27);
+          ctx.fillText(worldHudLabel, lx + 24, hudY + 15);
 
           // Snitch counter & progress bar
           const pct = game.goldenModeTimer > 0
@@ -6206,50 +6201,94 @@
             game.goldenModeTimer > 0
               ? `★ 2× GOLDEN ${game.goldenModeTimer.toFixed(1)}s`
               : `✦ SNITCHES ${game.snitchesForGolden}/${SNITCHES_FOR_GOLDEN_MODE}`,
-            lx + 24, 42
+            lx + 24, hudY + 30
           );
           ctx.fillStyle = 'rgba(255,255,255,0.12)';
           ctx.beginPath();
-          ctx.roundRect(lx + 122, 35, 60, 7, 4);
+          ctx.roundRect(lx + 122, hudY + 23, 60, 7, 4);
           ctx.fill();
           ctx.fillStyle = game.goldenModeTimer > 0 ? '#ffe570' : '#f5c74c';
           ctx.beginPath();
-          ctx.roundRect(lx + 122, 35, 60 * clamp(pct, 0, 1), 7, 4);
+          ctx.roundRect(lx + 122, hudY + 23, 60 * clamp(pct, 0, 1), 7, 4);
           ctx.fill();
           ctx.restore();
 
           // Active Status Pills (Patronus Shield & 2x Wizarding Encore Mode)
-          let pillX = lx + 200;
-          if (game.hasShield) {
-            ctx.save();
-            ctx.fillStyle = 'rgba(12, 28, 52, 0.82)';
-            ctx.strokeStyle = '#7ee8ff';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.roundRect(pillX, 16, 114, 28, 999);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = '#bff6ff';
-            ctx.font = '800 10px "Segoe UI", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('✦ PATRONUS ON', pillX + 57, 34);
-            ctx.restore();
-            pillX += 122;
-          }
-          if (game.encoreTimer > 0) {
-            ctx.save();
-            ctx.fillStyle = 'rgba(125, 22, 38, 0.88)';
-            ctx.strokeStyle = '#ffe588';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.roundRect(pillX, 16, 126, 28, 999);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = '#fff5cc';
-            ctx.font = '800 10px "Segoe UI", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(`★ 2× MAGIC ${game.encoreTimer.toFixed(1)}s`, pillX + 63, 34);
-            ctx.restore();
+          if (isPort) {
+            const pills = [];
+            if (game.hasShield) {
+              pills.push({
+                w: 96,
+                bg: 'rgba(12, 28, 52, 0.84)',
+                stroke: '#7ee8ff',
+                color: '#bff6ff',
+                text: '✦ PATRONUS',
+              });
+            }
+            if (game.encoreTimer > 0) {
+              pills.push({
+                w: 102,
+                bg: 'rgba(125, 22, 38, 0.88)',
+                stroke: '#ffe588',
+                color: '#fff5cc',
+                text: `★ 2× ${game.encoreTimer.toFixed(1)}s`,
+              });
+            }
+            if (pills.length) {
+              const gap = 6;
+              const totalW = pills.reduce((acc, p) => acc + p.w, 0) + gap * (pills.length - 1);
+              const midX = (lx + 192 + (rx - 156)) * 0.5;
+              let px = midX - totalW * 0.5;
+              for (const p of pills) {
+                ctx.save();
+                ctx.fillStyle = p.bg;
+                ctx.strokeStyle = p.stroke;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(px, hudY + 7, p.w, 28, 999);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = p.color;
+                ctx.font = '800 9.5px "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(p.text, px + p.w * 0.5, hudY + 25);
+                ctx.restore();
+                px += p.w + gap;
+              }
+            }
+          } else {
+            let pillX = lx + 200;
+            if (game.hasShield) {
+              ctx.save();
+              ctx.fillStyle = 'rgba(12, 28, 52, 0.82)';
+              ctx.strokeStyle = '#7ee8ff';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.roundRect(pillX, hudY + 4, 114, 28, 999);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = '#bff6ff';
+              ctx.font = '800 10px "Segoe UI", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('✦ PATRONUS ON', pillX + 57, hudY + 22);
+              ctx.restore();
+              pillX += 122;
+            }
+            if (game.encoreTimer > 0) {
+              ctx.save();
+              ctx.fillStyle = 'rgba(125, 22, 38, 0.88)';
+              ctx.strokeStyle = '#ffe588';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.roundRect(pillX, hudY + 4, 126, 28, 999);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = '#fff5cc';
+              ctx.font = '800 10px "Segoe UI", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(`★ 2× MAGIC ${game.encoreTimer.toFixed(1)}s`, pillX + 63, hudY + 22);
+              ctx.restore();
+            }
           }
 
           // Top-right: Score & Best Score
@@ -6258,27 +6297,28 @@
           ctx.strokeStyle = 'rgba(232, 192, 104, 0.45)';
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.roundRect(rx - 156, 12, 142, 42, 12);
+          ctx.roundRect(rx - 156, hudY, 142, 42, 12);
           ctx.fill();
           ctx.stroke();
 
           ctx.textAlign = 'right';
           ctx.fillStyle = '#ffe699';
           ctx.font = '900 17px "Segoe UI", sans-serif';
-          ctx.fillText(Math.floor(game.score).toLocaleString('en-US'), rx - 24, 32);
+          ctx.fillText(Math.floor(game.score).toLocaleString('en-US'), rx - 24, hudY + 20);
 
           ctx.fillStyle = 'rgba(210, 200, 180, 0.82)';
           ctx.font = '700 9.5px "Segoe UI", sans-serif';
-          ctx.fillText(`BEST ${Math.max(game.highScore, Math.floor(game.score)).toLocaleString('en-US')}`, rx - 24, 46);
+          ctx.fillText(`BEST ${Math.max(game.highScore, Math.floor(game.score)).toLocaleString('en-US')}`, rx - 24, hudY + 34);
           ctx.restore();
         }
 
-        // Countdown big numbers (3, 2, 1) — zero shadowBlur!
+        // Countdown big numbers (3, 2, 1) — right below logo on portrait mobile!
         if (game.status === STATE.COUNTDOWN) {
           ctx.save();
           const pulse = 1 + 0.16 * (1 - ((game.countdownTimer % 0.46) / 0.46));
-          drawGlow('gold', cx, 165, 58, 0.45);
-          ctx.translate(cx, 165);
+          const cyNum = isPort ? portraitNotifyY + 42 : 165;
+          drawGlow('gold', cx, cyNum, 58, 0.45);
+          ctx.translate(cx, cyNum);
           ctx.scale(pulse, pulse);
           ctx.font = '900 68px "Cinzel", Georgia, serif';
           ctx.textAlign = 'center';
@@ -6291,54 +6331,60 @@
           ctx.restore();
         }
 
-        // GO! LUMOS DASH banner — zero shadowBlur!
+        // GO! LUMOS DASH banner — right below logo on portrait mobile!
         if (game.goBannerTimer > 0) {
           const a = clamp(game.goBannerTimer / 0.5, 0, 1);
+          const gyBanner = isPort ? portraitNotifyY + 28 : 150;
           ctx.save();
           ctx.globalAlpha = a;
-          drawGlow('gold', cx, 144, 96, 0.38);
+          drawGlow('gold', cx, gyBanner - 6, 96, 0.38);
           ctx.font = '900 34px "Cinzel", Georgia, serif';
           ctx.textAlign = 'center';
           ctx.strokeStyle = 'rgba(20, 14, 34, 0.85)';
           ctx.lineWidth = 5;
-          ctx.strokeText('LUMOS! DASH!', cx, 150);
+          ctx.strokeText('LUMOS! DASH!', cx, gyBanner);
           ctx.fillStyle = '#fff5cc';
-          ctx.fillText('LUMOS! DASH!', cx, 150);
+          ctx.fillText('LUMOS! DASH!', cx, gyBanner);
           ctx.restore();
+          if (isPort) portraitNotifyY += 46;
         }
 
-        // World Level-Up Banner
+        // World Level-Up / Dark Surge Wave Banner — right below logo on portrait mobile!
         if (game.bannerTimer > 0) {
           const a = clamp(Math.min(game.bannerTimer / 0.5, (3.0 - game.bannerTimer) / 0.35), 0, 1);
+          const bw = Math.min(390, view.w - 32);
+          const bh = 56;
+          const byTop = isPort ? portraitNotifyY : 76;
           ctx.save();
           ctx.globalAlpha = a;
           ctx.fillStyle = 'rgba(10, 14, 32, 0.86)';
           ctx.strokeStyle = '#ffe588';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.roundRect(cx - 195, 76, 390, 56, 14);
+          ctx.roundRect(cx - bw * 0.5, byTop, bw, bh, 14);
           ctx.fill();
           ctx.stroke();
 
           ctx.textAlign = 'center';
           ctx.font = '900 18px "Cinzel", Georgia, serif';
           ctx.fillStyle = '#ffe699';
-          ctx.fillText(game.bannerTitle, cx, 100);
+          ctx.fillText(game.bannerTitle, cx, byTop + 24);
           ctx.font = '600 11px "Segoe UI", sans-serif';
           ctx.fillStyle = '#e5ddc8';
-          ctx.fillText(game.bannerSub, cx, 119);
+          ctx.fillText(game.bannerSub, cx, byTop + 43);
           ctx.restore();
+          if (isPort) portraitNotifyY += bh + 8;
         }
 
-        // Collectible Caught Toast (shows real Book/Poster thumbnail!)
+        // Collectible Caught Toast (shows real Book/Poster thumbnail!) — right below logo on portrait mobile!
         if (game.collectibleToast && game.collectibleToastTimer > 0) {
           const a = clamp(Math.min(game.collectibleToastTimer / 0.45, (4.3 - game.collectibleToastTimer) / 0.3), 0, 1);
           const { item, isNew } = game.collectibleToast;
           const img = IMAGES.collectibles[item.id];
-          const tw = 278;
+          const tw = Math.min(278, view.w - 32);
           const th = 56;
           const tx = cx - tw * 0.5;
-          const ty = 64;
+          const ty = isPort ? portraitNotifyY : 64;
           ctx.save();
           ctx.globalAlpha = a;
           ctx.fillStyle = 'rgba(11, 16, 38, 0.92)';
@@ -6361,6 +6407,30 @@
           const shortTitle = item.title.length > 32 ? item.title.slice(0, 31) + '…' : item.title;
           ctx.fillText(shortTitle, tx + 50, ty + 39);
           ctx.restore();
+          if (isPort) portraitNotifyY += th + 8;
+        }
+
+        // Dementor SLIDE cue banner — right below logo on portrait mobile!
+        if (game.dementorBannerTimer > 0 && game.dementorChillAlpha > 0.01) {
+          const a = game.dementorChillAlpha;
+          const pulse = 0.78 + 0.22 * Math.sin(game.time * 14);
+          const by = isPort ? portraitNotifyY + 16 : 64;
+          ctx.save();
+          ctx.fillStyle = `rgba(8, 20, 42, ${0.84 * a})`;
+          ctx.strokeStyle = `rgba(140, 235, 255, ${0.9 * a * pulse})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(cx - 122, by - 16, 244, 32, 999);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(215, 250, 255, ${a})`;
+          ctx.font = '800 12px "Cinzel", Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('❄ DEMENTOR AHEAD — SLIDE! ▼', cx, by);
+          ctx.restore();
+          if (isPort) portraitNotifyY += 40;
         }
 
         // Hit flash
@@ -6416,18 +6486,20 @@
           ctx.restore();
         }
 
-        // Floating score & callout texts
+        // Floating score & callout texts (clamped inside viewport so wide callouts never clip on portrait phones!)
         for (const ft of game.floatingTexts) {
           const a = clamp(ft.life / ft.maxLife, 0, 1);
           ctx.save();
           ctx.globalAlpha = a;
           ctx.font = `900 ${ft.size}px "Segoe UI", sans-serif`;
           ctx.textAlign = 'center';
+          const halfW = ctx.measureText(ft.text).width * 0.5 + 12;
+          const drawX = clamp(ft.x, view.camX + halfW, view.camX + view.w - halfW);
           ctx.strokeStyle = 'rgba(8, 12, 28, 0.85)';
           ctx.lineWidth = 3.5;
-          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.strokeText(ft.text, drawX, ft.y);
           ctx.fillStyle = ft.color;
-          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.fillText(ft.text, drawX, ft.y);
           ctx.restore();
         }
 
