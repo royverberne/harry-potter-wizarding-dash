@@ -1368,7 +1368,8 @@
       const PLAYER_DUCK_H = 42;
 
       const STORAGE_HI_KEY = 'hp_wizarding_dash_hi_v1';
-      const STORAGE_LB_KEY = 'hp_wizarding_dash_lb_v1';
+      const STORAGE_LB_KEY = 'hp_wizarding_dash_lb_v2';
+      const STORAGE_LB_LEGACY_KEY = 'hp_wizarding_dash_lb_v1';
       const STORAGE_AVATAR_KEY = 'hp_wizarding_dash_hero_v1';
       const STORAGE_SFX_MUTE_KEY = 'hp_wizarding_dash_sfx_muted_v1';
       const STORAGE_MUSIC_MUTE_KEY = 'hp_wizarding_dash_music_muted_v1';
@@ -2428,20 +2429,66 @@
       initAmbientWorld();
 
       // =========================================================================
-      // LEADERBOARD
+      // LEADERBOARD (Seeded with all 5 Hogwarts Heroes; player scores show as YOU)
       // =========================================================================
+      const DEFAULT_LEADERBOARD = [
+        { score: 18500, heroId: 'harry',    world: 'Hogwarts Courtyard Ruins', isPlayer: false, ts: 1 },
+        { score: 11200, heroId: 'hermione', world: 'Hogwarts Courtyard Ruins', isPlayer: false, ts: 2 },
+        { score: 7400,  heroId: 'fayenne',  world: 'Forbidden Forest',         isPlayer: false, ts: 3 },
+        { score: 4200,  heroId: 'lilly',    world: 'Quidditch Pitch',          isPlayer: false, ts: 4 },
+        { score: 2100,  heroId: 'ron',      world: 'The Great Hall',           isPlayer: false, ts: 5 },
+      ];
+
+      function getDefaultLeaderboard() {
+        return DEFAULT_LEADERBOARD.map((e) => ({ ...e }));
+      }
+
       function loadLeaderboard() {
         try {
-          const arr = JSON.parse(safeGet(STORAGE_LB_KEY, '[]'));
-          game.leaderboard = Array.isArray(arr) ? arr.slice(0, 5) : [];
+          const rawV2 = safeGet(STORAGE_LB_KEY, '');
+          if (rawV2) {
+            const arr = JSON.parse(rawV2);
+            if (Array.isArray(arr) && arr.length > 0) {
+              game.leaderboard = arr.slice(0, 5);
+              return;
+            }
+          }
+          // First load on v2: seed with the 5 Hogwarts heroes and merge any legacy v1 player high scores as YOU
+          let merged = getDefaultLeaderboard();
+          const rawV1 = safeGet(STORAGE_LB_LEGACY_KEY, '');
+          if (rawV1) {
+            const legacy = JSON.parse(rawV1);
+            if (Array.isArray(legacy)) {
+              for (const item of legacy) {
+                if (item && typeof item.score === 'number' && item.score > 0) {
+                  merged.push({
+                    score: Math.floor(item.score),
+                    heroId: item.heroId || 'harry',
+                    world: item.world || 'Platform 9¾',
+                    isPlayer: true,
+                    ts: item.ts || Date.now(),
+                  });
+                }
+              }
+            }
+          }
+          merged.sort((a, b) => b.score - a.score);
+          game.leaderboard = merged.slice(0, 5);
+          safeSet(STORAGE_LB_KEY, JSON.stringify(game.leaderboard));
         } catch {
-          game.leaderboard = [];
+          game.leaderboard = getDefaultLeaderboard();
         }
       }
 
       function saveLeaderboardScore(score, heroId, worldName) {
         if (score <= 0) return -1;
-        const entry = { score: Math.floor(score), heroId, world: worldName, ts: Date.now() };
+        const entry = {
+          score: Math.floor(score),
+          heroId,
+          world: worldName,
+          isPlayer: true,
+          ts: Date.now(),
+        };
         game.leaderboard.push(entry);
         game.leaderboard.sort((a, b) => b.score - a.score);
         game.leaderboard = game.leaderboard.slice(0, 5);
@@ -2777,12 +2824,17 @@
         } else {
           game.leaderboard.forEach((entry, idx) => {
             const h = getHero(entry.heroId);
+            const isPlayerEntry = entry.isPlayer === true;
+            const displayName = isPlayerEntry ? 'YOU' : h.name;
+            const nameStyle = isPlayerEntry
+              ? 'color:#ffe699;font-weight:900;letter-spacing:0.04em;'
+              : `color:${h.accent};font-weight:800;`;
             const li = document.createElement('li');
             li.className = 'lb-row' + (idx === rankIdx ? ' highlight' : '');
             li.innerHTML = `
               <span class="lb-left">
                 <span class="lb-rank">#${idx + 1}</span>
-                <span style="color:${h.accent};font-weight:800;">${h.name}</span>
+                <span style="${nameStyle}">${displayName}</span>
                 <span style="color:var(--muted);font-size:10.5px;">· ${entry.world || 'Platform 9¾'}</span>
               </span>
               <span class="lb-score">${entry.score.toLocaleString('en-US')}</span>
