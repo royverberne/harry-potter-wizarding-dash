@@ -1481,13 +1481,13 @@
           shortName: 'HOGWARTS RUINS',
           sub: 'The Battle of Hogwarts — survive the dark final stand!',
           minScore: 9000,
-          skyTop: '#07060d',
-          skyMid: '#1c1121',
-          skyBot: '#542122',
-          accent: '#ff704d',
-          groundTop: '#292226',
-          groundBot: '#110d10',
-          stripe: '#e86842',
+          skyTop: '#060812',
+          skyMid: '#15162b',
+          skyBot: '#38202c',
+          accent: '#ff8a66',
+          groundTop: '#24222c',
+          groundBot: '#0f0e15',
+          stripe: '#a68b6b',
         },
       ];
 
@@ -2648,7 +2648,7 @@
         game.distance = 0;
         game.score = 0;
         game.newRecord = false;
-        game.worldIndex = 0;
+        game.worldIndex = urlWorldParam ? initialWorldIdx : 0;
         game.bannerTitle = '';
         game.bannerSub = '';
         game.bannerTimer = 0;
@@ -4762,169 +4762,585 @@
         const rightX = view.camX + view.w;
         const isIdle = game.status === STATE.IDLE;
 
-        // 1) Dark Stormy Sky & Fractured Protective Dome (Protego Maxima) — calm & flicker-free on Title Page!
+        // 1) Epic Stormy Sky with Multi-Forked Branching Lightning (calm & flicker-free on Title Page!)
+        let flashA = 0;
         if (!isIdle) {
-          const lightningCycle = (game.time * 0.24) % 5.5;
-          const flashA = (lightningCycle > 5.26 && lightningCycle < 5.42)
-            ? Math.sin(((lightningCycle - 5.26) / 0.16) * Math.PI) * 0.22
-            : 0;
+          const cycleDur = 4.6;
+          const strikeIdx = Math.floor(game.time / cycleDur);
+          const phase = game.time % cycleDur;
+          // Realistic double-pulse thunderbolt strike!
+          if (phase > 3.92 && phase < 4.10) {
+            flashA = Math.sin(((phase - 3.92) / 0.18) * Math.PI) * 0.30;
+          } else if (phase > 4.14 && phase < 4.28) {
+            flashA = Math.sin(((phase - 4.14) / 0.14) * Math.PI) * 0.22;
+          }
           if (flashA > 0.01) {
-            ctx.fillStyle = `rgba(190, 215, 255, ${flashA})`;
+            // Cool silver-blue storm sky illumination
+            const lSky = ctx.createLinearGradient(0, view.topY, 0, gy);
+            lSky.addColorStop(0, `rgba(175, 212, 255, ${flashA * 1.15})`);
+            lSky.addColorStop(0.6, `rgba(120, 165, 235, ${flashA * 0.65})`);
+            lSky.addColorStop(1, `rgba(80, 110, 175, ${flashA * 0.18})`);
+            ctx.fillStyle = lSky;
             ctx.fillRect(leftX, view.topY, view.w, gy - view.topY);
-            ctx.strokeStyle = `rgba(225, 240, 255, ${flashA * 2.4})`;
-            ctx.lineWidth = 2.2;
-            const lx0 = leftX + view.w * 0.64;
-            ctx.beginPath();
-            ctx.moveTo(lx0, view.topY + 10);
-            ctx.lineTo(lx0 - 18, view.topY + 62);
-            ctx.lineTo(lx0 + 6, view.topY + 94);
-            ctx.lineTo(lx0 - 14, view.topY + 152);
-            ctx.stroke();
+
+            // Deterministic per-strike jagged forked lightning bolt!
+            const boltFrac = [0.68, 0.28, 0.80, 0.44][strikeIdx % 4];
+            const bx0 = leftX + view.w * boltFrac;
+            const by0 = view.topY + 4;
+            const dir = (strikeIdx % 2 === 0) ? -1 : 1;
+            const pts = [
+              [bx0, by0],
+              [bx0 + dir * 16, by0 + 38],
+              [bx0 - dir * 8,  by0 + 72],
+              [bx0 + dir * 22, by0 + 112],
+              [bx0 + dir * 4,  by0 + 148],
+              [bx0 + dir * 26, by0 + 190],
+            ];
+            const fork1 = [
+              pts[2],
+              [pts[2][0] - dir * 24, pts[2][1] + 28],
+              [pts[2][0] - dir * 16, pts[2][1] + 54],
+              [pts[2][0] - dir * 38, pts[2][1] + 82],
+            ];
+            const fork2 = [
+              pts[3],
+              [pts[3][0] + dir * 28, pts[3][1] + 24],
+              [pts[3][0] + dir * 44, pts[3][1] + 52],
+            ];
+            const strokeBolt = (arr, w, col) => {
+              ctx.strokeStyle = col;
+              ctx.lineWidth = w;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              ctx.moveTo(arr[0][0], arr[0][1]);
+              for (let i = 1; i < arr.length; i++) ctx.lineTo(arr[i][0], arr[i][1]);
+              ctx.stroke();
+            };
+            // Soft outer blue glow + crisp bright electric core (zero shadowBlur!)
+            drawGlow('ice', pts[2][0], pts[2][1], 95, flashA * 1.6);
+            strokeBolt(pts,   6.5, `rgba(135, 205, 255, ${flashA * 1.7})`);
+            strokeBolt(pts,   2.2, `rgba(242, 250, 255, ${Math.min(1, flashA * 3.4)})`);
+            strokeBolt(fork1, 3.6, `rgba(135, 205, 255, ${flashA * 1.3})`);
+            strokeBolt(fork1, 1.3, `rgba(235, 248, 255, ${Math.min(1, flashA * 2.8)})`);
+            strokeBolt(fork2, 2.8, `rgba(135, 205, 255, ${flashA * 1.1})`);
+            strokeBolt(fork2, 1.0, `rgba(235, 248, 255, ${Math.min(1, flashA * 2.4)})`);
           }
         }
+        game.ruinsFlashA = flashA;
 
-        // Fractured shimmering blue-white Hogwarts Protective Barrier Arc high in the storm sky!
-        const domePulse = isIdle ? 0.24 : (0.22 + 0.09 * Math.sin(game.time * 2.6));
+        // Fractured shimmering Protego Maxima dome arcing high across the storm clouds!
+        const domePulse = isIdle ? 0.18 : (0.16 + 0.08 * Math.sin(game.time * 2.4) + flashA * 0.45);
         ctx.save();
-        ctx.strokeStyle = `rgba(126, 224, 255, ${domePulse})`;
-        ctx.lineWidth = 2.4;
-        ctx.setLineDash([42, 14, 18, 22]);
+        ctx.strokeStyle = `rgba(130, 220, 255, ${domePulse})`;
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([48, 16, 22, 26]);
         ctx.beginPath();
-        ctx.arc(leftX + view.w * 0.5, gy + 160, view.w * 0.62, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.arc(leftX + view.w * 0.5, gy + 175, view.w * 0.64, Math.PI * 1.14, Math.PI * 1.86);
+        ctx.stroke();
+        // Secondary inner fracture line
+        ctx.strokeStyle = `rgba(175, 236, 255, ${domePulse * 0.55})`;
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([18, 28, 10, 34]);
+        ctx.beginPath();
+        ctx.arc(leftX + view.w * 0.5, gy + 186, view.w * 0.62, Math.PI * 1.16, Math.PI * 1.84);
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.restore();
 
-        // Dark turbulent battle smoke clouds
+        // Dark turbulent rolling storm clouds (lit subtly by moonlight & lightning!)
         for (const c of game.clouds) {
-          ctx.fillStyle = `rgba(22, 16, 30, ${c.alpha * 1.1})`;
+          ctx.fillStyle = `rgba(${Math.round(24 + flashA * 75)}, ${Math.round(20 + flashA * 82)}, ${Math.round(38 + flashA * 110)}, ${c.alpha * 1.05})`;
           ctx.beginPath();
-          ctx.ellipse(c.x, c.y, c.w * 0.58, c.h * 0.52, 0, 0, Math.PI * 2);
+          ctx.ellipse(c.x, c.y, c.w * 0.62, c.h * 0.55, 0, 0, Math.PI * 2);
+          ctx.ellipse(c.x - c.w * 0.28, c.y + 5, c.w * 0.36, c.h * 0.38, 0, 0, Math.PI * 2);
+          ctx.ellipse(c.x + c.w * 0.26, c.y + 4, c.w * 0.38, c.h * 0.40, 0, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Moody dusk-crimson horizon haze behind the shattered Hogwarts silhouette
-        const fireHorizon = ctx.createLinearGradient(0, gy - 135, 0, gy);
-        fireHorizon.addColorStop(0, 'rgba(180, 48, 36, 0)');
-        fireHorizon.addColorStop(0.65, 'rgba(140, 36, 30, 0.18)');
-        fireHorizon.addColorStop(1, 'rgba(190, 62, 38, 0.30)');
-        ctx.fillStyle = fireHorizon;
-        ctx.fillRect(leftX, gy - 135, view.w, 135);
+        // Brooding dusk-crimson & smoky violet horizon glow behind distant Hogwarts
+        const battleHorizon = ctx.createLinearGradient(0, gy - 155, 0, gy);
+        battleHorizon.addColorStop(0, 'rgba(130, 38, 42, 0)');
+        battleHorizon.addColorStop(0.55, 'rgba(115, 34, 38, 0.16)');
+        battleHorizon.addColorStop(1, 'rgba(155, 52, 40, 0.26)');
+        ctx.fillStyle = battleHorizon;
+        ctx.fillRect(leftX, gy - 155, view.w, 155);
 
-        // 2) Far Layer: Shattered Hogwarts Castle Spires & Crumbling Clocktower Silhouette!
-        const farPeriod = 420;
-        const farScroll = game.distance * 0.14;
+        // 2) Far Layer (0.08 parallax): Iconic Shattered Hogwarts Castle + Collapsed Stone Viaduct Bridge!
+        ctx.save();
+        const farPeriod = 540;
+        const farScroll = game.distance * 0.08;
         const firstF = Math.floor((leftX + farScroll) / farPeriod) - 1;
         const lastF = Math.ceil((rightX + farScroll) / farPeriod) + 1;
+        const castleSil = flashA > 0.05 ? '#0e101c' : '#120f1c';
+        const castleRim = `rgba(${Math.round(140 + flashA * 115)}, ${Math.round(150 + flashA * 105)}, ${Math.round(195 + flashA * 60)}, ${0.16 + flashA * 0.55})`;
+
         for (let k = firstF; k <= lastF; k++) {
           const x = k * farPeriod - farScroll;
-          ctx.fillStyle = '#140e18';
-          // Broken castle rampart wall
+
+          // A) Collapsed Stone Viaduct Bridge stretching left-to-right (x + 0 .. x + 235)
+          const viaY = gy - 96;
+          ctx.fillStyle = castleSil;
+          // Left intact viaduct span + 2 stone piers
+          ctx.fillRect(x, viaY, 92, 14);
+          ctx.fillRect(x + 12, viaY + 12, 14, 84);
+          ctx.fillRect(x + 70, viaY + 12, 14, 84);
+          // Pointed viaduct arch between left piers
           ctx.beginPath();
-          ctx.moveTo(x, gy);
-          ctx.lineTo(x, gy - 115);
-          ctx.lineTo(x + 28, gy - 115);
-          ctx.lineTo(x + 36, gy - 88);
-          ctx.lineTo(x + 62, gy - 98);
-          ctx.lineTo(x + 76, gy - 168);
-          ctx.lineTo(x + 96, gy - 208);
-          ctx.lineTo(x + 114, gy - 164);
-          ctx.lineTo(x + 132, gy - 145);
-          ctx.lineTo(x + 150, gy - 102);
-          ctx.lineTo(x + 210, gy - 102);
-          ctx.lineTo(x + 225, gy - 188);
-          ctx.lineTo(x + 258, gy - 172);
-          ctx.lineTo(x + 274, gy - 196);
-          ctx.lineTo(x + 288, gy - 112);
-          ctx.lineTo(x + 340, gy - 82);
-          ctx.lineTo(x + 370, gy - 124);
-          ctx.lineTo(x + farPeriod, gy - 115);
+          ctx.moveTo(x + 26, viaY + 40);
+          ctx.quadraticCurveTo(x + 48, viaY + 10, x + 70, viaY + 40);
+          ctx.lineTo(x + 70, viaY + 12);
+          ctx.lineTo(x + 26, viaY + 12);
+          ctx.closePath();
+          ctx.fill();
+          // Jagged blasted broken edge of viaduct hanging over the chasm!
+          ctx.beginPath();
+          ctx.moveTo(x + 92, viaY);
+          ctx.lineTo(x + 112, viaY + 4);
+          ctx.lineTo(x + 104, viaY + 15);
+          ctx.lineTo(x + 92, viaY + 20);
+          ctx.closePath();
+          ctx.fill();
+          // Right surviving viaduct span connecting into the Hogwarts cliffs
+          ctx.beginPath();
+          ctx.moveTo(x + 156, viaY + 14);
+          ctx.lineTo(x + 168, viaY + 2);
+          ctx.lineTo(x + 240, viaY);
+          ctx.lineTo(x + 240, viaY + 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillRect(x + 178, viaY + 12, 14, 84);
+
+          // B) Iconic Hogwarts Castle Silhouette (Great Hall pitched roof + Astronomy Tower + Grand Staircase Keep!)
+          ctx.beginPath();
+          ctx.moveTo(x + 220, gy);
+          ctx.lineTo(x + 220, gy - 118);
+          // Great Hall roof with blasted jagged roof gap!
+          ctx.lineTo(x + 244, gy - 154);
+          ctx.lineTo(x + 276, gy - 154);
+          ctx.lineTo(x + 286, gy - 134); // blown-out roof breach
+          ctx.lineTo(x + 306, gy - 148);
+          ctx.lineTo(x + 328, gy - 154);
+          ctx.lineTo(x + 344, gy - 118);
+          // Tall Astronomy Tower spire (top turret shattered jagged!)
+          ctx.lineTo(x + 356, gy - 118);
+          ctx.lineTo(x + 362, gy - 224);
+          ctx.lineTo(x + 374, gy - 252);
+          ctx.lineTo(x + 382, gy - 228); // snapped spire tip!
+          ctx.lineTo(x + 392, gy - 236);
+          ctx.lineTo(x + 396, gy - 132);
+          // Grand Staircase Turret & West Keep
+          ctx.lineTo(x + 422, gy - 132);
+          ctx.lineTo(x + 432, gy - 196);
+          ctx.lineTo(x + 454, gy - 234); // intact conical turret peak
+          ctx.lineTo(x + 476, gy - 196);
+          ctx.lineTo(x + 486, gy - 122);
+          ctx.lineTo(x + 518, gy - 108);
+          ctx.lineTo(x + farPeriod, gy - 96);
           ctx.lineTo(x + farPeriod, gy);
           ctx.closePath();
           ctx.fill();
 
-          // Shattered gothic clockface outline
-          ctx.strokeStyle = 'rgba(235, 175, 110, 0.36)';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(x + 254, gy - 150, 12, 0, Math.PI * 2);
+          // Dramatic silver-blue lightning rim-light along castle roofline!
+          ctx.strokeStyle = castleRim;
+          ctx.lineWidth = 1.4;
           ctx.stroke();
 
-          // Subtle distant spell glow in castle windows ONLY during active gameplay (never blinking on Title Page!)
+          // Subtle faint gothic slit windows in Great Hall & towers
+          ctx.fillStyle = 'rgba(220, 170, 120, 0.22)';
+          for (let w = 0; w < 4; w++) {
+            ctx.fillRect(x + 252 + w * 20, gy - 112, 4, 16);
+          }
+
+          // Distant spell-clash shimmer inside the shattered Great Hall ONLY during active gameplay
           if (!isIdle) {
-            const duelFlash = Math.sin(game.time * 4.5 + k * 2.1);
-            if (Math.abs(duelFlash) > 0.72) {
+            const duelFlash = Math.sin(game.time * 4.2 + k * 2.3);
+            if (Math.abs(duelFlash) > 0.78) {
               const isGreen = duelFlash > 0;
-              drawGlow(isGreen ? 'green' : 'red', x + (isGreen ? 96 : 254), gy - (isGreen ? 132 : 120), 28, 0.55);
+              drawGlow(isGreen ? 'green' : 'red', x + (isGreen ? 294 : 380), gy - (isGreen ? 132 : 168), 30, 0.42);
             }
           }
         }
 
-        // 3) Mid-Ground: Ruined Hogwarts Courtyard Cloister Arches, Cracked Pillars & Fallen Rubble!
-        // World-space integer index k keeps broken vs. intact arches permanently locked while scrolling!
-        const archPeriod = 220;
-        const archScroll = game.distance * 0.34;
-        const firstA = Math.floor((leftX + archScroll) / archPeriod) - 1;
-        const lastA = Math.ceil((rightX + archScroll) / archPeriod) + 1;
-        for (let k = firstA; k <= lastA; k++) {
-          const x = k * archPeriod - archScroll;
-          const broken = (Math.abs(k) % 2) === 1;
-
-          // Cracked Gothic Stone Pillars
-          ctx.fillStyle = '#221c24';
-          ctx.fillRect(x, gy - 164, 28, 164);
-          ctx.fillStyle = '#342930';
-          ctx.fillRect(x + 2, gy - 164, 5, 164);
-          // Stone plinth base
-          ctx.fillStyle = '#2e252a';
-          ctx.fillRect(x - 5, gy - 20, 38, 20);
-
-          // Gothic Cloister Archway (either intact or dramatically broken/collapsed in the middle!)
-          ctx.strokeStyle = '#241e26';
-          ctx.lineWidth = 14;
+        // Tiny far-off circling Dementor silhouettes high around the Astronomy Tower
+        ctx.globalAlpha = 0.26;
+        ctx.fillStyle = '#070912';
+        for (let d = 0; d < 3; d++) {
+          const dx = leftX + ((d * 290 + game.time * (18 + d * 6)) % (view.w + 120)) - 60;
+          const dy = gy - 210 - d * 18 + Math.sin(game.time * 1.9 + d * 2.1) * 10;
           ctx.beginPath();
-          if (broken) {
-            ctx.arc(x + archPeriod * 0.5, gy - 110, archPeriod * 0.44, Math.PI, Math.PI * 1.32);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(x + archPeriod * 0.5, gy - 110, archPeriod * 0.44, Math.PI * 1.68, Math.PI * 2);
-            ctx.stroke();
-          } else {
-            ctx.arc(x + archPeriod * 0.5, gy - 110, archPeriod * 0.44, Math.PI, Math.PI * 2);
-            ctx.stroke();
-          }
-          // Subtle cold moonlight/dusk rim on inner arch stone
-          ctx.strokeStyle = 'rgba(185, 150, 145, 0.18)';
-          ctx.lineWidth = 1.8;
-          ctx.stroke();
-
-          // Fallen Stone Rubble & Broken Blocks scattered along the courtyard edge (no cartoon fire cones!)
-          ctx.fillStyle = '#1b151d';
-          ctx.beginPath();
-          ctx.moveTo(x + 56, gy);
-          ctx.lineTo(x + 72, gy - 24);
-          ctx.lineTo(x + 98, gy - 16);
-          ctx.lineTo(x + 114, gy - 30);
-          ctx.lineTo(x + 144, gy - 12);
-          ctx.lineTo(x + 162, gy);
+          ctx.ellipse(dx, dy, 4.5, 8.5, 0.25, 0, Math.PI * 2);
+          ctx.moveTo(dx - 2, dy + 4);
+          ctx.quadraticCurveTo(dx - 11, dy + 12, dx - 16, dy + 16);
+          ctx.lineTo(dx - 6, dy + 10);
           ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = 'rgba(180, 125, 110, 0.22)';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
         }
+        ctx.restore();
 
-        // 4) Gentle Drifting Battle Ash & Soft Embers ONLY during active gameplay (zero blinking lights on Title Page!)
+        // 3) Mid-Ground (0.22 parallax): AUTHENTIC RUINED HOGWARTS ENTRANCE COURTYARD CLOISTER & CLOCKTOWER GATEHOUSE!
+        // World-space integer index k ensures every courtyard bay stays 100% locked while scrolling!
+        const bayPeriod = 270;
+        const bayScroll = game.distance * 0.22;
+        const firstB = Math.floor((leftX + bayScroll) / bayPeriod) - 1;
+        const lastB = Math.ceil((rightX + bayScroll) / bayPeriod) + 1;
+
+        const stoneDark = '#1a1724';
+        const stoneMid = '#262232';
+        const stoneLight = `rgba(${Math.round(118 + flashA * 120)}, ${Math.round(122 + flashA * 120)}, ${Math.round(152 + flashA * 100)}, ${0.24 + flashA * 0.48})`;
+        const rubbleDark = '#16131f';
+        const rubbleEdge = `rgba(${Math.round(135 + flashA * 105)}, ${Math.round(126 + flashA * 110)}, ${Math.round(145 + flashA * 100)}, ${0.22 + flashA * 0.42})`;
+
+        // Helper: draw a true pointed Gothic Hogwarts lancet cloister bay (intact OR blasted open!)
+        const drawGothicArchBay = (ax, aw, archTopY, springY, blasted) => {
+          const midX = ax + aw * 0.5;
+          // Solid gothic spandrel stone wall above the pointed arch
+          ctx.fillStyle = stoneDark;
+          if (!blasted) {
+            ctx.beginPath();
+            ctx.moveTo(ax, archTopY - 24);
+            ctx.lineTo(ax + aw, archTopY - 24);
+            ctx.lineTo(ax + aw, springY);
+            // Cut out pointed ogive Gothic arch!
+            ctx.quadraticCurveTo(ax + aw - 4, archTopY + 12, midX, archTopY);
+            ctx.quadraticCurveTo(ax + 4, archTopY + 12, ax, springY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Carved stone crenellated battlements along courtyard roof!
+            for (let m = 0; m < 4; m++) {
+              if (m === 2 && ((Math.floor(ax) % 2) === 0)) continue; // chipped missing battlement merlon
+              ctx.fillRect(ax + 6 + m * (aw * 0.25), archTopY - 36, aw * 0.16, 13);
+            }
+            // Carved stone arch molding + lightning-lit bevel highlight
+            ctx.strokeStyle = stoneLight;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(ax + 2, springY);
+            ctx.quadraticCurveTo(ax + 6, archTopY + 14, midX, archTopY + 2);
+            ctx.quadraticCurveTo(ax + aw - 6, archTopY + 14, ax + aw - 2, springY);
+            ctx.stroke();
+
+            // Gothic trefoil/rose tracery circle in the arch peak
+            ctx.strokeStyle = 'rgba(135, 140, 175, 0.20)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(midX, archTopY + 26, 9, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            // DRAMATICALLY BLASTED-OPEN COURTYARD ARCH — jagged stepped masonry stubs left & right!
+            // Left broken arch stub
+            ctx.beginPath();
+            ctx.moveTo(ax, archTopY - 24);
+            ctx.lineTo(ax + aw * 0.36, archTopY - 24);
+            ctx.lineTo(ax + aw * 0.42, archTopY - 8);
+            ctx.lineTo(ax + aw * 0.30, archTopY + 10);
+            ctx.quadraticCurveTo(ax + 8, archTopY + 22, ax, springY);
+            ctx.closePath();
+            ctx.fill();
+            // Right broken arch stub
+            ctx.beginPath();
+            ctx.moveTo(ax + aw, archTopY - 18);
+            ctx.lineTo(ax + aw * 0.72, archTopY - 16);
+            ctx.lineTo(ax + aw * 0.64, archTopY + 6);
+            ctx.lineTo(ax + aw * 0.76, archTopY + 18);
+            ctx.quadraticCurveTo(ax + aw - 8, archTopY + 28, ax + aw, springY);
+            ctx.closePath();
+            ctx.fill();
+            // Exposed jagged cracked rim & bent iron roof beam!
+            ctx.strokeStyle = stoneLight;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(ax + 2, springY);
+            ctx.quadraticCurveTo(ax + 8, archTopY + 22, ax + aw * 0.30, archTopY + 10);
+            ctx.moveTo(ax + aw - 2, springY);
+            ctx.quadraticCurveTo(ax + aw - 8, archTopY + 28, ax + aw * 0.76, archTopY + 18);
+            ctx.stroke();
+            // Twisted iron roof rib poking out of the blast gap
+            ctx.strokeStyle = 'rgba(70, 68, 86, 0.75)';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(ax + aw * 0.32, archTopY - 18);
+            ctx.lineTo(ax + aw * 0.50, archTopY - 30);
+            ctx.lineTo(ax + aw * 0.60, archTopY - 14);
+            ctx.stroke();
+          }
+        };
+
+        // Helper: sculpted Gothic buttress pillar with weathered ashlar block seams & cracks!
+        const drawButtressPillar = (px, topY, pw) => {
+          ctx.fillStyle = stoneMid;
+          ctx.fillRect(px, topY, pw, gy - topY);
+          // Side shadow & lightning-lit vertical highlight edge
+          ctx.fillStyle = stoneDark;
+          ctx.fillRect(px + pw - 7, topY, 7, gy - topY);
+          ctx.fillStyle = stoneLight;
+          ctx.fillRect(px + 1, topY, 2.5, gy - topY);
+          // Horizontal carved stone course seams
+          ctx.strokeStyle = 'rgba(10, 8, 18, 0.55)';
+          ctx.lineWidth = 1.2;
+          for (let sy = topY + 18; sy < gy - 18; sy += 22) {
+            ctx.beginPath();
+            ctx.moveTo(px, sy); ctx.lineTo(px + pw, sy);
+            ctx.stroke();
+          }
+          // Stepped Gothic plinth base
+          ctx.fillStyle = '#2e293b';
+          ctx.fillRect(px - 5, gy - 20, pw + 10, 20);
+          ctx.fillRect(px - 3, gy - 28, pw + 6, 8);
+          // Stone pinnacle cap on top
+          ctx.fillStyle = stoneDark;
+          ctx.fillRect(px - 3, topY - 4, pw + 6, 6);
+        };
+
+        // Helper: chiseled fallen Hogwarts masonry rubble pile (zero cartoon fires!)
+        const drawRubblePile = (rx, rw, rh) => {
+          ctx.fillStyle = rubbleDark;
+          ctx.beginPath();
+          ctx.moveTo(rx, gy);
+          ctx.lineTo(rx + rw * 0.14, gy - rh * 0.55);
+          ctx.lineTo(rx + rw * 0.34, gy - rh * 0.92);
+          ctx.lineTo(rx + rw * 0.56, gy - rh * 0.68);
+          ctx.lineTo(rx + rw * 0.76, gy - rh);
+          ctx.lineTo(rx + rw * 0.92, gy - rh * 0.42);
+          ctx.lineTo(rx + rw, gy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = rubbleEdge;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          // Distinct fallen chiseled ashlar stone blocks resting at angles!
+          const blocks = [
+            [rx + rw * 0.16, gy - 14, 18, 10, -0.18],
+            [rx + rw * 0.44, gy - 22, 22, 12,  0.14],
+            [rx + rw * 0.68, gy - 13, 19, 11, -0.22],
+          ];
+          for (const [bx, by, bw, bh, rot] of blocks) {
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(rot);
+            ctx.fillStyle = '#252130';
+            ctx.strokeStyle = rubbleEdge;
+            ctx.lineWidth = 1.0;
+            ctx.fillRect(-bw * 0.5, -bh * 0.5, bw, bh);
+            ctx.strokeRect(-bw * 0.5, -bh * 0.5, bw, bh);
+            ctx.restore();
+          }
+        };
+
+        ctx.save();
+        ctx.globalAlpha = 0.88;
+        for (let k = firstB; k <= lastB; k++) {
+          const x = k * bayPeriod - bayScroll;
+          const bayType = ((k % 3) + 3) % 3;
+
+          if (bayType === 0) {
+            // BAY TYPE 0: ICONIC RUINED HOGWARTS CLOCKTOWER GATEHOUSE ARCH!
+            const gw = 166;
+            const gx = x + 52;
+            const gTop = gy - 208;
+
+            // Flanking courtyard cloister walls
+            drawButtressPillar(x, gy - 156, 26);
+            drawGothicArchBay(x + 26, 26, gy - 132, gy - 90, true);
+            drawGothicArchBay(gx + gw, bayPeriod - (gx - x + gw), gy - 132, gy - 90, true);
+
+            // Grand Gatehouse Stone Facade + Half-Shattered Pointed Gable Roof!
+            ctx.fillStyle = stoneDark;
+            ctx.beginPath();
+            ctx.moveTo(gx, gy);
+            ctx.lineTo(gx, gTop);
+            ctx.lineTo(gx + gw * 0.36, gTop - 44);
+            ctx.lineTo(gx + gw * 0.52, gTop - 26); // blasted jagged gable notch!
+            ctx.lineTo(gx + gw * 0.66, gTop - 38);
+            ctx.lineTo(gx + gw, gTop + 6);
+            ctx.lineTo(gx + gw, gy);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cut out grand pointed Gothic Courtyard Entrance Archway (shows stormy sky & ruins behind!)
+            ctx.fillStyle = 'rgba(14, 14, 28, 0.84)';
+            ctx.beginPath();
+            ctx.moveTo(gx + 34, gy);
+            ctx.lineTo(gx + 34, gy - 82);
+            ctx.quadraticCurveTo(gx + 40, gy - 126, gx + gw * 0.5, gy - 138);
+            ctx.quadraticCurveTo(gx + gw - 40, gy - 126, gx + gw - 34, gy - 82);
+            ctx.lineTo(gx + gw - 34, gy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = stoneLight;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            // Twin flanking Gatehouse Buttress Turrets
+            drawButtressPillar(gx - 8, gTop - 16, 24);
+            drawButtressPillar(gx + gw - 16, gTop - 4, 24);
+
+            // ICONIC SHATTERED HOGWARTS CLOCKTOWER ROSE DIAL above the entrance arch!
+            const clkX = gx + gw * 0.5;
+            const clkY = gy - 172;
+            const clkR = 22;
+            ctx.fillStyle = 'rgba(16, 15, 26, 0.92)';
+            ctx.strokeStyle = `rgba(215, 178, 112, ${0.46 + flashA * 0.45})`;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(clkX, clkY, clkR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // Gothic clock radial spokes + crooked frozen clock hands
+            ctx.strokeStyle = 'rgba(195, 165, 110, 0.34)';
+            ctx.lineWidth = 1.1;
+            for (let h = 0; h < 12; h++) {
+              const a = (h * Math.PI) / 6;
+              ctx.beginPath();
+              ctx.moveTo(clkX + Math.cos(a) * (clkR - 5), clkY + Math.sin(a) * (clkR - 5));
+              ctx.lineTo(clkX + Math.cos(a) * clkR, clkY + Math.sin(a) * clkR);
+              ctx.stroke();
+            }
+            // Frozen hands & jagged battle crack right through clockface!
+            ctx.strokeStyle = 'rgba(235, 200, 130, 0.62)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(clkX, clkY); ctx.lineTo(clkX - 3, clkY - 14);
+            ctx.moveTo(clkX, clkY); ctx.lineTo(clkX + 10, clkY + 5);
+            ctx.stroke();
+            ctx.strokeStyle = '#090810';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(clkX - 16, clkY - 12);
+            ctx.lineTo(clkX - 2, clkY - 3);
+            ctx.lineTo(clkX + 6, clkY + 9);
+            ctx.lineTo(clkX + 18, clkY + 14);
+            ctx.stroke();
+
+            // Fallen stone debris in the gatehouse doorway
+            drawRubblePile(gx + 36, 94, 24);
+
+          } else if (bayType === 1) {
+            // BAY TYPE 1: BLASTED COURTYARD CLOISTER + SHREDDED HOGWARTS BANNER + BROKEN FOUNTAIN!
+            drawButtressPillar(x, gy - 162, 26);
+            drawGothicArchBay(x + 26, 110, gy - 134, gy - 84, false);
+            drawButtressPillar(x + 136, gy - 148, 22);
+            drawGothicArchBay(x + 158, bayPeriod - 158, gy - 134, gy - 84, true);
+
+            // Tattered, storm-torn Hogwarts banner hanging from crooked bracket on pillar!
+            const bx = x + 31;
+            const by = gy - 124;
+            const sway = Math.sin(game.time * 2.4 + k) * (isIdle ? 1.2 : 3.5);
+            ctx.strokeStyle = '#5a4e4a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(bx - 6, by); ctx.lineTo(bx + 18, by + 3);
+            ctx.stroke();
+            ctx.fillStyle = (Math.abs(k) % 2 === 0) ? '#5e1a26' : '#18422d';
+            ctx.beginPath();
+            ctx.moveTo(bx - 2, by + 1);
+            ctx.lineTo(bx + 16, by + 3);
+            ctx.lineTo(bx + 16 + sway, by + 44);
+            ctx.lineTo(bx + 10 + sway, by + 34); // torn jagged hem!
+            ctx.lineTo(bx + 4 + sway, by + 48);
+            ctx.lineTo(bx - 2 + sway, by + 36);
+            ctx.closePath();
+            ctx.fill();
+
+            // Broken Hogwarts Courtyard Stone Fountain / Cracked Basin in the archway!
+            const fx = x + 80;
+            ctx.fillStyle = '#252130';
+            ctx.fillRect(fx - 26, gy - 14, 52, 14);
+            ctx.fillRect(fx - 30, gy - 20, 60, 6);
+            ctx.fillRect(fx - 7, gy - 44, 14, 24);
+            // Tilted cracked upper fountain bowl
+            ctx.save();
+            ctx.translate(fx + 2, gy - 44);
+            ctx.rotate(0.22);
+            ctx.beginPath();
+            ctx.moveTo(-18, -4); ctx.lineTo(18, -4); ctx.lineTo(10, 5); ctx.lineTo(-10, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = stoneLight;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            ctx.restore();
+
+            // Large rubble collapse beneath the blasted right arch
+            drawRubblePile(x + 158, 108, 34);
+
+          } else {
+            // BAY TYPE 2: WEATHERED GOTHIC CLOISTER + CRACKED STATUE PLINTH & TOPPLED PILLAR!
+            drawButtressPillar(x, gy - 162, 26);
+            drawGothicArchBay(x + 26, 108, gy - 134, gy - 84, true);
+            drawButtressPillar(x + 134, gy - 162, 24);
+            drawGothicArchBay(x + 158, bayPeriod - 158, gy - 134, gy - 84, false);
+
+            // Toppled cylindrical gothic stone column resting across rubble!
+            ctx.save();
+            ctx.translate(x + 84, gy - 14);
+            ctx.rotate(-0.16);
+            ctx.fillStyle = '#2a2636';
+            ctx.strokeStyle = stoneLight;
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(-34, -8, 68, 16);
+            ctx.strokeRect(-34, -8, 68, 16);
+            ctx.restore();
+
+            // Cracked Winged Gargoyle / Hogwarts Guardian Statue Plinth standing in the right arch!
+            const sx = x + 214;
+            ctx.fillStyle = '#242030';
+            ctx.fillRect(sx - 15, gy - 32, 30, 32);
+            ctx.fillRect(sx - 18, gy - 36, 36, 5);
+            // Weathered crouched stone gargoyle silhouette (one wing chipped!)
+            ctx.beginPath();
+            ctx.moveTo(sx - 10, gy - 36);
+            ctx.lineTo(sx - 16, gy - 54);
+            ctx.lineTo(sx - 6,  gy - 66);
+            ctx.lineTo(sx + 4,  gy - 60);
+            ctx.lineTo(sx + 18, gy - 70); // jagged stone wing!
+            ctx.lineTo(sx + 12, gy - 48);
+            ctx.lineTo(sx + 10, gy - 36);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = stoneLight;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+
+            drawRubblePile(x + 30, 96, 26);
+          }
+        }
+        ctx.restore();
+
+        // 4) Atmospheric Storm-Mist Depth Veil (keeps ruined courtyard cleanly behind foreground heroes & enemies!)
+        const ruinVeil = ctx.createLinearGradient(0, gy - 190, 0, gy);
+        ruinVeil.addColorStop(0, 'rgba(10, 11, 22, 0.04)');
+        ruinVeil.addColorStop(0.55, 'rgba(15, 14, 26, 0.24)');
+        ruinVeil.addColorStop(1, 'rgba(18, 16, 28, 0.48)');
+        ctx.fillStyle = ruinVeil;
+        ctx.fillRect(leftX, gy - 190, view.w, 190);
+
+        // Low drifting misty storm haze rolling across the courtyard rubble
+        const lowMist = ctx.createLinearGradient(0, gy - 46, 0, gy);
+        lowMist.addColorStop(0, 'rgba(130, 150, 185, 0)');
+        lowMist.addColorStop(1, `rgba(120, 145, 180, ${0.14 + flashA * 0.22})`);
+        ctx.fillStyle = lowMist;
+        ctx.fillRect(leftX, gy - 46, view.w, 46);
+
+        // 5) Drifting Grey-Silver Battle Ash & Subtle Embers ONLY during active gameplay (zero blinking on Title Page!)
         if (!isIdle) {
           for (let i = 0; i < game.fireflies.length; i += 2) {
             const ff = game.fireflies[i];
-            const ex = ff.x + Math.sin(game.time * 2.2 + ff.phase) * 8;
-            const ey = gy - ((game.time * 26 * ff.speed + ff.phase * 45) % 260);
-            const a = clamp((ey - 55) / 140, 0, 1) * 0.68;
-            drawGlow('ember', ex, ey, ff.r * 3.4, a * 0.65);
-            ctx.fillStyle = '#ffb066';
+            const ex = ff.x + Math.sin(game.time * 2.0 + ff.phase) * 9;
+            const ey = gy - ((game.time * 24 * ff.speed + ff.phase * 45) % 265);
+            const a = clamp((ey - 50) / 140, 0, 1) * 0.62;
+            if (i % 6 === 0) {
+              // Rare warm drifting battle ember
+              drawGlow('ember', ex, ey, ff.r * 3.0, a * 0.55);
+              ctx.fillStyle = '#ffa65c';
+            } else {
+              // Soft pale drifting storm ash flake
+              ctx.fillStyle = 'rgba(195, 204, 224, 0.85)';
+            }
             ctx.globalAlpha = a;
-            ctx.fillRect(ex - 1.2, ey - 1.2, 2.4, 2.4);
+            ctx.fillRect(ex - 1.2, ey - 1.2, 2.3, 2.3);
           }
           ctx.globalAlpha = 1;
         }
@@ -4955,14 +5371,21 @@
             ctx.fillStyle = 'rgba(130, 230, 120, 0.09)';
             ctx.fillRect(x, gy + 3, tileW * 0.5, groundH);
           } else if (world.id === 'ruins') {
-            // Cracked scorched courtyard flagstones with subtle glowing ember seams!
-            ctx.strokeStyle = 'rgba(255, 110, 52, 0.24)';
-            ctx.lineWidth = 1.6;
+            // Weathered Hogwarts courtyard cobblestones with jagged cracks & storm lightning sheen!
+            const lSheen = game.ruinsFlashA || 0;
+            ctx.strokeStyle = `rgba(${Math.round(140 + lSheen * 100)}, ${Math.round(138 + lSheen * 105)}, ${Math.round(162 + lSheen * 90)}, ${0.18 + lSheen * 0.35})`;
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(x, gy + 3);
-            ctx.lineTo(x - 8, gy + 18);
-            ctx.lineTo(x + 4, gy + 32);
+            ctx.lineTo(x - 10, gy + 19);
+            ctx.lineTo(x + 2, gy + 36);
+            ctx.moveTo(x - 10, gy + 19);
+            ctx.lineTo(x + 24, gy + 19);
             ctx.stroke();
+            // Tiny scattered fallen stone chips on the courtyard paving
+            ctx.fillStyle = 'rgba(120, 115, 138, 0.28)';
+            ctx.fillRect(x + 12, gy + 9, 4, 2.5);
+            ctx.fillRect(x + 28, gy + 24, 5, 3);
           } else {
             ctx.strokeStyle = 'rgba(255, 232, 175, 0.13)';
             ctx.lineWidth = 1.5;
