@@ -5072,20 +5072,8 @@
           ctx.save();
           ctx.translate(fp.x, cy);
 
-          // Radiant silver-blue Patronus mist aura
+          // Radiant silver-blue Patronus mist aura (smooth ethereal glow — no dashed line)
           drawGlow('ice', 0, 0, 44, 0.85);
-
-          // Rotating ethereal silver summoning ring (clearly marks it as a friendly pickup!)
-          ctx.save();
-          ctx.rotate(game.time * 1.4);
-          ctx.strokeStyle = 'rgba(175, 244, 255, 0.62)';
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([7, 6]);
-          ctx.beginPath();
-          ctx.arc(0, 0, 29, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.restore();
 
           // Hero's personal Patronus spirit illustration!
           if (img) {
@@ -5421,14 +5409,12 @@
           ctx.arc(0, cy, shieldR, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = '#a8f4ff';
-          ctx.lineWidth = 2.2;
-          ctx.setLineDash([8, 6]);
-          ctx.lineDashOffset = -game.time * 42;
+          // Smooth continuous luminous Patronus bubble rim (no dashed line)
+          ctx.strokeStyle = 'rgba(184, 246, 255, 0.65)';
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.arc(0, cy, shieldR, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.setLineDash([]);
 
           // Mini luminous signature Patronus gliding faithfully beside the hero while shield is active!
           const pImg = IMAGES.patronuses[hero.id] || IMAGES.stagPatronus;
