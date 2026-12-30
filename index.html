@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="sprites.js?v=6"></script>
+  <script src="sprites.js?v=7"></script>
   <script src="collectibles.js?v=2"></script>
   <script src="music.js?v=2"></script>
   <style>
@@ -1409,7 +1409,7 @@
           id: 'lilly',
           name: 'Lilly',
           role: 'Rose Sparkle',
-          patronusName: 'UNICORN',
+          patronusName: 'CAT',
           accent: '#ff5cc8',
           glow: 'rgba(255, 92, 200, 0.74)',
           glowKey: 'pink',
@@ -2178,6 +2178,7 @@
       const urlParams = new URLSearchParams(window.location.search);
       const urlWorldParam = urlParams.get('world');
       const urlQuickPatronus = urlParams.get('patronus') === '1';
+      const urlQuickDementor = urlParams.get('dementor') === '1';
       const initialWorldIdx = Math.max(0, WORLDS.findIndex((w) => w.id === urlWorldParam));
       const game = {
         status: STATE.IDLE,
@@ -2777,11 +2778,13 @@
       function spawnObstacle() {
         const gy = getGroundY();
         const allowAir = game.score >= 95;
-        const allowDementor = game.score >= 160;
+        const stageR = getStageRightX();
+        const bridgeNearSpawn = game.bridges.some((br) => br.x + br.w > stageR - 180);
+        const allowDementor = !bridgeNearSpawn && (urlQuickDementor || game.score >= 160);
         const roll = Math.random();
 
         let obs;
-        if (allowDementor && roll < 0.17) {
+        if (allowDementor && (urlQuickDementor || roll < 0.17)) {
           // DEMENTOR: SLIDE-ONLY flying threat!
           // Bottom sits at gy - 50 (generous clearance above 42px sliding hero, hits 74px standing & jumping!)
           const yBottom = gy - 50;
@@ -2970,13 +2973,15 @@
 
       function getObstacleHitbox(obs) {
         if (obs.isDementor) {
-          // Tall slide-only column! Bottom stops cleanly above sliding hero (gy - 52),
-          // top extends high so players MUST slide underneath rather than jumping over!
+          // UN-JUMPABLE vertical column of freezing Dementor soul-mist extending all the way to the top of the sky!
+          // Leaves a clean, generous slide-only corridor below (gy - 52 -> gy) so players MUST slide underneath!
+          const bottomY = obs.baseY + obs.h - 2;
+          const topY = view.topY - 140;
           return {
-            x: obs.x + obs.w * 0.18,
-            y: obs.y - 36,
-            w: obs.w * 0.64,
-            h: obs.h + 32,
+            x: obs.x + obs.w * 0.16,
+            y: topY,
+            w: obs.w * 0.68,
+            h: bottomY - topY,
           };
         }
         const padX = obs.w * (obs.isTroll ? 0.19 : 0.17);
@@ -3771,10 +3776,23 @@
                   colors: ['#7ee8ff', '#d6f8ff', '#ffffff', '#ffd978'],
                   maxSpeed: 280,
                 });
-                spawnFloatingText(player.x + 18, player.y - 86, 'PATRONUS SAVED YOU!', '#9ef2ff', 15);
+                spawnFloatingText(
+                  player.x + 18,
+                  player.y - 86,
+                  obs.isDementor ? 'PATRONUS REPELLED DEMENTOR!' : 'PATRONUS SAVED YOU!',
+                  '#9ef2ff',
+                  15
+                );
                 game.obstacles.splice(i, 1);
                 continue;
               } else {
+                if (obs.isDementor && !player.onGround) {
+                  spawnFloatingText(player.x + 18, player.y - 82, 'FROZEN BY DEMENTOR! SLIDE!', '#bff6ff', 15);
+                  spawnParticles(player.x, player.y - 42, 34, {
+                    colors: ['#bff6ff', '#7ee8ff', '#1b2b4a', '#ffffff'],
+                    maxSpeed: 290,
+                  });
+                }
                 triggerGameOver();
                 return;
               }
@@ -5613,8 +5631,37 @@
 
           // Special enemy flair!
           if (obs.isDementor) {
-            // Chilling icy halo behind Dementor (pre-baked stamp — zero shadowBlur!)
-            drawGlow('darkIce', 0, 0, 58, 0.85);
+            // 1) UN-JUMPABLE DESCENDING COLUMN OF FREEZING DEMENTOR SOUL-MIST sealing the entire airspace above!
+            const colTop = view.topY - cy - 12;
+            const colBot = obs.h * 0.42;
+            const colHalfW = obs.w * 0.46;
+            const mistGrad = ctx.createLinearGradient(-colHalfW, 0, colHalfW, 0);
+            mistGrad.addColorStop(0, 'rgba(6, 12, 26, 0)');
+            mistGrad.addColorStop(0.24, 'rgba(10, 22, 46, 0.56)');
+            mistGrad.addColorStop(0.5, 'rgba(6, 14, 30, 0.78)');
+            mistGrad.addColorStop(0.76, 'rgba(10, 22, 46, 0.56)');
+            mistGrad.addColorStop(1, 'rgba(6, 12, 26, 0)');
+            ctx.fillStyle = mistGrad;
+            ctx.fillRect(-colHalfW, colTop, colHalfW * 2, colBot - colTop);
+
+            // Swirling icy-cyan soul-sucking shadow tendrils descending from the sky into the Dementor's hood!
+            ctx.lineCap = 'round';
+            for (let t = 0; t < 3; t++) {
+              const phaseT = game.time * (3.6 + t * 0.8) + obs.phase + t * 2.1;
+              const xTop = (t - 1) * 16 + Math.sin(phaseT) * 10;
+              const xMid = (t - 1) * 10 - Math.cos(phaseT * 1.1) * 14;
+              const xBot = (t - 1) * 7;
+              ctx.strokeStyle = t === 1 ? 'rgba(140, 232, 255, 0.36)' : 'rgba(65, 130, 185, 0.28)';
+              ctx.lineWidth = t === 1 ? 3.2 : 2.2;
+              ctx.beginPath();
+              ctx.moveTo(xTop, colTop);
+              ctx.quadraticCurveTo(xMid, (colTop + colBot) * 0.48, xBot, colBot - 16);
+              ctx.stroke();
+            }
+
+            // Frost barrier wisps along the upper sky edge + chilling icy halo behind Dementor
+            drawGlow('ice', 0, colTop + 26, 48, 0.30);
+            drawGlow('darkIce', 0, 0, 62, 0.88);
             ctx.rotate(Math.sin(obs.phase * 0.8) * 0.05);
           } else if (obs.type === 'mandrake') {
             // Screaming acoustic soundwave rings around Mandrake!
