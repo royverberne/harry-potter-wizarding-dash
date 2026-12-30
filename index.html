@@ -1297,7 +1297,7 @@
           <h2 class="card-title">Spell Paused</h2>
           <p class="card-sub">Catch your breath at the Three Broomsticks</p>
           <div class="btn-row">
-            <button id="resumeBtn" class="btn-primary" type="button">Resume Dash</button>
+            <button id="resumeBtn" class="btn-primary" type="button">Resume Dash<span class="kbd-only"> (SPACE)</span></button>
           </div>
         </div>
       </div>
@@ -3069,6 +3069,19 @@
           return;
         }
 
+        if (game.status === STATE.PLAYING && game.paused) {
+          if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyP' || e.code === 'Escape') {
+            e.preventDefault();
+            if (!e.repeat) {
+              if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+              }
+              togglePause(false);
+            }
+          }
+          return;
+        }
+
         if (e.code === 'ArrowLeft' && (game.status === STATE.IDLE || game.status === STATE.GAMEOVER)) {
           e.preventDefault();
           cycleHero(-1);
@@ -3632,7 +3645,7 @@
             game.collectibleToastTimer = 4.3;
             audio.playCollectibleCatch();
             spawnParticles(col.x, bobY, 30, { colors: ['#ffd978', '#c92a3e', '#7ee8ff', '#ffffff'], maxSpeed: 245 });
-            spawnFloatingText(player.x + 24, player.y - 88, `2× MAGIC MODE! +${bonus}`, '#ffe699', 15);
+            spawnFloatingText(player.x + 24, player.y - 88, `PROTEGO TOTALUM! +${bonus}`, '#ffe699', 15);
             continue;
           }
           if (col.x < -70) game.collectibles.splice(i, 1);
