@@ -6307,17 +6307,12 @@
           ctx.textAlign = 'center';
           ctx.fillStyle = selected ? '#ffe699' : 'rgba(225, 218, 200, 0.72)';
           ctx.fillText(h.name.toUpperCase(), hx, gy + 24);
-          if (selected) {
+          if (selected && !isMob) {
             const arrowShift = Math.sin(game.time * 5.5) * 2.5;
-            ctx.font = '700 9.5px "Segoe UI", sans-serif';
-            ctx.fillStyle = h.accent;
-            ctx.fillText('★ SELECTED ★', hx, gy + 38);
-            if (!isMob) {
-              ctx.fillStyle = '#ffe699';
-              ctx.font = '900 11px "Segoe UI", sans-serif';
-              ctx.fillText('◀', hx - 46 - arrowShift, gy + 24);
-              ctx.fillText('▶', hx + 46 + arrowShift, gy + 24);
-            }
+            ctx.fillStyle = '#ffe699';
+            ctx.font = '900 11px "Segoe UI", sans-serif';
+            ctx.fillText('◀', hx - 46 - arrowShift, gy + 24);
+            ctx.fillText('▶', hx + 46 + arrowShift, gy + 24);
           }
           ctx.restore();
         }
