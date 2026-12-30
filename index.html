@@ -602,6 +602,146 @@
       color: var(--gold-bright);
     }
 
+    .lb-world {
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+
+    .go-picker-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Larger, grander Game Over modal on desktop screens */
+    @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+      #gameOverOverlay {
+        position: fixed;
+        inset: 0;
+        padding: 24px;
+      }
+
+      #gameOverOverlay .card {
+        width: min(1080px, 92vw);
+        max-height: 90dvh;
+        padding: 28px 34px 30px;
+        border-radius: 22px;
+      }
+
+      #gameOverOverlay .card-title {
+        font-size: 34px;
+        letter-spacing: 0.11em;
+      }
+
+      #gameOverOverlay .new-record-badge {
+        font-size: 13.5px;
+        padding: 5px 14px;
+      }
+
+      #gameOverOverlay .go-grid {
+        grid-template-columns: 1.08fr 1fr;
+        gap: 24px;
+        margin-top: 20px;
+      }
+
+      #gameOverOverlay .go-col {
+        gap: 16px;
+      }
+
+      #gameOverOverlay .stats-grid {
+        gap: 10px;
+      }
+
+      #gameOverOverlay .stat-box {
+        padding: 14px 10px;
+        border-radius: 14px;
+      }
+
+      #gameOverOverlay .stat-label {
+        font-size: 12px;
+      }
+
+      #gameOverOverlay .stat-val {
+        font-size: 24px;
+        margin-top: 4px;
+      }
+
+      #gameOverOverlay .lb-wrap {
+        padding: 16px 18px;
+        border-radius: 16px;
+      }
+
+      #gameOverOverlay .lb-head {
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+
+      #gameOverOverlay .lb-list {
+        gap: 7px;
+      }
+
+      #gameOverOverlay .lb-row {
+        padding: 7px 12px;
+        border-radius: 10px;
+        font-size: 15px;
+      }
+
+      #gameOverOverlay .lb-left {
+        gap: 10px;
+      }
+
+      #gameOverOverlay .lb-rank {
+        width: 26px;
+      }
+
+      #gameOverOverlay .lb-world {
+        font-size: 13px;
+      }
+
+      #gameOverOverlay .go-picker-label {
+        font-size: 14px;
+        letter-spacing: 0.08em;
+      }
+
+      #gameOverOverlay .avatar-row {
+        gap: 11px;
+        margin: 6px 0 8px;
+      }
+
+      #gameOverOverlay .avatar-opt {
+        padding: 14px 8px;
+        border-radius: 16px;
+        gap: 8px;
+      }
+
+      #gameOverOverlay .avatar-opt img {
+        width: 82px;
+        height: 82px;
+      }
+
+      #gameOverOverlay .avatar-opt .av-name {
+        font-size: 14.5px;
+      }
+
+      #gameOverOverlay .btn-row {
+        gap: 14px !important;
+      }
+
+      #gameOverOverlay .btn-primary,
+      #gameOverOverlay .btn-secondary {
+        font-size: 15.5px;
+        padding: 15px 22px;
+        border-radius: 14px;
+      }
+
+      #gameOverOverlay .vault-icon-svg {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
     .avatar-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -1226,7 +1366,7 @@
             </div>
 
             <div class="go-col">
-              <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">
+              <div class="go-picker-label">
                 Choose your Hogwarts Hero
               </div>
               <div id="goAvatarRow" class="avatar-row"></div>
@@ -2835,7 +2975,7 @@
               <span class="lb-left">
                 <span class="lb-rank">#${idx + 1}</span>
                 <span style="${nameStyle}">${displayName}</span>
-                <span style="color:var(--muted);font-size:10.5px;">· ${entry.world || 'Platform 9¾'}</span>
+                <span class="lb-world">· ${entry.world || 'Platform 9¾'}</span>
               </span>
               <span class="lb-score">${entry.score.toLocaleString('en-US')}</span>
             `;
