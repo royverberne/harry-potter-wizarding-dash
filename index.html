@@ -1071,8 +1071,8 @@
     .land-corner-hud {
       display: none;
       position: absolute;
-      inset: auto 0 10px 0;
-      padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+      inset: auto 0 6px 0;
+      padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
       justify-content: space-between;
       align-items: flex-end;
       pointer-events: none;
@@ -1085,40 +1085,41 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 5px 14px;
-      min-width: 84px;
-      height: 56px;
-      border-radius: 18px;
+      padding: 3px 8px;
+      min-width: 48px;
+      height: 32px;
+      border-radius: 11px;
+      opacity: 0.86;
       cursor: pointer;
       touch-action: none;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.1s ease;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.1s ease, opacity 0.1s ease;
     }
 
     .land-corner-btn:active,
-    .land-corner-btn.is-pressed { transform: scale(0.93); filter: brightness(1.18); }
+    .land-corner-btn.is-pressed { transform: scale(0.92); filter: brightness(1.18); opacity: 1; }
 
     .land-corner-duck {
-      background: rgba(12, 18, 42, 0.80);
-      border: 1.5px solid rgba(126, 232, 255, 0.72);
+      background: rgba(12, 18, 42, 0.78);
+      border: 1.2px solid rgba(126, 232, 255, 0.68);
       color: #e9f9ff;
-      box-shadow: 0 4px 14px rgba(10, 22, 48, 0.55);
+      box-shadow: 0 3px 10px rgba(10, 22, 48, 0.5);
     }
 
     .land-corner-duck.is-pressed {
-      box-shadow: 0 0 18px rgba(126, 232, 255, 0.65);
+      box-shadow: 0 0 14px rgba(126, 232, 255, 0.7);
     }
 
     .land-corner-jump {
-      background: linear-gradient(180deg, rgba(201, 45, 66, 0.90), rgba(135, 22, 38, 0.94));
-      border: 1.5px solid rgba(255, 230, 153, 0.82);
+      background: linear-gradient(180deg, rgba(201, 45, 66, 0.88), rgba(135, 22, 38, 0.92));
+      border: 1.2px solid rgba(255, 230, 153, 0.8);
       color: #fff8e6;
-      box-shadow: 0 4px 16px rgba(184, 37, 56, 0.48);
+      box-shadow: 0 3px 12px rgba(184, 37, 56, 0.45);
     }
 
     .land-corner-jump.is-pressed {
-      box-shadow: 0 0 20px rgba(255, 228, 130, 0.72);
+      box-shadow: 0 0 16px rgba(255, 228, 130, 0.75);
     }
 
     .wizard-action-img {
@@ -1127,16 +1128,16 @@
       user-select: none;
       -webkit-user-drag: none;
       object-fit: contain;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.52));
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.52));
     }
 
     .land-corner-duck .wizard-action-img {
-      height: 40px;
+      height: 22px;
       width: auto;
     }
 
     .land-corner-jump .wizard-action-img {
-      height: 46px;
+      height: 26px;
       width: auto;
     }
 
