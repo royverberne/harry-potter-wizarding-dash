@@ -14,7 +14,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="sprites.js?v=8"></script>
   <script src="collectibles.js?v=2"></script>
   <script src="music.js?v=2"></script>
@@ -35,7 +35,7 @@
       --text: #f9f3e3;
       --muted: #b6b1c8;
       --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
-      --font-ui: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-ui: 'Cinzel', Georgia, 'Times New Roman', serif;
     }
 
     * {
@@ -43,6 +43,10 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
     }
 
     html, body {
@@ -4492,7 +4496,7 @@
         ctx.fillRect(trainX + 120, railY - 82, 5, 11);
 
         // Golden "5972 HOGWARTS" Nameplate on boiler side (generous black box sized to fit text cleanly!)
-        ctx.font = 'bold 6.8px Georgia, serif';
+        ctx.font = 'bold 6.8px "Cinzel", Georgia, serif';
         const plateText = '5972 HOGWARTS';
         const plateW = Math.max(72, Math.ceil(ctx.measureText(plateText).width) + 12);
         const plateX = trainX + 96 - plateW * 0.5;
@@ -4697,7 +4701,7 @@
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#24161a';
-          ctx.font = 'bold 9.5px Georgia, serif';
+          ctx.font = 'bold 9.5px "Cinzel", Georgia, serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('9¾', x + 13, gy - 129);
@@ -5996,7 +6000,7 @@
 
           // Clear Patronus label underneath
           ctx.fillStyle = '#bff6ff';
-          ctx.font = '800 8.5px "Segoe UI", sans-serif';
+          ctx.font = '800 8.5px "Cinzel", Georgia, serif';
           ctx.textAlign = 'center';
           ctx.fillText('PATRONUS!', 0, 39);
           ctx.restore();
@@ -6146,7 +6150,7 @@
           if (obs.isDementor) {
             const pulse = 0.65 + 0.35 * Math.sin(game.time * 10);
             ctx.fillStyle = `rgba(158, 242, 255, ${pulse})`;
-            ctx.font = 'bold 10px "Segoe UI", sans-serif';
+            ctx.font = '800 10px "Cinzel", Georgia, serif';
             ctx.textAlign = 'center';
             ctx.fillText('▼ SLIDE ▼', 0, obs.h * 0.5 + 14);
           }
@@ -6490,7 +6494,7 @@
           if (selected && !isMob) {
             const arrowShift = Math.sin(game.time * 5.5) * 2.5;
             ctx.fillStyle = '#ffe699';
-            ctx.font = '900 11px "Segoe UI", sans-serif';
+            ctx.font = '900 11px "Cinzel", Georgia, serif';
             ctx.fillText('◀', hx - 46 - arrowShift, gy + 24);
             ctx.fillText('▶', hx + 46 + arrowShift, gy + 24);
           }
@@ -6539,7 +6543,7 @@
           ctx.strokeStyle = 'rgba(232, 192, 104, 0.45)';
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.roundRect(lx + 14, hudY, 178, 42, 12);
+          ctx.roundRect(lx + 14, hudY, 186, 42, 12);
           ctx.fill();
           ctx.stroke();
 
@@ -6556,7 +6560,7 @@
             ? game.goldenModeTimer / GOLDEN_MODE_DURATION
             : game.snitchesForGolden / SNITCHES_FOR_GOLDEN_MODE;
           ctx.fillStyle = '#ffe699';
-          ctx.font = '700 9.5px "Segoe UI", sans-serif';
+          ctx.font = '700 8.8px "Cinzel", Georgia, serif';
           ctx.fillText(
             game.goldenModeTimer > 0
               ? `★ 2× GOLDEN ${game.goldenModeTimer.toFixed(1)}s`
@@ -6565,11 +6569,11 @@
           );
           ctx.fillStyle = 'rgba(255,255,255,0.12)';
           ctx.beginPath();
-          ctx.roundRect(lx + 122, hudY + 23, 60, 7, 4);
+          ctx.roundRect(lx + 132, hudY + 23, 58, 7, 4);
           ctx.fill();
           ctx.fillStyle = game.goldenModeTimer > 0 ? '#ffe570' : '#f5c74c';
           ctx.beginPath();
-          ctx.roundRect(lx + 122, hudY + 23, 60 * clamp(pct, 0, 1), 7, 4);
+          ctx.roundRect(lx + 132, hudY + 23, 58 * clamp(pct, 0, 1), 7, 4);
           ctx.fill();
           ctx.restore();
 
@@ -6577,7 +6581,7 @@
           if (isPort) {
             if (game.hasShield) {
               const pw = 104;
-              const midX = (lx + 192 + (rx - 156)) * 0.5;
+              const midX = (lx + 200 + (rx - 156)) * 0.5;
               const px = midX - pw * 0.5;
               ctx.save();
               ctx.fillStyle = 'rgba(12, 28, 52, 0.84)';
@@ -6588,26 +6592,26 @@
               ctx.fill();
               ctx.stroke();
               ctx.fillStyle = '#bff6ff';
-              ctx.font = '800 9.5px "Segoe UI", sans-serif';
+              ctx.font = '800 9.5px "Cinzel", Georgia, serif';
               ctx.textAlign = 'center';
               ctx.fillText('✦ PATRONUS', px + pw * 0.5, hudY + 25);
               ctx.restore();
             }
           } else {
             if (game.hasShield) {
-              const pillX = lx + 204;
+              const pillX = lx + 208;
               ctx.save();
               ctx.fillStyle = 'rgba(12, 28, 52, 0.84)';
               ctx.strokeStyle = '#7ee8ff';
               ctx.lineWidth = 1.5;
               ctx.beginPath();
-              ctx.roundRect(pillX, hudY + 6, 118, 30, 999);
+              ctx.roundRect(pillX, hudY + 6, 120, 30, 999);
               ctx.fill();
               ctx.stroke();
               ctx.fillStyle = '#bff6ff';
-              ctx.font = '800 10.5px "Segoe UI", sans-serif';
+              ctx.font = '800 10px "Cinzel", Georgia, serif';
               ctx.textAlign = 'center';
-              ctx.fillText('✦ PATRONUS ON', pillX + 59, hudY + 25);
+              ctx.fillText('✦ PATRONUS ON', pillX + 60, hudY + 25);
               ctx.restore();
             }
           }
@@ -6624,11 +6628,11 @@
 
           ctx.textAlign = 'right';
           ctx.fillStyle = '#ffe699';
-          ctx.font = '900 17px "Segoe UI", sans-serif';
+          ctx.font = '900 17px "Cinzel", Georgia, serif';
           ctx.fillText(Math.floor(game.score).toLocaleString('en-US'), rx - 24, hudY + 20);
 
           ctx.fillStyle = 'rgba(210, 200, 180, 0.82)';
-          ctx.font = '700 9.5px "Segoe UI", sans-serif';
+          ctx.font = '700 9.5px "Cinzel", Georgia, serif';
           ctx.fillText(`BEST ${Math.max(game.highScore, Math.floor(game.score)).toLocaleString('en-US')}`, rx - 24, hudY + 34);
           ctx.restore();
 
@@ -6663,7 +6667,7 @@
 
             ctx.textAlign = 'right';
             ctx.fillStyle = '#ffe87c';
-            ctx.font = '900 20px "Segoe UI", sans-serif';
+            ctx.font = '900 19px "Cinzel", Georgia, serif';
             ctx.fillText(`${game.encoreTimer.toFixed(1)}s`, mx + mw - 14, my + 18);
 
             // Glowing countdown progress bar
@@ -6780,7 +6784,7 @@
           ctx.font = '800 10px "Cinzel", Georgia, serif';
           ctx.fillText(isNew ? '★ NEW VAULT UNLOCK! · 2× MAGIC' : '✦ CAUGHT AGAIN! · 2× MAGIC', tx + 50, ty + 21);
           ctx.fillStyle = '#ffffff';
-          ctx.font = '700 11.5px "Segoe UI", sans-serif';
+          ctx.font = '700 11px "Cinzel", Georgia, serif';
           const shortTitle = item.title.length > 32 ? item.title.slice(0, 31) + '…' : item.title;
           ctx.fillText(shortTitle, tx + 50, ty + 39);
           ctx.restore();
@@ -6873,7 +6877,7 @@
           const a = clamp(ft.life / ft.maxLife, 0, 1);
           ctx.save();
           ctx.globalAlpha = a;
-          ctx.font = `900 ${ft.size}px "Segoe UI", sans-serif`;
+          ctx.font = `900 ${ft.size}px "Cinzel", Georgia, serif`;
           ctx.textAlign = 'center';
           const halfW = ctx.measureText(ft.text).width * 0.5 + 12;
           const drawX = clamp(ft.x, view.camX + halfW, view.camX + view.w - halfW);
