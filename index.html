@@ -381,6 +381,7 @@
       aspect-ratio: 900 / 380;
       border-radius: 20px;
       overflow: hidden;
+      contain: layout style;
       background: #080c1c;
       border: 1.5px solid rgba(232, 192, 104, 0.38);
       box-shadow:
@@ -394,6 +395,7 @@
       width: 100%;
       height: 100%;
       touch-action: none;
+      will-change: transform;
     }
 
     /* ===================================================================== */
@@ -1089,37 +1091,35 @@
       min-width: 48px;
       height: 32px;
       border-radius: 11px;
-      opacity: 0.86;
+      opacity: 0.88;
       cursor: pointer;
       touch-action: none;
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.1s ease, opacity 0.1s ease;
+      transition: transform 0.08s ease, opacity 0.1s ease;
     }
 
     .land-corner-btn:active,
-    .land-corner-btn.is-pressed { transform: scale(0.92); filter: brightness(1.18); opacity: 1; }
+    .land-corner-btn.is-pressed { transform: scale(0.92); opacity: 1; }
 
     .land-corner-duck {
-      background: rgba(12, 18, 42, 0.78);
-      border: 1.2px solid rgba(126, 232, 255, 0.68);
+      background: rgba(12, 18, 42, 0.88);
+      border: 1.2px solid rgba(126, 232, 255, 0.72);
       color: #e9f9ff;
-      box-shadow: 0 3px 10px rgba(10, 22, 48, 0.5);
     }
 
     .land-corner-duck.is-pressed {
-      box-shadow: 0 0 14px rgba(126, 232, 255, 0.7);
+      background: rgba(20, 36, 72, 0.96);
+      border-color: #aef4ff;
     }
 
     .land-corner-jump {
-      background: linear-gradient(180deg, rgba(201, 45, 66, 0.88), rgba(135, 22, 38, 0.92));
-      border: 1.2px solid rgba(255, 230, 153, 0.8);
+      background: linear-gradient(180deg, rgba(201, 45, 66, 0.92), rgba(135, 22, 38, 0.96));
+      border: 1.2px solid rgba(255, 230, 153, 0.84);
       color: #fff8e6;
-      box-shadow: 0 3px 12px rgba(184, 37, 56, 0.45);
     }
 
     .land-corner-jump.is-pressed {
-      box-shadow: 0 0 16px rgba(255, 228, 130, 0.75);
+      background: linear-gradient(180deg, rgba(226, 58, 80, 0.98), rgba(158, 28, 46, 0.98));
+      border-color: #fff3b8;
     }
 
     .wizard-action-img {
@@ -1128,7 +1128,6 @@
       user-select: none;
       -webkit-user-drag: none;
       object-fit: contain;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.52));
     }
 
     .land-corner-duck .wizard-action-img {
@@ -1190,6 +1189,8 @@
       .tool-btn .btn-label, .kbd-only { display: none !important; }
       .avatar-mini { width: 20px; height: 20px; }
       .controls-bar { display: none !important; }
+      .overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(5, 8, 20, 0.88); }
+      .vault-icon-svg { filter: none !important; }
 
       .stage-wrap {
         flex: 1;
@@ -1752,6 +1753,22 @@
         });
       }
 
+      function bakeDownscaled(img, maxW, maxH) {
+        if (!img || !img.width || !img.height) return img;
+        if (img.width <= maxW && img.height <= maxH) return img;
+        const scale = Math.min(maxW / img.width, maxH / img.height);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const cctx = c.getContext('2d');
+        cctx.imageSmoothingEnabled = true;
+        cctx.imageSmoothingQuality = 'high';
+        cctx.drawImage(img, 0, 0, w, h);
+        return c;
+      }
+
       async function preloadAllSprites() {
         const raw = window.WIZARDING_SPRITES;
         if (!raw) return;
@@ -1759,7 +1776,7 @@
 
         if (raw.logo) {
           tasks.push(loadImage(raw.logo).then((im) => {
-            IMAGES.logo = im;
+            IMAGES.logo = bakeDownscaled(im, 540, 340);
             const brandLogo = document.getElementById('brandLogoImg');
             if (brandLogo) brandLogo.src = raw.logo;
             const splashLogo = document.getElementById('splashLogoImg');
@@ -1777,14 +1794,14 @@
 
         if (raw.stagPatronus) {
           tasks.push(loadImage(raw.stagPatronus).then((im) => {
-            IMAGES.stagPatronus = im;
+            IMAGES.stagPatronus = bakeDownscaled(im, 260, 220);
           }));
         }
 
         if (raw.patronuses) {
           for (const pid of Object.keys(raw.patronuses)) {
             tasks.push(loadImage(raw.patronuses[pid]).then((im) => {
-              IMAGES.patronuses[pid] = im;
+              IMAGES.patronuses[pid] = bakeDownscaled(im, 140, 140);
             }));
           }
         }
@@ -1795,7 +1812,7 @@
           if (!srcSet) continue;
           for (const key of Object.keys(srcSet)) {
             tasks.push(loadImage(srcSet[key]).then((im) => {
-              IMAGES.heroes[h.id][key] = im;
+              IMAGES.heroes[h.id][key] = bakeDownscaled(im, 210, 210);
             }));
           }
         }
@@ -1803,14 +1820,14 @@
         if (raw.enemies) {
           for (const eid of Object.keys(raw.enemies)) {
             tasks.push(loadImage(raw.enemies[eid]).then((im) => {
-              IMAGES.enemies[eid] = im;
+              IMAGES.enemies[eid] = bakeDownscaled(im, 230, 230);
             }));
           }
         }
 
         for (const item of COLLECTIBLE_CATALOG) {
           tasks.push(loadImage(item.src).then((im) => {
-            IMAGES.collectibles[item.id] = im;
+            IMAGES.collectibles[item.id] = bakeDownscaled(im, 110, 140);
           }));
         }
 
@@ -2207,7 +2224,7 @@
       // DOM ELEMENTS & CANVAS VIEWPORT
       // =========================================================================
       const canvas = document.getElementById('gameCanvas');
-      const ctx = canvas.getContext('2d', { alpha: false });
+      const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d', { alpha: false });
 
       // =========================================================================
       // PRE-BAKED OFFSCREEN RADIAL GLOW STAMPS (60+ FPS ZERO-SHADOWBLUR ENGINE!)
@@ -2308,12 +2325,103 @@
         scaleX: 1,
         scaleY: 1,
         isPortrait: false,
+        isMobilePerf: false,
         dpr: 1,
       };
 
+      // Pre-cached gradients rebuilt ONLY on resize (eliminates ~25 gradient allocations per frame!)
+      const GRAD_CACHE = {
+        sky: {},
+        ground: {},
+        stationVeil: null,
+        hallVeil: null,
+        quidditchVeil: null,
+        forestMist: null,
+        ruinVeil: null,
+        coachWin: null,
+        hallWinGlass: null,
+        frostVig: null,
+      };
+
+      function rebuildGradientCache() {
+        const gy = GROUND_Y;
+        const railY = gy - 12;
+        for (const w of WORLDS) {
+          const sg = ctx.createLinearGradient(0, view.topY, 0, gy);
+          sg.addColorStop(0, w.skyTop);
+          sg.addColorStop(0.55, w.skyMid);
+          sg.addColorStop(1, w.skyBot);
+          GRAD_CACHE.sky[w.id] = sg;
+
+          const gg = ctx.createLinearGradient(0, gy, 0, view.bottomY);
+          gg.addColorStop(0, w.groundTop);
+          gg.addColorStop(1, w.groundBot);
+          GRAD_CACHE.ground[w.id] = gg;
+        }
+
+        const sv = ctx.createLinearGradient(0, gy - 185, 0, gy);
+        sv.addColorStop(0, 'rgba(14, 14, 30, 0.04)');
+        sv.addColorStop(0.55, 'rgba(18, 16, 32, 0.24)');
+        sv.addColorStop(1, 'rgba(16, 14, 28, 0.42)');
+        GRAD_CACHE.stationVeil = sv;
+
+        const hv = ctx.createLinearGradient(0, gy - 190, 0, gy);
+        hv.addColorStop(0, 'rgba(10, 12, 28, 0.04)');
+        hv.addColorStop(0.55, 'rgba(14, 15, 34, 0.24)');
+        hv.addColorStop(1, 'rgba(12, 13, 28, 0.44)');
+        GRAD_CACHE.hallVeil = hv;
+
+        const qv = ctx.createLinearGradient(0, gy - 190, 0, gy);
+        qv.addColorStop(0, 'rgba(20, 24, 48, 0.04)');
+        qv.addColorStop(0.55, 'rgba(28, 28, 52, 0.24)');
+        qv.addColorStop(1, 'rgba(22, 28, 44, 0.44)');
+        GRAD_CACHE.quidditchVeil = qv;
+
+        const fm = ctx.createLinearGradient(0, gy - 82, 0, gy);
+        fm.addColorStop(0, 'rgba(110, 210, 240, 0)');
+        fm.addColorStop(0.65, 'rgba(105, 195, 230, 0.12)');
+        fm.addColorStop(1, 'rgba(130, 220, 248, 0.28)');
+        GRAD_CACHE.forestMist = fm;
+
+        const rv = ctx.createLinearGradient(0, gy - 190, 0, gy);
+        rv.addColorStop(0, 'rgba(10, 11, 22, 0.04)');
+        rv.addColorStop(0.55, 'rgba(15, 14, 26, 0.24)');
+        rv.addColorStop(1, 'rgba(18, 16, 28, 0.48)');
+        GRAD_CACHE.ruinVeil = rv;
+
+        const cw = ctx.createLinearGradient(0, railY - 59, 0, railY - 40);
+        cw.addColorStop(0, '#fff0b3');
+        cw.addColorStop(1, '#f0a846');
+        GRAD_CACHE.coachWin = cw;
+
+        const hw = ctx.createLinearGradient(0, gy - 245, 0, gy - 55);
+        hw.addColorStop(0, 'rgba(98, 148, 220, 0.24)');
+        hw.addColorStop(0.5, 'rgba(210, 168, 92, 0.14)');
+        hw.addColorStop(1, 'rgba(145, 42, 60, 0.12)');
+        GRAD_CACHE.hallWinGlass = hw;
+
+        const vw = view.w;
+        const vh = view.bottomY - view.topY;
+        const fcx = view.camX + vw * 0.5;
+        const fcy = view.topY + vh * 0.5;
+        const fv = ctx.createRadialGradient(fcx, fcy, Math.min(vw, vh) * 0.34, fcx, fcy, Math.max(vw, vh) * 0.68);
+        fv.addColorStop(0, 'rgba(120, 215, 255, 0)');
+        fv.addColorStop(0.68, 'rgba(95, 195, 245, 0.18)');
+        fv.addColorStop(1, 'rgba(180, 240, 255, 0.58)');
+        GRAD_CACHE.frostVig = fv;
+      }
+
       function resizeCanvas() {
         const rect = stageWrap.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+        const touchMob = coarse || window.innerWidth <= 760 || window.innerHeight <= 540;
+        view.isMobilePerf = touchMob;
+
+        const rawAspect = rect.width / Math.max(1, rect.height);
+        const isMobLand = touchMob && rawAspect >= 1.55 && window.innerWidth > window.innerHeight;
+        // Cap mobile DPR (1.0 in landscape, 1.1 in portrait) to cut mobile GPU fill-rate by ~46-56% for locked 60 FPS!
+        const maxDpr = isMobLand ? 1.0 : (touchMob ? 1.1 : 1.5);
+        const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
         view.dpr = dpr;
 
         const targetW = Math.max(1, Math.round(rect.width * dpr));
@@ -2359,6 +2467,7 @@
           view.topY = 0;
           view.bottomY = LOGICAL_H;
         }
+        rebuildGradientCache();
       }
 
       const handleRotateResize = () => {
@@ -2865,8 +2974,9 @@
         const maxSpeed = opts.maxSpeed || 210;
         const upBias = opts.upBias || 70;
         const star = opts.star !== undefined ? opts.star : true;
-        const MAX_PARTICLES = 72;
-        for (let i = 0; i < count; i++) {
+        const MAX_PARTICLES = view.isMobilePerf ? 38 : 72;
+        const actualCount = view.isMobilePerf ? Math.max(3, Math.round(count * 0.52)) : count;
+        for (let i = 0; i < actualCount; i++) {
           if (game.particles.length >= MAX_PARTICLES) game.particles.shift();
           const a = opts.angle !== undefined
             ? opts.angle + rand(-(opts.spread || 0.9), (opts.spread || 0.9))
@@ -4208,18 +4318,16 @@
         const leftX = view.camX;
         const rightX = view.camX + view.w;
 
-        // Sky gradient
-        const skyGrad = ctx.createLinearGradient(0, view.topY, 0, gy);
-        skyGrad.addColorStop(0, world.skyTop);
-        skyGrad.addColorStop(0.55, world.skyMid);
-        skyGrad.addColorStop(1, world.skyBot);
-        ctx.fillStyle = skyGrad;
+        // Cached sky gradient (zero per-frame allocation!)
+        ctx.fillStyle = GRAD_CACHE.sky[world.id] || world.skyMid;
         ctx.fillRect(leftX, view.topY, view.w, gy - view.topY);
 
-        // Hogwarts stars (steady on Title Page — no blinking lights!; softly shimmering during play)
+        // Hogwarts stars (steady on Title Page — no blinking lights!; half density on mobile for locked 60 FPS)
         const isIdle = game.status === STATE.IDLE;
         const starBoost = world.id === 'quidditch' ? 0.32 : (world.id === 'platform' ? 0.55 : 0.90);
-        for (const s of game.stars) {
+        const starStep = view.isMobilePerf ? 2 : 1;
+        for (let si = 0; si < game.stars.length; si += starStep) {
+          const s = game.stars[si];
           const tw = isIdle ? 0.68 : (0.55 + 0.45 * Math.sin(game.time * 2.2 + s.twinkle));
           ctx.fillStyle = s.hue;
           ctx.globalAlpha = tw * starBoost;
@@ -4541,17 +4649,12 @@
           ctx.fillRect(cx, railY - 37, 172, 2.4);
           ctx.fillRect(cx, railY - 21, 172, 1.5);
 
-          // 5 Glowing Warm Arched Compartment Windows with curtains & silhouettes!
+          // 5 Glowing Warm Arched Compartment Windows with curtains & silhouettes (cached gradient!)
           for (let w = 0; w < 5; w++) {
             const wx = cx + 10 + w * 31;
             const wy = railY - 59;
-            const wg = ctx.createLinearGradient(wx, wy, wx, wy + 19);
-            wg.addColorStop(0, '#fff0b3');
-            wg.addColorStop(1, '#f0a846');
-            ctx.fillStyle = wg;
-            ctx.beginPath();
-            ctx.roundRect(wx, wy, 23, 19, [4, 4, 2, 2]);
-            ctx.fill();
+            ctx.fillStyle = GRAD_CACHE.coachWin || '#f7cc78';
+            ctx.fillRect(wx, wy, 23, 19);
             // Tiny burgundy curtains in corners
             ctx.fillStyle = 'rgba(128, 22, 38, 0.72)';
             ctx.fillRect(wx, wy, 4, 15);
@@ -4601,12 +4704,8 @@
         }
         ctx.restore();
 
-        // Atmospheric evening station mist veil (separates Platform 9¾ backdrop cleanly from foreground action!)
-        const stationVeil = ctx.createLinearGradient(0, gy - 185, 0, gy);
-        stationVeil.addColorStop(0, 'rgba(14, 14, 30, 0.04)');
-        stationVeil.addColorStop(0.55, 'rgba(18, 16, 32, 0.24)');
-        stationVeil.addColorStop(1, 'rgba(16, 14, 28, 0.42)');
-        ctx.fillStyle = stationVeil;
+        // Atmospheric evening station mist veil (cached gradient!)
+        ctx.fillStyle = GRAD_CACHE.stationVeil;
         ctx.fillRect(leftX, gy - 185, view.w, 185);
       }
 
@@ -4649,36 +4748,28 @@
           const wx = x + 52;
           const ww = 96;
 
-          // Subtle slanted moonlight beam through stained glass
-          const beam = ctx.createLinearGradient(wx + 20, gy - 210, wx + 95, gy);
-          beam.addColorStop(0, 'rgba(135, 185, 245, 0.08)');
-          beam.addColorStop(0.55, 'rgba(235, 195, 125, 0.04)');
-          beam.addColorStop(1, 'rgba(235, 195, 125, 0)');
-          ctx.fillStyle = beam;
-          ctx.beginPath();
-          ctx.moveTo(wx + 8, gy - 190);
-          ctx.lineTo(wx + ww - 8, gy - 190);
-          ctx.lineTo(wx + ww + 55, gy);
-          ctx.lineTo(wx + 28, gy);
-          ctx.closePath();
-          ctx.fill();
+          // Subtle slanted moonlight beam through stained glass (zero per-frame gradient!)
+          if (!view.isMobilePerf) {
+            ctx.fillStyle = 'rgba(165, 192, 235, 0.045)';
+            ctx.beginPath();
+            ctx.moveTo(wx + 8, gy - 190);
+            ctx.lineTo(wx + ww - 8, gy - 190);
+            ctx.lineTo(wx + ww + 55, gy);
+            ctx.lineTo(wx + 28, gy);
+            ctx.closePath();
+            ctx.fill();
+          }
 
-          // Carved Gothic Stone Pillar
-          const pilGrad = ctx.createLinearGradient(x, 0, x + 28, 0);
-          pilGrad.addColorStop(0, '#111426');
-          pilGrad.addColorStop(0.45, '#1e2238');
-          pilGrad.addColorStop(1, '#0e1020');
-          ctx.fillStyle = pilGrad;
+          // Carved Gothic Stone Pillar (fast flat shaded strips — zero per-frame gradient!)
+          ctx.fillStyle = '#111426';
           ctx.fillRect(x, view.topY, 28, gy - view.topY);
+          ctx.fillStyle = '#1e2238';
+          ctx.fillRect(x + 7, view.topY, 12, gy - view.topY);
           ctx.fillStyle = '#252940';
           ctx.fillRect(x - 4, gy - 24, 36, 24);
 
-          // Pointed Gothic Window Glass (softened twilight luminance)
-          const wGrad = ctx.createLinearGradient(wx, gy - 245, wx, gy - 55);
-          wGrad.addColorStop(0, 'rgba(98, 148, 220, 0.24)');
-          wGrad.addColorStop(0.5, 'rgba(210, 168, 92, 0.14)');
-          wGrad.addColorStop(1, 'rgba(145, 42, 60, 0.12)');
-          ctx.fillStyle = wGrad;
+          // Pointed Gothic Window Glass (shared cached vertical gradient!)
+          ctx.fillStyle = GRAD_CACHE.hallWinGlass || 'rgba(130, 150, 200, 0.16)';
           ctx.beginPath();
           ctx.moveTo(wx, gy - 52);
           ctx.lineTo(wx, gy - 192);
@@ -4806,12 +4897,8 @@
         }
         ctx.restore();
 
-        // 5) Atmospheric Candlelit Twilight Depth Veil (pushes Great Hall walls & tables softly into the background!)
-        const hallVeil = ctx.createLinearGradient(0, gy - 190, 0, gy);
-        hallVeil.addColorStop(0, 'rgba(10, 12, 28, 0.04)');
-        hallVeil.addColorStop(0.55, 'rgba(14, 15, 34, 0.24)');
-        hallVeil.addColorStop(1, 'rgba(12, 13, 28, 0.44)');
-        ctx.fillStyle = hallVeil;
+        // 5) Atmospheric Candlelit Twilight Depth Veil (cached gradient!)
+        ctx.fillStyle = GRAD_CACHE.hallVeil;
         ctx.fillRect(leftX, gy - 190, view.w, 190);
       }
 
@@ -5002,12 +5089,8 @@
         }
         ctx.restore();
 
-        // 6) Atmospheric Twilight Haze Veil over Stadium & Hoops (pushes backdrop cleanly into the distance!)
-        const depthVeil = ctx.createLinearGradient(0, gy - 190, 0, gy);
-        depthVeil.addColorStop(0, 'rgba(20, 24, 48, 0.04)');
-        depthVeil.addColorStop(0.55, 'rgba(28, 28, 52, 0.24)');
-        depthVeil.addColorStop(1, 'rgba(22, 28, 44, 0.44)');
-        ctx.fillStyle = depthVeil;
+        // 6) Atmospheric Twilight Haze Veil over Stadium & Hoops (cached gradient!)
+        ctx.fillStyle = GRAD_CACHE.quidditchVeil;
         ctx.fillRect(leftX, gy - 190, view.w, 190);
       }
 
@@ -5082,12 +5165,13 @@
         if (IMAGES.stagPatronus) {
           const stagH = 136;
           const stagW = stagH * (IMAGES.stagPatronus.width / IMAGES.stagPatronus.height);
-          ctx.globalCompositeOperation = 'lighter';
+          if (!view.isMobilePerf) ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = stagPulse;
           ctx.drawImage(IMAGES.stagPatronus, stagX - stagW * 0.5, gy - stagH + 4 + stagFloat, stagW, stagH);
-          // Subtle inner core boost so antlers and brow gleam naturally
-          ctx.globalAlpha = 0.28 * stagPulse;
-          ctx.drawImage(IMAGES.stagPatronus, stagX - stagW * 0.5, gy - stagH + 4 + stagFloat, stagW, stagH);
+          if (!view.isMobilePerf) {
+            ctx.globalAlpha = 0.28 * stagPulse;
+            ctx.drawImage(IMAGES.stagPatronus, stagX - stagW * 0.5, gy - stagH + 4 + stagFloat, stagW, stagH);
+          }
         }
         ctx.restore();
 
@@ -5137,17 +5221,15 @@
           ctx.fill();
         }
 
-        // 4) Low Swirling Silver-Blue Forest Mist & Silhouetted Woodland Ferns
-        const mistGrad = ctx.createLinearGradient(0, gy - 82, 0, gy);
-        mistGrad.addColorStop(0, 'rgba(110, 210, 240, 0)');
-        mistGrad.addColorStop(0.65, 'rgba(105, 195, 230, 0.12)');
-        mistGrad.addColorStop(1, 'rgba(130, 220, 248, 0.28)');
-        ctx.fillStyle = mistGrad;
+        // 4) Low Swirling Silver-Blue Forest Mist (cached gradient!)
+        ctx.fillStyle = GRAD_CACHE.forestMist;
         ctx.fillRect(leftX, gy - 82, view.w, 82);
 
         // Glowing Patronus wisps & forest fireflies (zero shadowBlur — ultra-fast cached glow stamps!)
         const isIdle = game.status === STATE.IDLE;
-        for (const ff of game.fireflies) {
+        const ffStep = view.isMobilePerf ? 2 : 1;
+        for (let fi = 0; fi < game.fireflies.length; fi += ffStep) {
+          const ff = game.fireflies[fi];
           const fy = ff.y + Math.sin(game.time * 2.4 + ff.phase) * 7;
           const a = isIdle ? 0.55 : (0.50 + 0.45 * Math.sin(game.time * 3.2 + ff.phase));
           drawGlow(ff.color === '#ffe699' ? 'gold' : 'ice', ff.x, fy, ff.r * 4.2, a * 0.72);
@@ -5711,20 +5793,13 @@
         }
         ctx.restore();
 
-        // 4) Atmospheric Storm-Mist Depth Veil (keeps ruined courtyard cleanly behind foreground heroes & enemies!)
-        const ruinVeil = ctx.createLinearGradient(0, gy - 190, 0, gy);
-        ruinVeil.addColorStop(0, 'rgba(10, 11, 22, 0.04)');
-        ruinVeil.addColorStop(0.55, 'rgba(15, 14, 26, 0.24)');
-        ruinVeil.addColorStop(1, 'rgba(18, 16, 28, 0.48)');
-        ctx.fillStyle = ruinVeil;
+        // 4) Atmospheric Storm-Mist Depth Veil (cached gradient!)
+        ctx.fillStyle = GRAD_CACHE.ruinVeil;
         ctx.fillRect(leftX, gy - 190, view.w, 190);
 
         // Low drifting misty storm haze rolling across the courtyard rubble
-        const lowMist = ctx.createLinearGradient(0, gy - 46, 0, gy);
-        lowMist.addColorStop(0, 'rgba(130, 150, 185, 0)');
-        lowMist.addColorStop(1, `rgba(120, 145, 180, ${0.14 + flashA * 0.22})`);
-        ctx.fillStyle = lowMist;
-        ctx.fillRect(leftX, gy - 46, view.w, 46);
+        ctx.fillStyle = `rgba(120, 145, 180, ${(0.08 + flashA * 0.14).toFixed(3)})`;
+        ctx.fillRect(leftX, gy - 32, view.w, 32);
 
         // 5) Drifting Grey-Silver Battle Ash & Subtle Embers ONLY during active gameplay (zero blinking on Title Page!)
         if (!isIdle) {
@@ -5755,10 +5830,7 @@
         const leftX = view.camX;
         const groundH = view.bottomY - gy;
 
-        const gGrad = ctx.createLinearGradient(0, gy, 0, view.bottomY);
-        gGrad.addColorStop(0, world.groundTop);
-        gGrad.addColorStop(1, world.groundBot);
-        ctx.fillStyle = gGrad;
+        ctx.fillStyle = GRAD_CACHE.ground[world.id] || world.groundTop;
         ctx.fillRect(leftX, gy, view.w, groundH);
 
         // Glowing gold/world top trim line
@@ -5908,9 +5980,11 @@
             ctx.save();
             ctx.rotate(Math.sin(fp.phase * 0.8) * 0.06);
             ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = 0.32;
-            ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+            if (!view.isMobilePerf) {
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = 0.32;
+              ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+            }
             ctx.restore();
           }
 
@@ -6123,7 +6197,7 @@
         const breath = isTitle ? (0.94 + 0.06 * Math.sin(t * 2.0)) : (0.92 + 0.08 * Math.sin(t * 4.2));
         const haloR = 17 * scale * breath;
 
-        ctx.globalCompositeOperation = 'lighter';
+        if (!view.isMobilePerf) ctx.globalCompositeOperation = 'lighter';
         drawGlow(hero.glowKey || 'gold', 0, 0, haloR, isTitle ? 0.78 : 0.92);
 
         // Gently rotating 4-point diamond star glint
@@ -6434,22 +6508,15 @@
         const ty = view.topY;
         const vw = view.w;
         const vh = view.bottomY - view.topY;
-        const cx = lx + vw * 0.5;
-        const cy = ty + vh * 0.5;
 
         ctx.save();
-        // Icy frost radial border vignette around screen edges!
-        const rInner = Math.min(vw, vh) * 0.34;
-        const rOuter = Math.max(vw, vh) * 0.68;
-        const vig = ctx.createRadialGradient(cx, cy, rInner, cx, cy, rOuter);
-        vig.addColorStop(0, 'rgba(120, 215, 255, 0)');
-        vig.addColorStop(0.68, `rgba(95, 195, 245, ${0.18 * a})`);
-        vig.addColorStop(1, `rgba(180, 240, 255, ${0.58 * a})`);
-        ctx.fillStyle = vig;
+        // Cached icy frost radial vignette (zero per-frame gradient allocation!)
+        ctx.globalAlpha = a;
+        ctx.fillStyle = GRAD_CACHE.frostVig;
         ctx.fillRect(lx, ty, vw, vh);
 
         // Crisp frost crystal border strokes
-        ctx.strokeStyle = `rgba(210, 248, 255, ${0.62 * a})`;
+        ctx.strokeStyle = 'rgba(210, 248, 255, 0.62)';
         ctx.lineWidth = 4;
         ctx.strokeRect(lx + 2, ty + 2, vw - 4, vh - 4);
         ctx.restore();
@@ -6781,19 +6848,24 @@
           drawPlayer(gy);
         }
 
-        // Particles
-        for (const p of game.particles) {
-          const a = clamp(p.life / p.maxLife, 0, 1);
-          ctx.save();
-          ctx.globalAlpha = a;
-          ctx.fillStyle = p.color;
-          if (p.star) drawStarShape(p.x, p.y, p.r * 1.35);
-          else {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
+        // Particles (zero per-particle save/restore; fast fillRect for small dots!)
+        if (game.particles.length > 0) {
+          for (let pi = 0; pi < game.particles.length; pi++) {
+            const p = game.particles[pi];
+            ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+            ctx.fillStyle = p.color;
+            if (p.star && !view.isMobilePerf) {
+              drawStarShape(p.x, p.y, p.r * 1.35);
+            } else if (p.r <= 3.0 || view.isMobilePerf) {
+              const d = p.r * 1.7;
+              ctx.fillRect(p.x - d * 0.5, p.y - d * 0.5, d, d);
+            } else {
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
-          ctx.restore();
+          ctx.globalAlpha = 1;
         }
 
         // Floating score & callout texts (clamped inside viewport so wide callouts never clip on portrait phones!)
