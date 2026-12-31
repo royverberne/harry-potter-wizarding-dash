@@ -1193,7 +1193,7 @@
       .tool-btn .btn-label, .kbd-only { display: none !important; }
       .avatar-mini { width: 20px; height: 20px; }
       .controls-bar { display: none !important; }
-      .overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(5, 8, 20, 0.88); }
+      .overlay { position: fixed !important; inset: 0; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(5, 8, 20, 0.88); }
       .vault-icon-svg { filter: none !important; }
 
       .stage-wrap {
@@ -1267,10 +1267,15 @@
 
       .go-grid { grid-template-columns: 1fr; gap: 8px; }
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .avatar-opt img { width: 42px; height: 42px; }
+      .avatar-opt img { width: 58px; height: 58px; }
+      #avatarModalOverlay .avatar-row { gap: 10px; margin: 10px 0 14px; }
+      #avatarModalOverlay .avatar-opt { padding: 11px 6px; gap: 6px; }
+      #avatarModalOverlay .avatar-opt img { width: 78px; height: 78px; }
+      #avatarModalOverlay .avatar-opt .av-name { font-size: 13px; }
     }
 
     @media ((hover: none) and (pointer: coarse) and (orientation: landscape)), ((orientation: landscape) and (max-height: 540px)) {
+      #avatarModalOverlay .avatar-opt img { width: 64px; height: 64px; }
       .topbar { padding: 3px 8px; gap: 6px; }
       .brand-logo-wrap { width: 28px; height: 22px; }
       .track-pill { height: 26px; font-size: 9.5px; max-width: 180px; padding: 0 8px; }
@@ -2650,7 +2655,7 @@
 
       function getStartHeroX(index) {
         const cx = view.camX + view.w * 0.5;
-        const spacing = view.isPortrait ? 96 : 124;
+        const spacing = view.isPortrait ? 104 : 124;
         return cx + (index - (HEROES.length - 1) * 0.5) * spacing;
       }
 
@@ -3570,10 +3575,10 @@
 
         if (game.status === STATE.IDLE) {
           const gy = getGroundY();
-          const hitHalf = view.isPortrait ? 44 : 56;
+          const hitHalf = view.isPortrait ? 50 : 60;
           for (let i = 0; i < HEROES.length; i++) {
             const hx = getStartHeroX(i);
-            if (Math.abs(pt.x - hx) < hitHalf && pt.y > gy - 110 && pt.y < gy + 28) {
+            if (Math.abs(pt.x - hx) < hitHalf && pt.y > gy - 142 && pt.y < gy + 36) {
               selectHero(HEROES[i].id);
               return;
             }
@@ -6414,7 +6419,7 @@
           ? 'TAP A HERO TO PICK  ·  TAP ANYWHERE TO DASH'
           : '◀ ▶ OR CLICK TO PICK HERO  ·  SPACE OR TAP TO DASH';
         const pw = Math.min(view.w - 36, ctx.measureText(promptText).width + 34);
-        const py = gy - 150;
+        const py = gy - (view.isPortrait ? 168 : (isMob ? 160 : 150));
         ctx.fillStyle = 'rgba(8, 12, 28, 0.80)';
         ctx.strokeStyle = 'rgba(232, 192, 104, 0.45)';
         ctx.lineWidth = 1.2;
@@ -6430,6 +6435,8 @@
 
         // Draw all 5 Heroes running in place with spotlights & smooth non-blinking wand glows!
         const cycle = ['run0', 'run1', 'run2', 'run3'];
+        const mobSelectedH = view.isPortrait ? 124 : 114;
+        const mobIdleH = view.isPortrait ? 102 : 96;
         for (let i = 0; i < HEROES.length; i++) {
           const h = HEROES[i];
           const hx = getStartHeroX(i);
@@ -6441,15 +6448,16 @@
 
           // Spotlight cone for selected hero
           if (selected) {
-            const beam = ctx.createLinearGradient(hx, gy - 140, hx, gy);
+            const beamTop = gy - (isMob ? 160 : 140);
+            const beam = ctx.createLinearGradient(hx, beamTop, hx, gy);
             beam.addColorStop(0, 'rgba(245, 205, 109, 0)');
             beam.addColorStop(1, h.glow.replace('0.7', '0.24'));
             ctx.fillStyle = beam;
             ctx.beginPath();
-            ctx.moveTo(hx - 24, gy - 140);
-            ctx.lineTo(hx + 24, gy - 140);
-            ctx.lineTo(hx + 52, gy + 4);
-            ctx.lineTo(hx - 52, gy + 4);
+            ctx.moveTo(hx - 26, beamTop);
+            ctx.lineTo(hx + 26, beamTop);
+            ctx.lineTo(hx + 56, gy + 4);
+            ctx.lineTo(hx - 56, gy + 4);
             ctx.closePath();
             ctx.fill();
 
@@ -6457,20 +6465,22 @@
             ctx.strokeStyle = h.accent;
             ctx.lineWidth = 2.4;
             ctx.beginPath();
-            ctx.ellipse(hx, gy + 2, 38, 7.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(hx, gy + 2, isMob ? 44 : 38, 8, 0, 0, Math.PI * 2);
             ctx.stroke();
           }
 
           // Shadow
           ctx.fillStyle = 'rgba(0,0,0,0.38)';
           ctx.beginPath();
-          ctx.ellipse(hx, gy + 2, selected ? 28 : 22, 5, 0, 0, Math.PI * 2);
+          ctx.ellipse(hx, gy + 2, selected ? (isMob ? 33 : 28) : (isMob ? 26 : 22), 5.5, 0, 0, Math.PI * 2);
           ctx.fill();
 
           // Hero sprite + live shimmering wand-tip glow!
           if (img) {
             const bounce = Math.abs(Math.sin((player.runPhase * 0.78 + i * 0.9) * Math.PI * 0.5)) * (selected ? 5.0 : 2.8);
-            const targetH = selected ? 98 : (hovered ? 90 : 82);
+            const targetH = isMob
+              ? (selected ? mobSelectedH : mobIdleH)
+              : (selected ? 98 : (hovered ? 90 : 82));
             const targetW = targetH * (img.width / img.height);
             const dx0 = hx - targetW * 0.5;
             const dy0 = gy - targetH + 4 - bounce;
