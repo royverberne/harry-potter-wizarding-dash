@@ -1084,34 +1084,52 @@
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-family: var(--font-display);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      justify-content: center;
+      padding: 6px 14px;
+      min-width: 78px;
+      height: 46px;
+      border-radius: 16px;
       cursor: pointer;
       touch-action: none;
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      transition: transform 0.08s ease, filter 0.1s ease;
+      transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.1s ease;
     }
 
-    .land-corner-btn:active { transform: scale(0.94); filter: brightness(1.15); }
+    .land-corner-btn:active,
+    .land-corner-btn.is-pressed { transform: scale(0.93); filter: brightness(1.18); }
 
     .land-corner-duck {
-      background: rgba(12, 18, 42, 0.78);
-      border: 1.5px solid rgba(126, 232, 255, 0.65);
+      background: rgba(12, 18, 42, 0.80);
+      border: 1.5px solid rgba(126, 232, 255, 0.72);
       color: #e9f9ff;
+      box-shadow: 0 4px 14px rgba(10, 22, 48, 0.55);
+    }
+
+    .land-corner-duck.is-pressed {
+      box-shadow: 0 0 18px rgba(126, 232, 255, 0.65);
     }
 
     .land-corner-jump {
-      background: linear-gradient(180deg, rgba(201, 45, 66, 0.9), rgba(135, 22, 38, 0.94));
-      border: 1.5px solid rgba(255, 230, 153, 0.8);
+      background: linear-gradient(180deg, rgba(201, 45, 66, 0.90), rgba(135, 22, 38, 0.94));
+      border: 1.5px solid rgba(255, 230, 153, 0.82);
       color: #fff8e6;
-      box-shadow: 0 4px 16px rgba(184, 37, 56, 0.45);
+      box-shadow: 0 4px 16px rgba(184, 37, 56, 0.48);
+    }
+
+    .land-corner-jump.is-pressed {
+      box-shadow: 0 0 20px rgba(255, 228, 130, 0.72);
+    }
+
+    .wizard-action-svg {
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 8px rgba(245, 205, 109, 0.35));
+    }
+
+    .land-corner-btn .wizard-action-svg {
+      height: 34px;
+      width: auto;
     }
 
     @media (hover: none) and (pointer: coarse), (max-width: 760px), (orientation: landscape) and (max-height: 540px) {
@@ -1212,13 +1230,23 @@
         box-shadow: 0 5px 22px rgba(184, 37, 56, 0.45);
       }
 
+      .touch-btn-jump .wizard-action-svg {
+        height: clamp(82px, 13.5dvh, 122px);
+        width: auto;
+      }
+
       .touch-btn-duck {
-        height: clamp(50px, 6.8dvh, 62px);
+        height: clamp(54px, 7.6dvh, 68px);
         font-size: 0.96rem;
         border-radius: 12px;
         background: rgba(16, 24, 52, 0.96);
         border-color: rgba(126, 232, 255, 0.55);
         color: #def7ff;
+      }
+
+      .touch-btn-duck .wizard-action-svg {
+        height: clamp(38px, 5.6dvh, 48px);
+        width: auto;
       }
 
       .go-grid { grid-template-columns: 1fr; gap: 8px; }
@@ -1321,10 +1349,66 @@
     <main class="stage-wrap" id="stageWrap">
       <canvas id="gameCanvas" width="900" height="380"></canvas>
 
-      <!-- MOBILE LANDSCAPE FLOATING CORNER BUTTONS -->
+      <!-- MOBILE LANDSCAPE FLOATING CORNER BUTTONS (LOGO-WIZARD DUCK & JUMP ICONS) -->
       <div class="land-corner-hud">
-        <button id="btnLandDuck" class="land-corner-btn land-corner-duck" type="button">▼ SLIDE</button>
-        <button id="btnLandJump" class="land-corner-btn land-corner-jump" type="button">▲ JUMP</button>
+        <button id="btnLandDuck" class="land-corner-btn land-corner-duck" type="button" aria-label="Duck / Slide">
+          <svg class="wizard-action-svg" viewBox="0 0 120 64" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="wizGoldLandDuck" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff8d6"/>
+                <stop offset="48%" stop-color="#f5cd6d"/>
+                <stop offset="100%" stop-color="#c4821c"/>
+              </linearGradient>
+            </defs>
+            <!-- Downward duck chevron -->
+            <path d="M55 6 L64 14 L73 6" stroke="#9ef2ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Horizontal speed streaks -->
+            <path d="M8 28 H34 M4 36 H26 M12 44 H32" stroke="#ffe699" stroke-opacity="0.58" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Crouched / sliding golden logo wizard -->
+            <g fill="url(#wizGoldLandDuck)" stroke="#3d1f05" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Streaming horizontal cape -->
+              <path d="M56 30 C44 26 30 29 17 37 C29 37 40 39 49 44 Z"/>
+              <!-- Low tucked torso & bent sliding legs -->
+              <path d="M54 29 C62 27 72 28 80 33 L88 34 C91 34 92 37 89 39 L78 40 L84 48 C87 51 84 55 79 54 L66 49 L56 54 C52 55 49 52 51 48 L56 42 L48 41 C45 38 48 31 54 29 Z"/>
+              <!-- Chibi wizard head with messy hair tufts tucked low -->
+              <path d="M77 17 C83 16 89 20 89 26 C89 31 85 35 79 35 C74 35 70 31 70 26 C70 22 72 19 74 18 L71 15 L77 16 L79 13 L81 17 Z"/>
+              <!-- Outstretched low wand -->
+              <path d="M89 35 L108 35" stroke="#ffe9a6" stroke-width="2.8" fill="none"/>
+            </g>
+            <!-- Glowing wand sparkle star -->
+            <path d="M111 26 L112.8 33 L119 35 L112.8 37 L111 44 L109.2 37 L103 35 L109.2 33 Z" fill="#fff7cc"/>
+            <!-- Ground skim line -->
+            <path d="M28 58 H96" stroke="#9ef2ff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button id="btnLandJump" class="land-corner-btn land-corner-jump" type="button" aria-label="Jump">
+          <svg class="wizard-action-svg" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="wizGoldLandJump" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff8d6"/>
+                <stop offset="48%" stop-color="#f5cd6d"/>
+                <stop offset="100%" stop-color="#c4821c"/>
+              </linearGradient>
+            </defs>
+            <!-- Upward jump chevron -->
+            <path d="M20 22 L29 13 L38 22" stroke="#ffe699" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Diagonal upward lift streaks -->
+            <path d="M10 62 L28 50 M18 68 L36 56 M8 52 L22 43" stroke="#ffe699" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Leaping golden logo wizard -->
+            <g fill="url(#wizGoldLandJump)" stroke="#3d1f05" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Billowing cape trailing down-left -->
+              <path d="M47 36 C36 41 25 48 16 55 C28 53 39 50 48 48 Z"/>
+              <!-- Rising torso, tucked front knee, trailing launch leg & raised wand arm -->
+              <path d="M48 33 L39 30 C36 29 36 25 39 24 L52 26 C57 25 64 26 70 28 L82 22 C85 21 87 24 84 27 L72 34 L67 44 L76 49 C79 51 77 56 73 55 L61 50 L54 63 C52 67 47 66 47 61 L50 48 L45 43 Z"/>
+              <!-- Chibi wizard head with iconic messy hair -->
+              <path d="M58 10 C65 9 71 13 71 20 C71 26 66 30 60 30 C54 30 50 26 50 20 C50 16 52 13 54 12 L50 9 L56 10 L58 6 L61 10 Z"/>
+              <!-- Raised wand pointing up-right -->
+              <path d="M84 23 L100 14" stroke="#ffe9a6" stroke-width="2.8" fill="none"/>
+            </g>
+            <!-- Glowing wand sparkle star -->
+            <path d="M103 4 L105 11.5 L112 13.5 L105 15.5 L103 23 L101 15.5 L94 13.5 L101 11.5 Z" fill="#fff7cc"/>
+          </svg>
+        </button>
       </div>
 
       <!-- GAME OVER OVERLAY -->
@@ -1460,10 +1544,66 @@
       </div>
     </main>
 
-    <!-- MOBILE PORTRAIT TOUCH CONTROLS -->
+    <!-- MOBILE PORTRAIT TOUCH CONTROLS (LOGO-WIZARD JUMP & DUCK ICONS) -->
     <div class="touch-controls">
-      <button id="btnTouchJump" class="touch-btn touch-btn-jump" type="button">▲ JUMP</button>
-      <button id="btnTouchDuck" class="touch-btn touch-btn-duck" type="button">▼ SLIDE / FAST FALL</button>
+      <button id="btnTouchJump" class="touch-btn touch-btn-jump" type="button" aria-label="Jump">
+        <svg class="wizard-action-svg" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wizGoldPortJump" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff8d6"/>
+              <stop offset="48%" stop-color="#f5cd6d"/>
+              <stop offset="100%" stop-color="#c4821c"/>
+            </linearGradient>
+          </defs>
+          <!-- Upward jump chevron -->
+          <path d="M20 22 L29 13 L38 22" stroke="#ffe699" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Diagonal upward lift streaks -->
+          <path d="M10 62 L28 50 M18 68 L36 56 M8 52 L22 43" stroke="#ffe699" stroke-opacity="0.58" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Leaping golden logo wizard -->
+          <g fill="url(#wizGoldPortJump)" stroke="#3d1f05" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+            <!-- Billowing cape trailing down-left -->
+            <path d="M47 36 C36 41 25 48 16 55 C28 53 39 50 48 48 Z"/>
+            <!-- Rising torso, tucked front knee, trailing launch leg & raised wand arm -->
+            <path d="M48 33 L39 30 C36 29 36 25 39 24 L52 26 C57 25 64 26 70 28 L82 22 C85 21 87 24 84 27 L72 34 L67 44 L76 49 C79 51 77 56 73 55 L61 50 L54 63 C52 67 47 66 47 61 L50 48 L45 43 Z"/>
+            <!-- Chibi wizard head with iconic messy hair -->
+            <path d="M58 10 C65 9 71 13 71 20 C71 26 66 30 60 30 C54 30 50 26 50 20 C50 16 52 13 54 12 L50 9 L56 10 L58 6 L61 10 Z"/>
+            <!-- Raised wand pointing up-right -->
+            <path d="M84 23 L100 14" stroke="#ffe9a6" stroke-width="2.8" fill="none"/>
+          </g>
+          <!-- Glowing wand sparkle star -->
+          <path d="M103 4 L105 11.5 L112 13.5 L105 15.5 L103 23 L101 15.5 L94 13.5 L101 11.5 Z" fill="#fff7cc"/>
+        </svg>
+      </button>
+      <button id="btnTouchDuck" class="touch-btn touch-btn-duck" type="button" aria-label="Duck / Slide">
+        <svg class="wizard-action-svg" viewBox="0 0 120 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wizGoldPortDuck" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff8d6"/>
+              <stop offset="48%" stop-color="#f5cd6d"/>
+              <stop offset="100%" stop-color="#c4821c"/>
+            </linearGradient>
+          </defs>
+          <!-- Downward duck chevron -->
+          <path d="M55 6 L64 14 L73 6" stroke="#9ef2ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Horizontal speed streaks -->
+          <path d="M8 28 H34 M4 36 H26 M12 44 H32" stroke="#ffe699" stroke-opacity="0.58" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Crouched / sliding golden logo wizard -->
+          <g fill="url(#wizGoldPortDuck)" stroke="#3d1f05" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+            <!-- Streaming horizontal cape -->
+            <path d="M56 30 C44 26 30 29 17 37 C29 37 40 39 49 44 Z"/>
+            <!-- Low tucked torso & bent sliding legs -->
+            <path d="M54 29 C62 27 72 28 80 33 L88 34 C91 34 92 37 89 39 L78 40 L84 48 C87 51 84 55 79 54 L66 49 L56 54 C52 55 49 52 51 48 L56 42 L48 41 C45 38 48 31 54 29 Z"/>
+            <!-- Chibi wizard head with messy hair tufts tucked low -->
+            <path d="M77 17 C83 16 89 20 89 26 C89 31 85 35 79 35 C74 35 70 31 70 26 C70 22 72 19 74 18 L71 15 L77 16 L79 13 L81 17 Z"/>
+            <!-- Outstretched low wand -->
+            <path d="M89 35 L108 35" stroke="#ffe9a6" stroke-width="2.8" fill="none"/>
+          </g>
+          <!-- Glowing wand sparkle star -->
+          <path d="M111 26 L112.8 33 L119 35 L112.8 37 L111 44 L109.2 37 L103 35 L109.2 33 Z" fill="#fff7cc"/>
+          <!-- Ground skim line -->
+          <path d="M28 58 H96" stroke="#9ef2ff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
 
     <!-- DESKTOP CONTROLS LEGEND -->
@@ -2338,6 +2478,7 @@
       const urlWorldParam = urlParams.get('world');
       const urlQuickPatronus = urlParams.get('patronus') === '1';
       const urlQuickDementor = urlParams.get('dementor') === '1';
+      const urlQuickMagic = urlParams.get('magic') === '1';
       const initialWorldIdx = Math.max(0, WORLDS.findIndex((w) => w.id === urlWorldParam));
       const game = {
         status: STATE.IDLE,
@@ -2473,7 +2614,9 @@
       }
 
       function isMobileLandscape() {
-        const isMob = window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerHeight <= 540;
+        const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+        const touchScreen = ('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.innerWidth <= 1024;
+        const isMob = coarse || touchScreen || window.innerHeight <= 540;
         return isMob && !view.isPortrait && window.innerWidth > window.innerHeight;
       }
 
@@ -2873,16 +3016,16 @@
         game.worldIndex = urlWorldParam ? initialWorldIdx : 0;
         game.ruinsTime = 0;
         game.endgameWave = 1;
-        game.bannerTitle = '';
+        game.bannerTitle = urlQuickMagic ? WORLDS[game.worldIndex].name.toUpperCase() : '';
         game.bannerSub = '';
-        game.bannerTimer = 0;
+        game.bannerTimer = urlQuickMagic ? 3.5 : 0;
 
-        game.hasShield = false;
+        game.hasShield = urlQuickMagic;
         game.invulnTimer = 0;
         game.snitchesCollected = 0;
         game.snitchesForGolden = 0;
         game.goldenModeTimer = 0;
-        game.encoreTimer = 0;
+        game.encoreTimer = urlQuickMagic ? ENCORE_MODE_DURATION : 0;
         game.felixCollected = 0;
         game.felixPowerups = [];
         game.nextFelixTimer = urlQuickPatronus ? 0.6 : rand(10.5, 16);
@@ -3372,9 +3515,25 @@
         if (e.code === 'ArrowDown' || e.code === 'KeyS') input.duckHeld = false;
       });
 
-      // Canvas pointer / touch + swipe down to slide
+      // Canvas pointer / touch + mobile landscape split-screen (Left = Duck, Right = Jump) + swipe down to slide
       let activePointerId = null;
       let pointerStartY = 0;
+      const landscapePointers = new Map();
+      const btnLandDuckEl = document.getElementById('btnLandDuck');
+      const btnLandJumpEl = document.getElementById('btnLandJump');
+
+      function syncLandscapeSplitInputs() {
+        let hasDuck = false;
+        let hasJump = false;
+        for (const role of landscapePointers.values()) {
+          if (role === 'duck') hasDuck = true;
+          if (role === 'jump') hasJump = true;
+        }
+        input.duckHeld = hasDuck;
+        input.jumpHeld = hasJump;
+        if (btnLandDuckEl) btnLandDuckEl.classList.toggle('is-pressed', hasDuck);
+        if (btnLandJumpEl) btnLandJumpEl.classList.toggle('is-pressed', hasJump);
+      }
 
       function getCanvasPoint(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
@@ -3407,6 +3566,22 @@
           return;
         }
 
+        // Mobile landscape split-screen: Left half = Duck / Slide, Right half = Jump!
+        if (isMobileLandscape()) {
+          const rect = canvas.getBoundingClientRect();
+          const isLeftHalf = e.clientX < rect.left + rect.width * 0.5;
+          if (isLeftHalf) {
+            landscapePointers.set(e.pointerId, 'duck');
+            if (game.status === STATE.PLAYING && !game.paused && !input.duckHeld) audio.playSlide();
+            syncLandscapeSplitInputs();
+          } else {
+            landscapePointers.set(e.pointerId, 'jump');
+            syncLandscapeSplitInputs();
+            triggerJump();
+          }
+          return;
+        }
+
         activePointerId = e.pointerId;
         pointerStartY = e.clientY;
         triggerJump();
@@ -3428,6 +3603,7 @@
           canvas.style.cursor = found >= 0 ? 'pointer' : 'default';
           return;
         }
+        if (landscapePointers.has(e.pointerId)) return;
         if (activePointerId === e.pointerId && game.status === STATE.PLAYING) {
           if (e.clientY - pointerStartY > 36) {
             if (!input.duckHeld) audio.playSlide();
@@ -3438,6 +3614,11 @@
       });
 
       const releasePointer = (e) => {
+        if (landscapePointers.has(e.pointerId)) {
+          landscapePointers.delete(e.pointerId);
+          syncLandscapeSplitInputs();
+          return;
+        }
         if (activePointerId === e.pointerId) {
           activePointerId = null;
           input.jumpHeld = false;
@@ -3446,27 +3627,47 @@
       };
       canvas.addEventListener('pointerup', releasePointer);
       canvas.addEventListener('pointercancel', releasePointer);
+      window.addEventListener('blur', () => {
+        if (landscapePointers.size > 0) {
+          landscapePointers.clear();
+          syncLandscapeSplitInputs();
+        }
+        input.jumpHeld = false;
+        input.duckHeld = false;
+      });
 
       // Mobile touch buttons
       for (const id of ['btnTouchJump', 'btnLandJump']) {
         const btn = document.getElementById(id);
         if (!btn) continue;
-        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); audio.ensureCtx(); triggerJump(); });
-        btn.addEventListener('pointerup', () => { input.jumpHeld = false; });
-        btn.addEventListener('pointercancel', () => { input.jumpHeld = false; });
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          audio.ensureCtx();
+          btn.classList.add('is-pressed');
+          triggerJump();
+        });
+        const endJump = () => { input.jumpHeld = false; btn.classList.remove('is-pressed'); };
+        btn.addEventListener('pointerup', endJump);
+        btn.addEventListener('pointercancel', endJump);
+        btn.addEventListener('pointerleave', endJump);
       }
       for (const id of ['btnTouchDuck', 'btnLandDuck']) {
         const btn = document.getElementById(id);
         if (!btn) continue;
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
+          e.stopPropagation();
           audio.ensureCtx();
+          btn.classList.add('is-pressed');
           if (game.status === STATE.PLAYING && !game.paused && !input.duckHeld) audio.playSlide();
           input.duckHeld = true;
           input.jumpHeld = false;
         });
-        btn.addEventListener('pointerup', () => { input.duckHeld = false; });
-        btn.addEventListener('pointercancel', () => { input.duckHeld = false; });
+        const endDuck = () => { input.duckHeld = false; btn.classList.remove('is-pressed'); };
+        btn.addEventListener('pointerup', endDuck);
+        btn.addEventListener('pointercancel', endDuck);
+        btn.addEventListener('pointerleave', endDuck);
       }
 
       // Toolbar & Modal buttons
@@ -3617,7 +3818,7 @@
           game.worldIndex = newWorldIdx;
           const w = WORLDS[newWorldIdx];
           game.bannerTitle = w.name.toUpperCase();
-          game.bannerSub = w.sub;
+          game.bannerSub = '';
           game.bannerTimer = 3.0;
           audio.playWorldUp();
           spawnParticles(view.camX + view.w * 0.5, 90, 36, {
@@ -3633,9 +3834,7 @@
           if (targetWave > game.endgameWave) {
             game.endgameWave = targetWave;
             game.bannerTitle = `DARK SURGE · WAVE ${toRoman(targetWave)}`;
-            game.bannerSub = targetWave >= 4
-              ? 'Voldemort’s final assault — maximum speed & relentless spells!'
-              : 'The Battle of Hogwarts intensifies — faster spells & Dementors!';
+            game.bannerSub = '';
             game.bannerTimer = 2.6;
             audio.playWorldUp();
             spawnParticles(view.camX + view.w * 0.5, 90, 28, {
@@ -6400,80 +6599,41 @@
           ctx.fill();
           ctx.restore();
 
-          // Active Status Pills (Patronus Shield & 2x Wizarding Encore Mode)
+          // Active Status Pills & Prominent Magic Meter Counter!
           if (isPort) {
-            const pills = [];
             if (game.hasShield) {
-              pills.push({
-                w: 96,
-                bg: 'rgba(12, 28, 52, 0.84)',
-                stroke: '#7ee8ff',
-                color: '#bff6ff',
-                text: '✦ PATRONUS',
-              });
-            }
-            if (game.encoreTimer > 0) {
-              pills.push({
-                w: 102,
-                bg: 'rgba(125, 22, 38, 0.88)',
-                stroke: '#ffe588',
-                color: '#fff5cc',
-                text: `★ 2× ${game.encoreTimer.toFixed(1)}s`,
-              });
-            }
-            if (pills.length) {
-              const gap = 6;
-              const totalW = pills.reduce((acc, p) => acc + p.w, 0) + gap * (pills.length - 1);
+              const pw = 104;
               const midX = (lx + 192 + (rx - 156)) * 0.5;
-              let px = midX - totalW * 0.5;
-              for (const p of pills) {
-                ctx.save();
-                ctx.fillStyle = p.bg;
-                ctx.strokeStyle = p.stroke;
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.roundRect(px, hudY + 7, p.w, 28, 999);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = p.color;
-                ctx.font = '800 9.5px "Segoe UI", sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(p.text, px + p.w * 0.5, hudY + 25);
-                ctx.restore();
-                px += p.w + gap;
-              }
-            }
-          } else {
-            let pillX = lx + 200;
-            if (game.hasShield) {
+              const px = midX - pw * 0.5;
               ctx.save();
-              ctx.fillStyle = 'rgba(12, 28, 52, 0.82)';
+              ctx.fillStyle = 'rgba(12, 28, 52, 0.84)';
               ctx.strokeStyle = '#7ee8ff';
               ctx.lineWidth = 1.5;
               ctx.beginPath();
-              ctx.roundRect(pillX, hudY + 4, 114, 28, 999);
+              ctx.roundRect(px, hudY + 7, pw, 28, 999);
               ctx.fill();
               ctx.stroke();
               ctx.fillStyle = '#bff6ff';
-              ctx.font = '800 10px "Segoe UI", sans-serif';
+              ctx.font = '800 9.5px "Segoe UI", sans-serif';
               ctx.textAlign = 'center';
-              ctx.fillText('✦ PATRONUS ON', pillX + 57, hudY + 22);
+              ctx.fillText('✦ PATRONUS', px + pw * 0.5, hudY + 25);
               ctx.restore();
-              pillX += 122;
             }
-            if (game.encoreTimer > 0) {
+          } else {
+            if (game.hasShield) {
+              const pillX = lx + 204;
               ctx.save();
-              ctx.fillStyle = 'rgba(125, 22, 38, 0.88)';
-              ctx.strokeStyle = '#ffe588';
-              ctx.lineWidth = 1.6;
+              ctx.fillStyle = 'rgba(12, 28, 52, 0.84)';
+              ctx.strokeStyle = '#7ee8ff';
+              ctx.lineWidth = 1.5;
               ctx.beginPath();
-              ctx.roundRect(pillX, hudY + 4, 126, 28, 999);
+              ctx.roundRect(pillX, hudY + 6, 118, 30, 999);
               ctx.fill();
               ctx.stroke();
-              ctx.fillStyle = '#fff5cc';
-              ctx.font = '800 10px "Segoe UI", sans-serif';
+              ctx.fillStyle = '#bff6ff';
+              ctx.font = '800 10.5px "Segoe UI", sans-serif';
               ctx.textAlign = 'center';
-              ctx.fillText(`★ 2× MAGIC ${game.encoreTimer.toFixed(1)}s`, pillX + 63, hudY + 22);
+              ctx.fillText('✦ PATRONUS ON', pillX + 59, hudY + 25);
               ctx.restore();
             }
           }
@@ -6497,6 +6657,63 @@
           ctx.font = '700 9.5px "Segoe UI", sans-serif';
           ctx.fillText(`BEST ${Math.max(game.highScore, Math.floor(game.score)).toLocaleString('en-US')}`, rx - 24, hudY + 34);
           ctx.restore();
+
+          // BIG, PROMINENT MAGIC METER COUNTER (Top-center on Desktop/Landscape; Right under logo on Portrait!)
+          if (game.encoreTimer > 0) {
+            const pctM = clamp(game.encoreTimer / ENCORE_MODE_DURATION, 0, 1);
+            const isStacked = game.goldenModeTimer > 0;
+            const pulse = 0.84 + 0.16 * Math.sin(game.time * 10);
+            const mw = isPort ? Math.min(256, view.w - 36) : 238;
+            const mh = 48;
+            const mx = cx - mw * 0.5;
+            const my = isPort ? portraitNotifyY : hudY - 2;
+            ctx.save();
+            drawGlow('gold', cx, my + mh * 0.5, mw * 0.46, 0.28 * pulse);
+            const mBg = ctx.createLinearGradient(mx, my, mx, my + mh);
+            mBg.addColorStop(0, isStacked ? 'rgba(155, 42, 24, 0.94)' : 'rgba(132, 20, 42, 0.94)');
+            mBg.addColorStop(1, 'rgba(54, 10, 24, 0.95)');
+            ctx.fillStyle = mBg;
+            ctx.strokeStyle = `rgba(255, 232, 148, ${0.88 * pulse})`;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(mx, my, mw, mh, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            // Header label left + BIG bold seconds counter right
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fff3c4';
+            ctx.font = '800 13.5px "Cinzel", Georgia, serif';
+            ctx.fillText(isStacked ? '★ 4× MAGIC' : '★ 2× MAGIC', mx + 14, my + 18);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#ffe87c';
+            ctx.font = '900 20px "Segoe UI", sans-serif';
+            ctx.fillText(`${game.encoreTimer.toFixed(1)}s`, mx + mw - 14, my + 18);
+
+            // Glowing countdown progress bar
+            const barX = mx + 14;
+            const barY = my + 33;
+            const barW = mw - 28;
+            const barH = 8;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+            ctx.beginPath();
+            ctx.roundRect(barX, barY, barW, barH, 999);
+            ctx.fill();
+
+            const barGrad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+            barGrad.addColorStop(0, '#ffae42');
+            barGrad.addColorStop(0.55, '#ffe57f');
+            barGrad.addColorStop(1, '#fffbe0');
+            ctx.fillStyle = barGrad;
+            ctx.beginPath();
+            ctx.roundRect(barX, barY, Math.max(6, barW * pctM), barH, 999);
+            ctx.fill();
+            ctx.restore();
+
+            if (isPort) portraitNotifyY += mh + 8;
+          }
         }
 
         // Countdown big numbers (3, 2, 1) — right below logo on portrait mobile!
@@ -6536,15 +6753,17 @@
           if (isPort) portraitNotifyY += 46;
         }
 
-        // World Level-Up / Dark Surge Wave Banner — right below logo on portrait mobile!
+        // World Level-Up / Dark Surge Wave Banner (clean single-line title, no subtitle!)
         if (game.bannerTimer > 0) {
           const a = clamp(Math.min(game.bannerTimer / 0.5, (3.0 - game.bannerTimer) / 0.35), 0, 1);
-          const bw = Math.min(390, view.w - 32);
-          const bh = 56;
+          const bh = 44;
           const byTop = isPort ? portraitNotifyY : 76;
           ctx.save();
           ctx.globalAlpha = a;
-          ctx.fillStyle = 'rgba(10, 14, 32, 0.86)';
+          ctx.font = '900 19px "Cinzel", Georgia, serif';
+          const titleW = ctx.measureText(game.bannerTitle).width;
+          const bw = clamp(titleW + 56, 220, Math.min(390, view.w - 32));
+          ctx.fillStyle = 'rgba(10, 14, 32, 0.88)';
           ctx.strokeStyle = '#ffe588';
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -6553,12 +6772,9 @@
           ctx.stroke();
 
           ctx.textAlign = 'center';
-          ctx.font = '900 18px "Cinzel", Georgia, serif';
+          ctx.textBaseline = 'middle';
           ctx.fillStyle = '#ffe699';
-          ctx.fillText(game.bannerTitle, cx, byTop + 24);
-          ctx.font = '600 11px "Segoe UI", sans-serif';
-          ctx.fillStyle = '#e5ddc8';
-          ctx.fillText(game.bannerSub, cx, byTop + 43);
+          ctx.fillText(game.bannerTitle, cx, byTop + bh * 0.5 + 1);
           ctx.restore();
           if (isPort) portraitNotifyY += bh + 8;
         }
@@ -6601,7 +6817,7 @@
         if (game.dementorBannerTimer > 0 && game.dementorChillAlpha > 0.01) {
           const a = game.dementorChillAlpha;
           const pulse = 0.78 + 0.22 * Math.sin(game.time * 14);
-          const by = isPort ? portraitNotifyY + 16 : 64;
+          const by = isPort ? portraitNotifyY + 16 : (game.encoreTimer > 0 ? 80 : 64);
           ctx.save();
           ctx.fillStyle = `rgba(8, 20, 42, ${0.84 * a})`;
           ctx.strokeStyle = `rgba(140, 235, 255, ${0.9 * a * pulse})`;
