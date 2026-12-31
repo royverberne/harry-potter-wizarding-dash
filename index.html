@@ -1208,20 +1208,21 @@
       }
 
       .touch-controls {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
         flex-shrink: 0;
         width: 100%;
-        padding: 6px 6px 8px;
+        padding: 7px 7px 9px;
         background: #080c1c;
       }
 
       .touch-btn {
         appearance: none;
         width: 100%;
+        height: clamp(210px, 35dvh, 320px);
         border: 2px solid rgba(245, 205, 109, 0.55);
-        border-radius: 16px;
+        border-radius: 18px;
         font-family: var(--font-display);
         font-weight: 800;
         letter-spacing: 0.14em;
@@ -1232,37 +1233,34 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: transform 0.08s ease, filter 0.1s ease;
+        padding: 10px;
+        transition: transform 0.08s ease, opacity 0.1s ease;
       }
 
-      .touch-btn:active { transform: scale(0.985); filter: brightness(1.15); }
+      .touch-btn:active { transform: scale(0.975); opacity: 0.94; }
 
       .touch-btn-jump {
-        height: clamp(205px, 34dvh, 315px);
-        font-size: clamp(1.3rem, 2.7dvh, 1.7rem);
         background: linear-gradient(180deg, #c92d42 0%, #831524 100%);
         box-shadow: 0 5px 22px rgba(184, 37, 56, 0.45);
       }
 
       .touch-btn-jump .wizard-action-img {
-        height: clamp(142px, 23dvh, 210px);
-        width: auto;
-        max-width: 84%;
+        width: min(78%, 168px);
+        height: auto;
+        max-height: 76%;
       }
 
       .touch-btn-duck {
-        height: clamp(58px, 8.2dvh, 74px);
-        font-size: 0.96rem;
-        border-radius: 14px;
-        background: rgba(16, 24, 52, 0.96);
-        border-color: rgba(126, 232, 255, 0.55);
+        background: linear-gradient(180deg, #162247 0%, #0d1430 100%);
+        border-color: rgba(126, 232, 255, 0.58);
         color: #def7ff;
+        box-shadow: 0 5px 20px rgba(10, 22, 48, 0.5);
       }
 
       .touch-btn-duck .wizard-action-img {
-        height: clamp(46px, 6.6dvh, 60px);
-        width: auto;
-        max-width: 80%;
+        width: min(86%, 184px);
+        height: auto;
+        max-height: 62%;
       }
 
       .go-grid { grid-template-columns: 1fr; gap: 8px; }
@@ -1513,13 +1511,13 @@
       </div>
     </main>
 
-    <!-- MOBILE PORTRAIT TOUCH CONTROLS (LOGO-WIZARD JUMP & DUCK ICONS) -->
+    <!-- MOBILE PORTRAIT TOUCH CONTROLS (LEFT = DUCK, RIGHT = JUMP) -->
     <div class="touch-controls">
-      <button id="btnTouchJump" class="touch-btn touch-btn-jump" type="button" aria-label="Jump">
-        <img class="wizard-action-img" src="btn-jump-wizard.png?v=1" alt="Jump" draggable="false" />
-      </button>
       <button id="btnTouchDuck" class="touch-btn touch-btn-duck" type="button" aria-label="Duck / Slide">
         <img class="wizard-action-img" src="btn-duck-wizard.png?v=1" alt="Duck / Slide" draggable="false" />
+      </button>
+      <button id="btnTouchJump" class="touch-btn touch-btn-jump" type="button" aria-label="Jump">
+        <img class="wizard-action-img" src="btn-jump-wizard.png?v=1" alt="Jump" draggable="false" />
       </button>
     </div>
 
