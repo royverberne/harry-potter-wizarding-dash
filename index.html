@@ -3178,7 +3178,8 @@
         const allowAir = game.score >= 95 || eg > 0;
         const stageR = getStageRightX();
         const bridgeNearSpawn = game.bridges.some((br) => br.x + br.w > stageR - 180);
-        const allowDementor = !bridgeNearSpawn && (urlQuickDementor || game.score >= 160 || eg > 0);
+        const colNearSpawn = game.collectibles.some((c) => c.x > stageR - Math.max(320, game.speed * 0.55));
+        const allowDementor = !bridgeNearSpawn && !colNearSpawn && (urlQuickDementor || game.score >= 160 || eg > 0);
         const roll = Math.random();
 
         // Escalate threat mix progressively in Hogwarts Courtyard Ruins!
@@ -3288,6 +3289,25 @@
           };
         }
 
+        // Guarantee this obstacle can NEVER overlap or overtake an active Book/Poster before player.x!
+        if (game.collectibles.length > 0) {
+          const minClear = Math.max(220, game.speed * 0.42);
+          for (const col of game.collectibles) {
+            if (col.x <= player.x - 40) continue;
+            // Ensure safe distance right now
+            if (obs.x < col.x + minClear) {
+              obs.x = col.x + minClear;
+            }
+            // Prevent faster flying enemies / Wormtail from overtaking the collectible before it reaches the player
+            const tCol = Math.max(0.05, (col.x - player.x) / Math.max(220, game.speed));
+            const obsAtArrive = obs.x - (game.speed + obs.speedBonus) * tCol;
+            if (obsAtArrive < player.x + minClear) {
+              obs.speedBonus = 0;
+              if (obs.x < col.x + minClear) obs.x = col.x + minClear;
+            }
+          }
+        }
+
         game.lastEnemyType = obs.type;
         game.obstacles.push(obs);
 
@@ -3339,9 +3359,29 @@
         });
       }
 
+      // Check that a collectible spawn position is 100% clear of ALL enemies now AND at player arrival!
+      function isCollectibleSpawnClear(spawnX) {
+        const safeDist = Math.max(230, game.speed * 0.44);
+        if (game.nextSpawnDist < Math.max(190, game.speed * 0.34)) return false;
+        const tCol = Math.max(0.1, (spawnX - player.x) / Math.max(220, game.speed));
+        for (const obs of game.obstacles) {
+          const obsCenter = obs.x + obs.w * 0.5;
+          const margin = (obs.isDementor || obs.isTroll) ? safeDist + 70 : safeDist;
+          // Never spawn on top of or close behind/ahead of an enemy right now
+          if (Math.abs(obsCenter - spawnX) < margin) return false;
+          // Never let an existing enemy (especially faster flying ones or Dementors) overlap at player arrival
+          const obsArriveX = obsCenter - (game.speed + (obs.speedBonus || 0)) * tCol;
+          if (Math.abs(obsArriveX - player.x) < margin) return false;
+        }
+        return true;
+      }
+
       // Floating Collectible English Book or Movie Poster (2x Wizarding Mode!)
       function spawnCollectible() {
-        if (COLLECTIBLE_CATALOG.length === 0) return;
+        if (COLLECTIBLE_CATALOG.length === 0) return false;
+        const spawnX = getStageRightX() + 65;
+        if (!isCollectibleSpawnClear(spawnX)) return false;
+
         const missing = COLLECTIBLE_CATALOG.filter((c) => !(game.collectedVault[c.id] > 0));
         let pool = missing.length > 0 ? missing : COLLECTIBLE_CATALOG;
         if (game.lastCollectibleId && pool.length > 1) {
@@ -3351,15 +3391,19 @@
         game.lastCollectibleId = item.id;
 
         const gy = getGroundY();
-        const heightOffset = rand(105, 134);
+        // Always comfortably reachable with a light jump (never too high or blocked)
+        const heightOffset = rand(88, 120);
         game.collectibles.push({
           item,
-          x: getStageRightX() + 65,
+          x: spawnX,
           y: gy - heightOffset,
           w: 36,
           h: 46,
           phase: rand(0, Math.PI * 2),
         });
+        // Reserve clean breathing room behind the collectible so no enemy spawns right after it
+        game.nextSpawnDist = Math.max(game.nextSpawnDist, Math.max(250, game.speed * 0.48));
+        return true;
       }
 
       // =========================================================================
@@ -4113,9 +4157,12 @@
         game.nextCollectibleTimer -= dt;
         if (game.nextCollectibleTimer <= 0) {
           if (game.collectibles.length === 0) {
-            spawnCollectible();
+            const spawned = spawnCollectible();
+            // If an enemy is currently occupying the spawn window, wait briefly and retry cleanly!
+            game.nextCollectibleTimer = spawned ? rand(23.0, 34.0) : 0.18;
+          } else {
+            game.nextCollectibleTimer = 0.5;
           }
-          game.nextCollectibleTimer = rand(23.0, 34.0);
         }
 
         for (let i = game.collectibles.length - 1; i >= 0; i--) {
@@ -4146,10 +4193,16 @@
           if (col.x < -70) game.collectibles.splice(i, 1);
         }
 
-        // Spawn & update Obstacles
+        // Spawn & update Obstacles (never spawn an enemy right on top of a newly spawned collectible!)
         game.nextSpawnDist -= dx;
         if (game.nextSpawnDist <= 0) {
-          spawnObstacle();
+          const stageR = getStageRightX();
+          const colInSpawnZone = game.collectibles.some((c) => c.x > stageR - Math.max(220, game.speed * 0.40));
+          if (colInSpawnZone) {
+            game.nextSpawnDist = 60;
+          } else {
+            spawnObstacle();
+          }
         }
 
         let dementorActive = false;
