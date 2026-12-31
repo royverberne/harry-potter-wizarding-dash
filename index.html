@@ -1085,10 +1085,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 6px 14px;
-      min-width: 78px;
-      height: 46px;
-      border-radius: 16px;
+      padding: 5px 14px;
+      min-width: 84px;
+      height: 56px;
+      border-radius: 18px;
       cursor: pointer;
       touch-action: none;
       backdrop-filter: blur(6px);
@@ -1121,14 +1121,22 @@
       box-shadow: 0 0 20px rgba(255, 228, 130, 0.72);
     }
 
-    .wizard-action-svg {
+    .wizard-action-img {
       display: block;
       pointer-events: none;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 8px rgba(245, 205, 109, 0.35));
+      user-select: none;
+      -webkit-user-drag: none;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.52));
     }
 
-    .land-corner-btn .wizard-action-svg {
-      height: 34px;
+    .land-corner-duck .wizard-action-img {
+      height: 40px;
+      width: auto;
+    }
+
+    .land-corner-jump .wizard-action-img {
+      height: 46px;
       width: auto;
     }
 
@@ -1230,23 +1238,25 @@
         box-shadow: 0 5px 22px rgba(184, 37, 56, 0.45);
       }
 
-      .touch-btn-jump .wizard-action-svg {
-        height: clamp(82px, 13.5dvh, 122px);
+      .touch-btn-jump .wizard-action-img {
+        height: clamp(118px, 19dvh, 174px);
         width: auto;
+        max-width: 82%;
       }
 
       .touch-btn-duck {
-        height: clamp(54px, 7.6dvh, 68px);
+        height: clamp(58px, 8.2dvh, 74px);
         font-size: 0.96rem;
-        border-radius: 12px;
+        border-radius: 14px;
         background: rgba(16, 24, 52, 0.96);
         border-color: rgba(126, 232, 255, 0.55);
         color: #def7ff;
       }
 
-      .touch-btn-duck .wizard-action-svg {
-        height: clamp(38px, 5.6dvh, 48px);
+      .touch-btn-duck .wizard-action-img {
+        height: clamp(46px, 6.6dvh, 60px);
         width: auto;
+        max-width: 80%;
       }
 
       .go-grid { grid-template-columns: 1fr; gap: 8px; }
@@ -1352,62 +1362,10 @@
       <!-- MOBILE LANDSCAPE FLOATING CORNER BUTTONS (LOGO-WIZARD DUCK & JUMP ICONS) -->
       <div class="land-corner-hud">
         <button id="btnLandDuck" class="land-corner-btn land-corner-duck" type="button" aria-label="Duck / Slide">
-          <svg class="wizard-action-svg" viewBox="0 0 120 64" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="wizGoldLandDuck" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fff8d6"/>
-                <stop offset="48%" stop-color="#f5cd6d"/>
-                <stop offset="100%" stop-color="#c4821c"/>
-              </linearGradient>
-            </defs>
-            <!-- Downward duck chevron -->
-            <path d="M55 6 L64 14 L73 6" stroke="#9ef2ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Horizontal speed streaks -->
-            <path d="M8 28 H34 M4 36 H26 M12 44 H32" stroke="#ffe699" stroke-opacity="0.58" stroke-width="2.4" stroke-linecap="round"/>
-            <!-- Crouched / sliding golden logo wizard -->
-            <g fill="url(#wizGoldLandDuck)" stroke="#3d1f05" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
-              <!-- Streaming horizontal cape -->
-              <path d="M56 30 C44 26 30 29 17 37 C29 37 40 39 49 44 Z"/>
-              <!-- Low tucked torso & bent sliding legs -->
-              <path d="M54 29 C62 27 72 28 80 33 L88 34 C91 34 92 37 89 39 L78 40 L84 48 C87 51 84 55 79 54 L66 49 L56 54 C52 55 49 52 51 48 L56 42 L48 41 C45 38 48 31 54 29 Z"/>
-              <!-- Chibi wizard head with messy hair tufts tucked low -->
-              <path d="M77 17 C83 16 89 20 89 26 C89 31 85 35 79 35 C74 35 70 31 70 26 C70 22 72 19 74 18 L71 15 L77 16 L79 13 L81 17 Z"/>
-              <!-- Outstretched low wand -->
-              <path d="M89 35 L108 35" stroke="#ffe9a6" stroke-width="2.8" fill="none"/>
-            </g>
-            <!-- Glowing wand sparkle star -->
-            <path d="M111 26 L112.8 33 L119 35 L112.8 37 L111 44 L109.2 37 L103 35 L109.2 33 Z" fill="#fff7cc"/>
-            <!-- Ground skim line -->
-            <path d="M28 58 H96" stroke="#9ef2ff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>
-          </svg>
+          <img class="wizard-action-img" src="btn-duck-wizard.png?v=1" alt="Duck / Slide" draggable="false" />
         </button>
         <button id="btnLandJump" class="land-corner-btn land-corner-jump" type="button" aria-label="Jump">
-          <svg class="wizard-action-svg" viewBox="0 0 116 76" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="wizGoldLandJump" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fff8d6"/>
-                <stop offset="48%" stop-color="#f5cd6d"/>
-                <stop offset="100%" stop-color="#c4821c"/>
-              </linearGradient>
-            </defs>
-            <!-- Upward jump chevron -->
-            <path d="M20 22 L29 13 L38 22" stroke="#ffe699" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Diagonal upward lift streaks -->
-            <path d="M10 62 L28 50 M18 68 L36 56 M8 52 L22 43" stroke="#ffe699" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>
-            <!-- Leaping golden logo wizard -->
-            <g fill="url(#wizGoldLandJump)" stroke="#3d1f05" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
-              <!-- Billowing cape trailing down-left -->
-              <path d="M47 36 C36 41 25 48 16 55 C28 53 39 50 48 48 Z"/>
-              <!-- Rising torso, tucked front knee, trailing launch leg & raised wand arm -->
-              <path d="M48 33 L39 30 C36 29 36 25 39 24 L52 26 C57 25 64 26 70 28 L82 22 C85 21 87 24 84 27 L72 34 L67 44 L76 49 C79 51 77 56 73 55 L61 50 L54 63 C52 67 47 66 47 61 L50 48 L45 43 Z"/>
-              <!-- Chibi wizard head with iconic messy hair -->
-              <path d="M58 10 C65 9 71 13 71 20 C71 26 66 30 60 30 C54 30 50 26 50 20 C50 16 52 13 54 12 L50 9 L56 10 L58 6 L61 10 Z"/>
-              <!-- Raised wand pointing up-right -->
-              <path d="M84 23 L100 14" stroke="#ffe9a6" stroke-width="2.8" fill="none"/>
-            </g>
-            <!-- Glowing wand sparkle star -->
-            <path d="M103 4 L105 11.5 L112 13.5 L105 15.5 L103 23 L101 15.5 L94 13.5 L101 11.5 Z" fill="#fff7cc"/>
-          </svg>
+          <img class="wizard-action-img" src="btn-jump-wizard.png?v=1" alt="Jump" draggable="false" />
         </button>
       </div>
 
@@ -1547,62 +1505,10 @@
     <!-- MOBILE PORTRAIT TOUCH CONTROLS (LOGO-WIZARD JUMP & DUCK ICONS) -->
     <div class="touch-controls">
       <button id="btnTouchJump" class="touch-btn touch-btn-jump" type="button" aria-label="Jump">
-        <svg class="wizard-action-svg" viewBox="0 0 116 76" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="wizGoldPortJump" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#fff8d6"/>
-              <stop offset="48%" stop-color="#f5cd6d"/>
-              <stop offset="100%" stop-color="#c4821c"/>
-            </linearGradient>
-          </defs>
-          <!-- Upward jump chevron -->
-          <path d="M20 22 L29 13 L38 22" stroke="#ffe699" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Diagonal upward lift streaks -->
-          <path d="M10 62 L28 50 M18 68 L36 56 M8 52 L22 43" stroke="#ffe699" stroke-opacity="0.58" stroke-width="2.4" stroke-linecap="round"/>
-          <!-- Leaping golden logo wizard -->
-          <g fill="url(#wizGoldPortJump)" stroke="#3d1f05" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
-            <!-- Billowing cape trailing down-left -->
-            <path d="M47 36 C36 41 25 48 16 55 C28 53 39 50 48 48 Z"/>
-            <!-- Rising torso, tucked front knee, trailing launch leg & raised wand arm -->
-            <path d="M48 33 L39 30 C36 29 36 25 39 24 L52 26 C57 25 64 26 70 28 L82 22 C85 21 87 24 84 27 L72 34 L67 44 L76 49 C79 51 77 56 73 55 L61 50 L54 63 C52 67 47 66 47 61 L50 48 L45 43 Z"/>
-            <!-- Chibi wizard head with iconic messy hair -->
-            <path d="M58 10 C65 9 71 13 71 20 C71 26 66 30 60 30 C54 30 50 26 50 20 C50 16 52 13 54 12 L50 9 L56 10 L58 6 L61 10 Z"/>
-            <!-- Raised wand pointing up-right -->
-            <path d="M84 23 L100 14" stroke="#ffe9a6" stroke-width="2.8" fill="none"/>
-          </g>
-          <!-- Glowing wand sparkle star -->
-          <path d="M103 4 L105 11.5 L112 13.5 L105 15.5 L103 23 L101 15.5 L94 13.5 L101 11.5 Z" fill="#fff7cc"/>
-        </svg>
+        <img class="wizard-action-img" src="btn-jump-wizard.png?v=1" alt="Jump" draggable="false" />
       </button>
       <button id="btnTouchDuck" class="touch-btn touch-btn-duck" type="button" aria-label="Duck / Slide">
-        <svg class="wizard-action-svg" viewBox="0 0 120 64" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="wizGoldPortDuck" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#fff8d6"/>
-              <stop offset="48%" stop-color="#f5cd6d"/>
-              <stop offset="100%" stop-color="#c4821c"/>
-            </linearGradient>
-          </defs>
-          <!-- Downward duck chevron -->
-          <path d="M55 6 L64 14 L73 6" stroke="#9ef2ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Horizontal speed streaks -->
-          <path d="M8 28 H34 M4 36 H26 M12 44 H32" stroke="#ffe699" stroke-opacity="0.58" stroke-width="2.4" stroke-linecap="round"/>
-          <!-- Crouched / sliding golden logo wizard -->
-          <g fill="url(#wizGoldPortDuck)" stroke="#3d1f05" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
-            <!-- Streaming horizontal cape -->
-            <path d="M56 30 C44 26 30 29 17 37 C29 37 40 39 49 44 Z"/>
-            <!-- Low tucked torso & bent sliding legs -->
-            <path d="M54 29 C62 27 72 28 80 33 L88 34 C91 34 92 37 89 39 L78 40 L84 48 C87 51 84 55 79 54 L66 49 L56 54 C52 55 49 52 51 48 L56 42 L48 41 C45 38 48 31 54 29 Z"/>
-            <!-- Chibi wizard head with messy hair tufts tucked low -->
-            <path d="M77 17 C83 16 89 20 89 26 C89 31 85 35 79 35 C74 35 70 31 70 26 C70 22 72 19 74 18 L71 15 L77 16 L79 13 L81 17 Z"/>
-            <!-- Outstretched low wand -->
-            <path d="M89 35 L108 35" stroke="#ffe9a6" stroke-width="2.8" fill="none"/>
-          </g>
-          <!-- Glowing wand sparkle star -->
-          <path d="M111 26 L112.8 33 L119 35 L112.8 37 L111 44 L109.2 37 L103 35 L109.2 33 Z" fill="#fff7cc"/>
-          <!-- Ground skim line -->
-          <path d="M28 58 H96" stroke="#9ef2ff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
+        <img class="wizard-action-img" src="btn-duck-wizard.png?v=1" alt="Duck / Slide" draggable="false" />
       </button>
     </div>
 
