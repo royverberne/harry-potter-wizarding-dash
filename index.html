@@ -3287,6 +3287,24 @@
           };
         }
 
+        // Guarantee this obstacle can NEVER overlap or overtake an active Enchanted Bridge!
+        if (game.bridges.length > 0) {
+          const minBridgeClear = Math.max(185, game.speed * 0.34);
+          for (const br of game.bridges) {
+            const brEnd = br.x + br.w;
+            if (brEnd <= player.x - 40) continue;
+            if (obs.x < brEnd + minBridgeClear) {
+              obs.x = brEnd + minBridgeClear;
+            }
+            const tBridgeEnd = Math.max(0.05, (brEnd - player.x) / Math.max(220, game.speed));
+            const obsAtBridgeEnd = obs.x - (game.speed + obs.speedBonus) * tBridgeEnd;
+            if (obsAtBridgeEnd < player.x + minBridgeClear) {
+              obs.speedBonus = 0;
+              if (obs.x < brEnd + minBridgeClear) obs.x = brEnd + minBridgeClear;
+            }
+          }
+        }
+
         // Guarantee this obstacle can NEVER overlap or overtake an active Book/Poster before player.x!
         if (game.collectibles.length > 0) {
           const minClear = Math.max(220, game.speed * 0.42);
@@ -3317,12 +3335,21 @@
         game.nextSpawnDist = rand(minGap, minGap + rand(lerp(130, 68, eg), lerp(275, 155, eg)));
       }
 
-      // Floating Enchanted Hogwarts Bridge with 5 Golden Snitches!
+      // Floating Enchanted Hogwarts Bridge with 5 Golden Snitches (never overlaps any enemy!)
       function spawnEnchantedBridge() {
         const gy = getGroundY();
         const w = Math.round(rand(295, 370));
         const y = gy - 88;
         const startX = getStageRightX() + 75;
+        const leadClear = Math.max(165, game.speed * 0.30);
+
+        // Make sure NO existing enemy is inside, right in front of, or able to intersect this bridge
+        for (const obs of game.obstacles) {
+          if (obs.x + obs.w > startX - leadClear && obs.x < startX + w + leadClear) {
+            return false;
+          }
+        }
+
         const snitchCount = 5;
         const snitches = [];
         for (let k = 0; k < snitchCount; k++) {
@@ -3343,6 +3370,9 @@
           allCollectedBonusGiven: false,
           phase: rand(0, Math.PI * 2),
         });
+        // Reserve the entire bridge span + safe landing margin so NO enemy spawns under or inside it!
+        game.nextSpawnDist = Math.max(game.nextSpawnDist, w + Math.max(220, game.speed * 0.42));
+        return true;
       }
 
       // Felix Felicis Potion (Extra-Life Expecto Patronum Shield!)
@@ -4065,8 +4095,8 @@
         // Spawn & update Enchanted Bridges + Golden Snitches
         game.nextBridgeTimer -= dt;
         if (game.nextBridgeTimer <= 0) {
-          spawnEnchantedBridge();
-          game.nextBridgeTimer = rand(10.0, 15.8);
+          const spawned = spawnEnchantedBridge();
+          game.nextBridgeTimer = spawned ? rand(10.0, 15.8) : 0.25;
         }
 
         const pBox = getPlayerHitbox();
@@ -4191,12 +4221,13 @@
           if (col.x < -70) game.collectibles.splice(i, 1);
         }
 
-        // Spawn & update Obstacles (never spawn an enemy right on top of a newly spawned collectible!)
+        // Spawn & update Obstacles (never spawn inside an Enchanted Bridge or on top of a collectible!)
         game.nextSpawnDist -= dx;
         if (game.nextSpawnDist <= 0) {
           const stageR = getStageRightX();
           const colInSpawnZone = game.collectibles.some((c) => c.x > stageR - Math.max(220, game.speed * 0.40));
-          if (colInSpawnZone) {
+          const bridgeInSpawnZone = game.bridges.some((br) => br.x + br.w > stageR - Math.max(185, game.speed * 0.34));
+          if (colInSpawnZone || bridgeInSpawnZone) {
             game.nextSpawnDist = 60;
           } else {
             spawnObstacle();
